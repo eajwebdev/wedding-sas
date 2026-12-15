@@ -1,0 +1,17 @@
+<?php
+
+namespace Tests;
+
+use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+
+abstract class TestCase extends BaseTestCase
+{
+    /** A different person means a different browser session. */
+    public function actingAs(\Illuminate\Contracts\Auth\Authenticatable $user, $guard = null)
+    {
+        $this->app['session']->flush();
+
+        return parent::actingAs($user, $guard);
+    }
+    //
+}

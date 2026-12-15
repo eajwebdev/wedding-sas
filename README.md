@@ -1,0 +1,76 @@
+# Wedding invitations
+
+Couples create an account and get their own invitation at `yourdomain.com/chela-and-maria`. Laravel 12, React and MySQL.
+All couples share one database; every invite and reply is stored with the `wedding_id` it belongs to.
+
+| Address | What it is |
+|---|---|
+| `/` | The sample invitation, with the "Create your own invitation" pill |
+| `/create`, `/login`, `/forgot-password` | Accounts |
+| `/dashboard` | Where a couple edits everything and sees replies |
+| `/<names>` | A couple's invitation |
+| `/<names>?invite=CODE` | A guest's personal link |
+
+## Run it on your computer
+
+```
+composer install
+npm install
+copy .env.example .env        (then fill in the database and OWNER_ lines)
+php artisan key:generate
+php artisan migrate
+php artisan db:seed
+npm run build
+php artisan serve --port=8100
+```
+
+While changing the design, run `npm run dev` in a second terminal. Run the tests with `php artisan test`; they use a temporary database.
+
+## The owner account
+
+`php artisan db:seed` creates it from `OWNER_EMAIL` and `OWNER_PASSWORD` in `.env`. The owner's invitation is the sample on the home page,
+and their dashboard has an extra "All couples" tab for switching an invitation off or on.
+To change the owner password, edit `.env` and run `php artisan db:seed` again.
+
+## Payments and the trial
+
+The one-time price starts at 2,499 pesos with a 5-day trial (`INVITATION_PRICE` and `TRIAL_DAYS` in `.env`).
+To change them later, sign in as the owner and open "Price & payments". Numbers saved there are used instead of the ones in `.env`.
+Every unpaid invitation stops halfway and asks for the price. A price of 0 makes invitations free.
+Online payment and automatic deletion start once `PAYMONGO_SECRET_KEY` is in `.env`. Until then use "Mark as paid" under "All couples".
+
+- Guests see the first half of an unpaid invitation's sections. The rest is never sent to their browser.
+- When the trial ends unpaid, the account, guests, replies and `public/uploads/<id>` are deleted for good. If PayMongo can't be reached to check for a payment, deletion waits.
+- In PayMongo, add a webhook for `payment.paid` to `https://yourdomain.com/api/webhooks/paymongo`.
+- Deletion runs as people visit the site. For exact timing add a cron job: `* * * * * php /path/to/artisan schedule:run`
+- With a test key, never scan the QR code with a real app. PayMongo warns that it moves real money.
+
+## Sign in with Google
+
+In Google Cloud Console create an OAuth client (Web application) with the redirect address `https://yourdomain.com/auth/google/callback`
+(for your computer: `http://127.0.0.1:8100/auth/google/callback`), then fill in the `GOOGLE_` lines in `.env`.
+Until then the sign-up page asks for an email and password instead.
+
+## Where things are
+
+| File | What it does |
+|---|---|
+| `resources/content/starter.json` | Starting text for new couples, and the list of everything they can edit |
+| `resources/content/sample.json` | The built-in sample (used until `db:seed` has run) |
+| `app/Support/WeddingContent.php` | Checks and cleans everything a couple saves |
+| `app/Support/Uploads.php` | Photos, logos and music, kept in `public/uploads/<wedding id>` |
+| `resources/js/dash/fields.ts` | Labels for the text boxes in the dashboard |
+| `resources/js/lib/theme.ts` | Palettes, fonts, the complete looks, and the shades worked out from each couple's colors |
+| `resources/content/styles.json` | The design choices in the dashboard (logo frame, photo look, falling effect and so on) |
+| `public/images/starter` | The AI-made cartoon couple shown until a couple adds photos, and the gold logo frame |
+
+To add a new piece of editable text: add it to `starter.json`, add its label in `fields.ts`, and use it in `resources/js/Home.tsx`.
+Invitations that already exist pick up the starter text for it.
+
+## Going live
+
+1. Copy `.env.production.example` to `.env` on the server and fill it in. `APP_URL` must be the real address, because link previews and password emails use it.
+2. Fill in the `MAIL_` lines. Until then, "Forgot your password?" cannot send emails.
+3. Point the domain at the `public` folder.
+4. Run `php artisan migrate --force` and `php artisan db:seed --force`.
+5. Back up the database and `public/uploads` together. Never replace `public/uploads` when uploading a new version.

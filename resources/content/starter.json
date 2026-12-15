@@ -1,0 +1,205 @@
+{
+  "names": { "first": "Your Name", "second": "Partner" },
+  "logo": "",
+  "monogram": "",
+  "date": { "local": "", "timezone": "Asia/Manila", "display": "", "timeDisplay": "", "arrivalMinutes": 60, "durationMinutes": 240 },
+  "venue": { "ceremony": "", "reception": "", "name": "", "address": "" },
+  "dressCode": "Formal to semi-formal · Any shade of blue",
+  "hashtag": "",
+  "theme": {
+    "background": "#070d12",
+    "text": "#ffffff",
+    "accent": "#d6b26e",
+    "accentLight": "#f3dca6",
+    "accentDeep": "#9c7a3e",
+    "paper": "#faf6ee",
+    "ink": "#1d272b",
+    "buttonText": "#ffffff",
+    "serif": "Cormorant Garamond",
+    "sans": "Manrope",
+    "script": "Great Vibes"
+  },
+  "style": {
+    "frame": "ornate", "letters": "swash", "names": "classic", "size": "normal", "align": "sides",
+    "look": "original", "shade": "balanced", "gallery": "ring",
+    "corners": "round", "cards": "glass", "paper": "classic", "countdown": "boxes",
+    "falling": "none", "motion": "rise"
+  },
+  "effects": { "dust": true, "tilt": true, "gate": true },
+  "media": { "music": "", "panorama": "", "shareImage": "" },
+  "sections": [
+    { "id": "story", "on": true },
+    { "id": "promise", "on": true },
+    { "id": "details", "on": true },
+    { "id": "countdown", "on": true },
+    { "id": "program", "on": true },
+    { "id": "motif", "on": true },
+    { "id": "gallery", "on": true },
+    { "id": "gifts", "on": true },
+    { "id": "notes", "on": true },
+    { "id": "rsvp", "on": true }
+  ],
+  "text": {
+    "gateEyebrow": "You are cordially invited",
+    "gateGreeting": "Dear",
+    "gateSub": "request the pleasure of your company",
+    "gateButton": "Open invitation",
+    "gateLoading": "Preparing",
+    "gateHint": "Tilt your phone to feel the depth",
+
+    "heroEyebrow": "A love written by the sea",
+    "heroLabel": "The wedding of",
+    "heroQuote": "Our greatest adventure is just beginning.",
+    "heroScroll": "Scroll to begin",
+
+    "promiseEyebrow": "Two hearts · One forever",
+    "promiseTitle": "And so, our\n*forever begins.*",
+
+    "detailsEyebrow": "To our beloved family & friends",
+    "detailsTitle": "With joyful hearts, we invite you to celebrate our wedding",
+    "detailsWhen": "When",
+    "detailsVenue": "Venue · Ceremony & reception",
+    "detailsCeremony": "Ceremony",
+    "detailsReception": "Reception",
+    "detailsAddress": "Address",
+    "detailsAttire": "Attire",
+    "detailsDirections": "Directions",
+    "detailsCalendar": "Add to calendar",
+    "detailsTba": "To be announced",
+    "detailsEnd": "We cannot wait to share our special day with you.",
+
+    "countdownEyebrow": "Before we say I do",
+    "countdownTitle": "Counting down\nto *always.*",
+    "countdownFoot": "A beautiful new chapter is on its way.",
+    "countdownDays": "Days",
+    "countdownHours": "Hours",
+    "countdownMinutes": "Minutes",
+    "countdownSeconds": "Seconds",
+    "countdownPendingTitle": "Coming soon",
+    "countdownPendingText": "Our date will be announced here.",
+    "countdownTodayTitle": "The day is here",
+    "countdownTodayText": "We can't wait to see you.",
+    "countdownDoneTitle": "Thank you",
+    "countdownDoneText": "For celebrating with us and making our day complete.",
+
+    "programEyebrow": "Program of events",
+    "programTitle": "The order\nof *our day.*",
+
+    "motifEyebrow": "Color motif & attire",
+    "motifTitle": "Gold &\n*royal blue.*",
+
+    "galleryEyebrow": "Little moments, big love",
+    "galleryTitle": "The way we\n*remember us.*",
+    "galleryMove1": "Drone fly",
+    "galleryMove2": "Orbit 360°",
+    "galleryMove3": "Focus pull",
+    "galleryScrollHint": "keep scrolling",
+    "galleryDragHint": "Drag or tilt · 360°",
+
+    "giftsEyebrow": "Gift guide",
+    "giftsTitle": "With love\n*& gratitude.*",
+
+    "notesEyebrow": "Guest notes",
+    "notesTitle": "Good to\n*know.*",
+
+    "rsvpEyebrow": "The celebration isn’t complete without you",
+    "rsvpTitle": "Will you join\n*our forever?*",
+    "rsvpIntro": "We would be honored to celebrate this unforgettable day with you.",
+    "rsvpDeadline": "",
+    "rsvpFor": "Replying for",
+    "rsvpSeats": "Seats reserved for you:",
+    "rsvpName": "Your full name",
+    "rsvpQuestion": "Will you celebrate with us?",
+    "rsvpYes": "Joyfully accepts",
+    "rsvpNo": "Regretfully declines",
+    "rsvpGuests": "Number of guests (including yourself)",
+    "rsvpPhone": "Mobile number (optional)",
+    "rsvpMessage": "A note for us (optional)",
+    "rsvpMessageHint": "Leave a little message of love…",
+    "rsvpButton": "Send my response",
+    "rsvpUpdateButton": "Update my response",
+    "rsvpChange": "Change my response",
+    "rsvpAnother": "Send another response",
+    "rsvpFoot": "Your response matters to us. We can’t wait to celebrate together.",
+    "rsvpThanks": "Thank you!",
+    "rsvpReceived": "Your response has been received.",
+    "rsvpYesMessage": "We can’t wait to celebrate with you!",
+    "rsvpNoMessage": "Thank you for letting us know. You’ll be missed.",
+    "rsvpClosed": "Our RSVP is now closed. Thank you to everyone who celebrated with us.",
+
+    "closingEyebrow": "With all our love",
+    "closingTitle": "The best is\n*yet to come.*",
+    "closingHint": "Tap to copy our hashtag",
+    "closingCopied": "Copied! Use it when you post.",
+
+    "footerLeft": "Made with love",
+    "footerCreditLabel": "",
+    "footerCreditName": "",
+    "footerCreditUrl": "",
+
+    "shareTitle": "",
+    "shareDescription": ""
+  },
+  "chapters": [
+    { "eyebrow": "Chapter one · Our story", "title": "Some stories\nfeel like *fate.*", "body": "Among a thousand beautiful moments, we found our favorite place, right beside each other." },
+    { "eyebrow": "Chapter two · The promise", "title": "In every tide,\n*I'll find you.*", "body": "Through every season, every sunrise, and every road ahead, we choose each other." }
+  ],
+  "photos": [
+    { "src": "/images/starter/hand-in-hand.jpg", "label": "Hand in hand", "width": 1536, "height": 1024, "x": 0.31, "y": 0.5, "backdrop": true, "gallery": true },
+    { "src": "/images/starter/forehead-kiss.jpg", "label": "Cherished", "width": 1024, "height": 1536, "x": 0.45, "y": 0.25, "backdrop": true, "gallery": true },
+    { "src": "/images/starter/embrace.jpg", "label": "Us", "width": 1024, "height": 1536, "x": 0.56, "y": 0.22, "backdrop": true, "gallery": true },
+    { "src": "/images/starter/close-together.jpg", "label": "Together", "width": 1536, "height": 1024, "x": 0.72, "y": 0.35, "backdrop": true, "gallery": true },
+    { "src": "/images/starter/shoulder.jpg", "label": "Safe here", "width": 1024, "height": 1536, "x": 0.5, "y": 0.35, "backdrop": true, "gallery": true },
+    { "src": "/images/starter/reaching-hands.jpg", "label": "Reaching", "width": 1024, "height": 1536, "x": 0.5, "y": 0.5, "backdrop": true, "gallery": true },
+    { "src": "/images/starter/tender-gaze.jpg", "label": "Only you", "width": 1024, "height": 1536, "x": 0.45, "y": 0.3, "backdrop": true, "gallery": true },
+    { "src": "/images/starter/carried.jpg", "label": "Forever", "width": 1024, "height": 1536, "x": 0.5, "y": 0.42, "backdrop": true, "gallery": true },
+    { "src": "/images/starter/footsteps.jpg", "label": "Every step", "width": 1024, "height": 1536, "x": 0.5, "y": 0.5, "backdrop": true, "gallery": true }
+  ],
+  "program": [
+    { "time": "2:00 PM", "title": "Guest arrival", "icon": "car" },
+    { "time": "3:00 PM", "title": "Wedding ceremony", "icon": "rings" },
+    { "time": "", "title": "Host introduction", "icon": "mic" },
+    { "time": "", "title": "Couple's entrance & acknowledgement of sponsors and parents", "icon": "heart" },
+    { "time": "", "title": "Prayer & wedding dinner", "icon": "utensils" },
+    { "time": "", "title": "Cake cutting & wine toast", "icon": "cake" },
+    { "time": "", "title": "First dance & bouquet toss", "icon": "music" },
+    { "time": "", "title": "Games", "icon": "puzzle" },
+    { "time": "", "title": "Speeches & tributes", "icon": "message" },
+    { "time": "", "title": "Winners & prizes", "icon": "trophy" },
+    { "time": "", "title": "Group photo", "icon": "camera" },
+    { "time": "6:00 PM", "title": "Closing remarks", "icon": "wine" }
+  ],
+  "motif": {
+    "intro": "Our colors are Gold and Royal Blue: the warmth of gold for a love that shines, the depth of royal blue for a promise that lasts.",
+    "palette": [
+      { "name": "Royal Blue", "hex": "#1f3fa0", "note": "Our main color" },
+      { "name": "Midnight Royal", "hex": "#14245e", "note": "The deepest shade of blue" },
+      { "name": "Bright Royal", "hex": "#4169e1", "note": "A lighter, brighter blue" },
+      { "name": "Gold", "hex": "#c9a24d", "note": "Our main accent" },
+      { "name": "Champagne Gold", "hex": "#e3c88a", "note": "A soft, light gold" },
+      { "name": "Antique Gold", "hex": "#9c7a3c", "note": "A rich, deep gold" }
+    ],
+    "attire": [ { "role": "Principal sponsors / Guests", "detail": "Formal to semi-formal attire in any shade of blue." } ],
+    "avoid": "Kindly avoid white. We'd love to save it for the bride."
+  },
+  "gifts": {
+    "intro": "Your presence on our wedding day is the greatest gift of all. Should you wish to bless us further, here are a few ideas.",
+    "items": [
+      { "title": "Monetary gift", "detail": "A blessing toward building our first home together, the most helpful gift for us.", "icon": "envelope" },
+      { "title": "Honeymoon fund", "detail": "Help us make memories on our first trip as husband and wife.", "icon": "plane" },
+      { "title": "Home essentials", "detail": "Kitchen and home pieces for the life we're starting.", "icon": "home" },
+      { "title": "Prayers & wishes", "detail": "Words of love and advice we can keep and read for years to come.", "icon": "heart" }
+    ],
+    "accounts": [],
+    "note": "A gift table will be at the reception for envelopes and cards."
+  },
+  "faq": [
+    { "q": "How do we get there?", "a": "Tap Directions above for turn-by-turn navigation to the venue." },
+    { "q": "What time should we arrive?", "a": "Please arrive about an hour before the ceremony so everyone is seated on time. The reception follows right after." },
+    { "q": "Can I bring a plus-one?", "a": "Our celebration is intimate, so we have reserved seats for each invitation. Your personal invitation link shows how many seats are saved for you." },
+    { "q": "Are children welcome?", "a": "We love your little ones! Please include them in your guest count when you RSVP." },
+    { "q": "What should I wear?", "a": "Formal to semi-formal attire in any shade of blue. Kindly avoid white. See the color motif above for ideas." },
+    { "q": "What if I can no longer attend?", "a": "Life happens. Just open your invitation link again and update your RSVP so we can plan our seating." }
+  ],
+  "rsvp": { "openMaxGuests": 5, "allowOpen": true }
+}

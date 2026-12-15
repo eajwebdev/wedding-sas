@@ -1,0 +1,16 @@
+{
+  "frame": { "label": "Logo frame", "options": { "ornate": "Ornate", "laurel": "Laurel", "ring": "Simple ring", "none": "No frame" } },
+  "letters": { "label": "Logo letters", "options": { "swash": "Bold swash", "title": "Title font", "script": "Handwriting font" } },
+  "names": { "label": "Your names", "options": { "classic": "Classic", "script": "Handwriting", "capitals": "Capitals" } },
+  "size": { "label": "Text size", "options": { "normal": "Normal", "large": "Large", "larger": "Extra large" } },
+  "align": { "label": "Story text", "options": { "sides": "Left and right", "center": "Centered" } },
+  "look": { "label": "Photo look", "options": { "original": "Original", "warm": "Warm", "cool": "Cool", "film": "Film", "mono": "Black & white" } },
+  "shade": { "label": "Background photos", "options": { "bright": "Brighter", "balanced": "Balanced", "dark": "Darker" } },
+  "gallery": { "label": "Photo gallery", "options": { "ring": "3D fly-through", "swipe": "Swipe cards", "grid": "Photo wall" } },
+  "corners": { "label": "Corners", "options": { "round": "Round", "soft": "Slightly round", "square": "Square" } },
+  "cards": { "label": "Boxes", "options": { "glass": "Frosted glass", "solid": "Solid", "outline": "Outline only" } },
+  "paper": { "label": "Invitation card", "options": { "classic": "Gold border", "plain": "Plain", "arch": "Arch", "notched": "Cut corners" } },
+  "countdown": { "label": "Countdown", "options": { "boxes": "Boxes", "circles": "Circles", "plain": "Numbers only" } },
+  "falling": { "label": "Falling effect", "options": { "none": "None", "petals": "Rose petals", "sakura": "Cherry blossoms", "hearts": "Hearts", "leaves": "Leaves", "snow": "Snow", "confetti": "Confetti", "stars": "Stars" } },
+  "motion": { "label": "How things appear", "options": { "rise": "Rise", "fade": "Fade", "zoom": "Zoom", "slide": "Slide", "none": "No movement" } }
+}
