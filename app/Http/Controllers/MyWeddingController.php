@@ -77,11 +77,23 @@ class MyWeddingController extends Controller
         return response()->json(Uploads::store($this->wedding($request), $request->file('file'), $request->input('kind')), 201);
     }
 
+    /**
+     * Until the invitation is paid, guests can reply but the couple only learn how many have: who replied, and what
+     * they said, opens with the payment. Personal links still work, so the couple can keep inviting.
+     */
     public function guests(Request $request): JsonResponse
     {
-        $id = $this->wedding($request)->id;
+        $wedding = $this->wedding($request);
+        $rsvps = GuestList::rsvps($wedding->id);
+        $invites = GuestList::invites($wedding->id);
+        $hidden = Billing::onTrial($wedding);
 
-        return response()->json(['rsvps' => GuestList::rsvps($id), 'invites' => GuestList::invites($id), 'maxInviteSeats' => config('wedding.max_invite_seats')]);
+        return response()->json([
+            'rsvps' => $hidden ? [] : $rsvps,
+            'invites' => $hidden ? array_map(fn ($i) => [...$i, 'reply' => null], $invites) : $invites,
+            'hiddenReplies' => $hidden ? count($rsvps) : null,
+            'maxInviteSeats' => config('wedding.max_invite_seats'),
+        ]);
     }
 
     public function storeInvite(Request $request): JsonResponse
@@ -112,6 +124,7 @@ class MyWeddingController extends Controller
     public function export(Request $request): Response
     {
         $wedding = $this->wedding($request);
+        abort_if(Billing::onTrial($wedding), 402, 'Pay for your invitation to download your guest list.');
         $zone = $wedding->fullContent()['date']['timezone'];
         $invites = GuestList::invites($wedding->id);
         $seats = array_column($invites, 'seats', 'id');

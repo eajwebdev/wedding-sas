@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { Trial } from "./trial";
+import type { Offer, Trial } from "./trial";
 import type starter from "../../content/starter.json";
 
 /** Everything a couple can edit. The shape comes from resources/content/starter.json, which Laravel also validates against. */
@@ -11,7 +11,7 @@ export type ContentPhoto = Content["photos"][number];
 export type SectionId = "story" | "promise" | "details" | "countdown" | "program" | "motif" | "gallery" | "gifts" | "notes" | "rsvp";
 
 /** What Laravel puts in the page (InvitationController::page). */
-export type PageData = { content: Content; slug: string; sample: boolean; trial?: Trial | null };
+export type PageData = { content: Content; slug: string; sample: boolean; trial?: Trial | null; offer?: Offer | null };
 
 export type Invitation = PageData & {
   preview: boolean;          // shown inside the dashboard

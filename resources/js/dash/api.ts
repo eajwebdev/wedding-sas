@@ -32,7 +32,8 @@ export async function api<T = Record<string, never>>(path: string, method = "GET
 export type Reply = { attendance: "yes" | "no"; guestCount: number; phone: string; message: string };
 export type Rsvp = Reply & { id: number; inviteId: number | null; guestName: string; createdAt: string };
 export type Invite = { id: number; code: string; name: string; seats: number; createdAt: string; reply: Reply | null };
-export type GuestData = { rsvps: Rsvp[]; invites: Invite[]; maxInviteSeats: number };
+/** `hiddenReplies`: until the invitation is paid, only how many replies came in (null once paid, or when free). */
+export type GuestData = { rsvps: Rsvp[]; invites: Invite[]; maxInviteSeats: number; hiddenReplies: number | null };
 
 export type Uploaded = { src: string; width?: number; height?: number };
 

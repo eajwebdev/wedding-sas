@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { api } from "./api";
 import { loadFonts } from "@/lib/theme";
-import { peso } from "@/lib/trial";
+import { peso, saleNote, type Offer } from "@/lib/trial";
+import Price from "@/components/Price";
 import "../../css/dash.css";
 
 type FieldProps = { name: string; label: string; type?: string; autoComplete?: string; required?: boolean; hint?: string; min?: string; minLength?: number; max?: number; placeholder?: string; defaultValue?: string; inputMode?: "tel"; onValue?: (v: string) => void };
@@ -15,7 +16,7 @@ function Field({ name, label, type = "text", required = true, hint, max, onValue
   );
 }
 
-type Session = { user: object | null; google: boolean; signup: { email: string; first: string } | null; pricing: { price: number; days: number | null } | null };
+type Session = { user: object | null; google: boolean; signup: { email: string; first: string } | null; pricing: (Offer & { days: number | null }) | null };
 
 function GoogleButton() {
   return (
@@ -137,7 +138,10 @@ export default function AuthPages({ page }: { page: string }) {
         <a className="auth-back" href="/">See the sample</a>
         <h1>{title}</h1>
         <p className="auth-intro">{intro}</p>
-        {page === "create" && pricing && <p className="d-warning d-terms">{pricing.days ? `Free to try for ${pricing.days} ${pricing.days === 1 ? "day" : "days"}.` : "Free to try."} Guests can open half of it until you pay {peso(pricing.price)} once.{pricing.days && " Not paid in time: everything is deleted."}</p>}
+        {(page === "create" || page === "login") && pricing?.sale && (
+          <div className="d-sale" role="note"><strong>{pricing.sale.name}</strong><span className="d-sale-price"><Price offer={pricing} /></span><small>{saleNote(pricing)}</small></div>
+        )}
+        {page === "create" && pricing && <p className="d-warning d-terms">{pricing.days ? `Free to try for ${pricing.days} ${pricing.days === 1 ? "day" : "days"}.` : "Free to try."} Guests see all of it and can reply; pay {peso(pricing.price)} once to remove the "not paid" messages and see who replied.{pricing.days && " Not paid in time: everything is deleted."}</p>}
         {form}
         {error && <p className="d-error" role="alert">{error}</p>}
         {notice && <p className="d-notice" role="status">{notice}</p>}

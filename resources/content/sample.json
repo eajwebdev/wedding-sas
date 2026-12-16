@@ -2,7 +2,7 @@
   "names": { "first": "Edwin", "second": "Jochel" },
   "logo": "/images/ej-logo.png",
   "monogram": "E & J",
-  "date": { "local": "2026-12-26T15:00", "timeDisplay": "Three o'clock in the afternoon" },
+  "date": { "local": "2027-12-26T15:00", "timeDisplay": "Three o'clock in the afternoon" },
   "venue": {
     "ceremony": "AC Villa Private Resort",
     "reception": "AC Villa Private Resort",
@@ -15,7 +15,7 @@
   "text": {
     "heroEyebrow": "A love written by the sea",
     "motifTitle": "Gold &\n*royal blue.*",
-    "rsvpDeadline": "Kindly reply by December 1, 2026",
+    "rsvpDeadline": "Kindly reply by December 1, 2027",
     "footerLeft": "Made with love · E & J",
     "footerCreditLabel": "Photos",
     "footerCreditName": "Hilways Portraits",
@@ -69,7 +69,11 @@
       { "title": "Home essentials", "detail": "Kitchen and home pieces for the life we're starting.", "icon": "home" },
       { "title": "Prayers & wishes", "detail": "Words of love and advice we can keep and read for years to come.", "icon": "heart" }
     ],
-    "note": "A gift table will be at the reception for envelopes and cards."
+    "note": "A gift table will be at the reception for envelopes and cards.",
+    "accounts": [
+      { "label": "GCash", "name": "Edwin & Jochel", "number": "0917 ••• 1226" },
+      { "label": "BDO", "name": "Edwin & Jochel", "number": "•••• •••• 2612" }
+    ]
   },
   "faq": [
     { "q": "How do we get there?", "a": "AC Villa Private Resort is in North Poblacion, Mabinay, Negros Oriental, about 2 hours by car from Dumaguete City. Use the map above or tap Directions for turn-by-turn navigation." },

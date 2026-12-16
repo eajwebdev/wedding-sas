@@ -32,7 +32,7 @@ class AuthController extends Controller
             'user' => $user ? ['name' => $user->name, 'email' => $user->email, 'isOwner' => (bool) $user->is_owner, 'hasPassword' => $user->is_owner || ! $user->google_id] : null,
             'google' => GoogleController::enabled(),
             'signup' => array_intersect_key($request->session()->get('google_signup', []), ['email' => 1, 'first' => 1]) ?: null, // back from Google, form not finished
-            'pricing' => Billing::price() > 0 ? ['price' => Billing::price(), 'days' => Billing::enabled() ? Billing::trialDays() : null] : null,
+            'pricing' => ($offer = Billing::offer()) ? [...$offer, 'days' => Billing::enabled() ? Billing::trialDays() : null] : null,
         ]);
     }
 

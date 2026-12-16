@@ -41,15 +41,32 @@ class OwnerController extends Controller
         abort_unless($request->user()->is_owner, 403);
         $paid = Payment::where('status', 'paid');
 
-        return response()->json(['price' => Billing::price(), 'days' => Billing::trialDays(), 'mode' => Billing::mode(), 'enabled' => Billing::enabled(),
+        $sale = DB::table('settings')->whereIn('key', ['sale_price', 'sale_name', 'sale_ends'])->pluck('value', 'key');
+
+        return response()->json(['price' => Billing::regularPrice(), 'days' => Billing::trialDays(), 'mode' => Billing::mode(), 'enabled' => Billing::enabled(),
+            'salePrice' => (int) ($sale['sale_price'] ?? 0), 'saleName' => (string) ($sale['sale_name'] ?? ''), 'saleEnds' => (string) ($sale['sale_ends'] ?? ''),
+            'saleOn' => Billing::sale() !== null,
             'webhook' => url('/api/webhooks/paymongo'), 'collected' => (clone $paid)->sum('amount') / 100, 'paidCount' => $paid->count()]);
     }
 
     public function savePricing(Request $request): JsonResponse
     {
         abort_unless($request->user()->is_owner, 403);
-        $data = $request->validate(['price' => 'required|integer|min:0|max:'.Billing::MAX_PRICE, 'days' => 'required|integer|min:1|max:60']);
+        $data = $request->validate([
+            'price' => 'required|integer|min:0|max:'.Billing::MAX_PRICE, 'days' => 'required|integer|min:1|max:60',
+            'salePrice' => 'sometimes|integer|min:0|max:'.Billing::MAX_PRICE, 'saleName' => 'sometimes|nullable|string|max:40',
+            'saleEnds' => 'sometimes|nullable|date_format:Y-m-d',
+        ], ['salePrice.*' => 'The sale price must be a whole number of pesos.', 'saleEnds.*' => 'Pick the last day of the sale.']);
+        if (($data['salePrice'] ?? 0) > 0 && $data['salePrice'] >= $data['price']) {
+            return response()->json(['message' => 'The sale price must be lower than the regular price.'], 422);
+        }
+        if (($data['salePrice'] ?? 0) > 0 && empty($data['saleEnds'])) {
+            return response()->json(['message' => 'Pick the last day of the sale.'], 422);
+        }
         Billing::save($data['price'], $data['days']);
+        if (array_key_exists('salePrice', $data)) {
+            Billing::saveSale($data['salePrice'], trim((string) ($data['saleName'] ?? '')), (string) ($data['saleEnds'] ?? ''));
+        }
 
         return $this->pricing($request);
     }

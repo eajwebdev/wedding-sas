@@ -1,14 +1,33 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Check, Download, Link2, Plus, Trash2 } from "lucide-react";
+import { Check, Download, Link2, Lock, Plus, Search, Share2, Trash2 } from "lucide-react";
 import { api, type GuestData } from "./api";
 
 const when = new Intl.DateTimeFormat("en-PH", { dateStyle: "medium", timeStyle: "short" });
 
-export default function Guests({ slug }: { slug: string }) {
+type Show = "all" | "yes" | "no" | "waiting";
+const SHOW: [Show, string][] = [["all", "Everyone"], ["yes", "Attending"], ["no", "Declined"], ["waiting", "No reply yet"]];
+/** Lower case, without accents, so "nono" finds "Ñoño". */
+const fold = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/** Waiting replies, while the invitation is unpaid: the couple sees how many, and pays to see who. */
+export function HiddenReplies({ count, onPay }: { count: number; onPay?: () => void }) {
+  return (
+    <div className="d-hidden-replies" role="note">
+      <Lock size={20} aria-hidden="true" />
+      <p><strong>{count === 0 ? "Replies are hidden until you pay" : `${count} ${count === 1 ? "reply is" : "replies are"} waiting for you`}</strong>
+        <span>Guests can already reply. Pay once to see who is coming, their messages, and to download your guest list.</span></p>
+      {onPay && <button type="button" className="d-button primary" onClick={onPay}>Pay to see replies</button>}
+    </div>
+  );
+}
+
+export default function Guests({ slug, onPay }: { slug: string; onPay?: () => void }) {
   const [data, setData] = useState<GuestData | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [copied, setCopied] = useState(0);
+  const [query, setQuery] = useState("");
+  const [showing, setShowing] = useState<Show>("all");
 
   const load = useCallback(async () => {
     const res = await api<GuestData>("my/guests");
@@ -30,8 +49,12 @@ export default function Guests({ slug }: { slug: string }) {
     if (await change("my/invites", "POST", { name: values.get("name"), seats: Number(values.get("seats")) })) form.reset();
     setPending(false);
   }
+  const linkFor = (code: string) => `${window.location.origin}/${slug}?invite=${code}`;
+  async function share(code: string, name: string) {
+    try { await navigator.share({ title: `Invitation for ${name}`, url: linkFor(code) }); } catch { /* closed by the user */ }
+  }
   function copy(id: number, code: string, name: string) {
-    const url = `${window.location.origin}/${slug}?invite=${code}`;
+    const url = linkFor(code);
     (navigator.clipboard?.writeText(url) ?? Promise.reject()).then(() => {
       setCopied(id);
       window.setTimeout(() => setCopied(0), 2000);
@@ -44,11 +67,26 @@ export default function Guests({ slug }: { slug: string }) {
     ["Guests attending", coming.reduce((sum, r) => sum + r.guestCount, 0)], ["Replies", data.rsvps.length],
     ["Declined", data.rsvps.length - coming.length], ["Awaiting reply", data.invites.filter((i) => !i.reply).length],
   ];
+  const q = fold(query.trim());
+  const found = (name: string) => !q || fold(name).includes(q);
+  const invites = data.invites.filter((i) => found(i.name) && (showing === "all" || (showing === "waiting" ? !i.reply : i.reply?.attendance === showing)));
+  const rsvps = showing === "waiting" ? [] : data.rsvps.filter((r) => found(r.guestName) && (showing === "all" || r.attendance === showing));
+  const filtering = q !== "" || showing !== "all";
+  const many = data.invites.length + data.rsvps.length > 6;
 
   return (
     <div className="d-guests">
-      <dl className="d-stats">{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      {data.hiddenReplies !== null ? <HiddenReplies count={data.hiddenReplies} onPay={onPay} />
+        : <dl className="d-stats">{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
       {error && <p className="d-error" role="alert">{error}</p>}
+      {many && (
+        <div className="d-card d-filter">
+          <div className="d-search"><Search size={17} aria-hidden="true" /><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a guest" aria-label="Find a guest by name" /></div>
+          <div className="d-chips" role="group" aria-label="Show">
+            {SHOW.map(([id, label]) => <button key={id} type="button" aria-pressed={showing === id} onClick={() => setShowing(id)}>{label}</button>)}
+          </div>
+        </div>
+      )}
 
       <section className="d-card">
         <h3>Personal links</h3>
@@ -58,11 +96,13 @@ export default function Guests({ slug }: { slug: string }) {
           <div className="d-field"><label htmlFor="g-seats">Seats</label><input id="g-seats" name="seats" type="number" inputMode="numeric" min={1} max={data.maxInviteSeats} defaultValue={2} required /></div>
           <button className="d-button primary" disabled={pending}><Plus size={16} /> {pending ? "Creating…" : "Create link"}</button>
         </form>
-        {data.invites.length > 0 && (
+        {filtering && data.invites.length > 0 && invites.length === 0 && <p className="d-hint">No personal links match.</p>}
+        {invites.length > 0 && (
           <ul className="d-rows">
-            {data.invites.map((i) => (
+            {invites.map((i) => (
               <li key={i.id}>
-                <div><strong>{i.name}</strong><small>{i.seats} {i.seats === 1 ? "seat" : "seats"} · {i.reply ? (i.reply.attendance === "yes" ? `Attending, ${i.reply.guestCount}` : "Declined") : "Waiting for a reply"}</small></div>
+                <div><strong>{i.name}</strong><small>{i.seats} {i.seats === 1 ? "seat" : "seats"}{data.hiddenReplies !== null ? "" : ` · ${i.reply ? (i.reply.attendance === "yes" ? `Attending, ${i.reply.guestCount}` : "Declined") : "Waiting for a reply"}`}</small></div>
+                {"share" in navigator && <button type="button" className="d-icon-button" onClick={() => share(i.code, i.name)} aria-label={`Share the link for ${i.name}`} title="Share"><Share2 size={16} /></button>}
                 <button type="button" className="d-button" onClick={() => copy(i.id, i.code, i.name)}>{copied === i.id ? <><Check size={15} /> Copied</> : <><Link2 size={15} /> Copy link</>}</button>
                 <button type="button" className="d-icon-button danger" aria-label={`Delete link for ${i.name}`}
                   onClick={() => window.confirm(`Delete the link for ${i.name}? It stops working. A reply they already sent is kept.`) && change(`my/invites/${i.id}`, "DELETE")}><Trash2 size={16} /></button>
@@ -73,10 +113,12 @@ export default function Guests({ slug }: { slug: string }) {
       </section>
 
       <section className="d-card">
-        <div className="d-card-head"><h3>Replies</h3>{(data.rsvps.length > 0 || data.invites.length > 0) && <a className="d-button" href="/api/my/export" download><Download size={15} /> Download list</a>}</div>
-        {data.rsvps.length === 0 ? <p className="d-hint">No replies yet. They will appear here as your guests respond.</p> : (
+        <div className="d-card-head"><h3>Replies</h3>{data.hiddenReplies === null && (data.rsvps.length > 0 || data.invites.length > 0) && <a className="d-button" href="/api/my/export" download><Download size={15} /> Download list</a>}</div>
+        {data.hiddenReplies !== null ? <p className="d-hint">Replies appear here once your invitation is paid.</p>
+          : data.rsvps.length === 0 ? <p className="d-hint">No replies yet. They will appear here as your guests respond.</p>
+          : rsvps.length === 0 ? <p className="d-hint">{showing === "waiting" ? "Guests who have not replied are listed under Personal links." : "No replies match."}</p> : (
           <ul className="d-rows">
-            {data.rsvps.map((r) => (
+            {rsvps.map((r) => (
               <li key={r.id}>
                 <div>
                   <strong>{r.guestName}</strong>

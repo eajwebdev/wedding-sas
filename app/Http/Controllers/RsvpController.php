@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\Billing;
 use App\Support\GuestList;
 use App\Support\WeddingContent;
 use Carbon\CarbonImmutable;
@@ -33,9 +32,6 @@ class RsvpController extends Controller
     {
         $wedding = InvitationController::find($request, $slug);
         $content = $wedding->fullContent();
-        if (Billing::onTrial($wedding) && ! in_array('rsvp', array_column(Billing::openSections($content), 'id'), true)) {
-            return response()->json(['error' => 'Replies are not open yet.'], 402);
-        }
         $startsAt = WeddingContent::startsAt($content);
         if ($startsAt && CarbonImmutable::now()->greaterThan($startsAt->addDay())) {
             return response()->json(['error' => 'RSVPs are closed'], 403);

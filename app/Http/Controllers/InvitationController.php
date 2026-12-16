@@ -19,7 +19,7 @@ class InvitationController extends Controller
         Billing::purgeSoon();
         $wedding = Wedding::sample();
 
-        return $this->page($wedding?->fullContent() ?? WeddingContent::sample(), $wedding->slug ?? '', true, url('/'));
+        return $this->page($wedding?->fullContent() ?? WeddingContent::sample(), $wedding->slug ?? '', true, url('/'), offer: Billing::offer());
     }
 
     public function show(Request $request, string $slug): View
@@ -28,11 +28,11 @@ class InvitationController extends Controller
 
         Billing::purgeSoon();
         $content = $wedding->fullContent();
-        // Unpaid: guests get the first half only. The couple still see all of it in their dashboard preview.
+        // Unpaid: guests see everything, under a bar and reminders to pay. The couple's dashboard preview has neither.
         $editing = $request->has('preview') && $request->user()?->id === $wedding->user_id;
         $trial = $editing ? null : Billing::trial($wedding);
 
-        return $this->page($trial ? Billing::firstHalf($content) : $content, $slug, $wedding->is_sample, url($slug), $trial);
+        return $this->page($content, $slug, $wedding->is_sample, url($slug), $trial);
     }
 
     public static function find(Request $request, string $slug): Wedding
@@ -43,7 +43,8 @@ class InvitationController extends Controller
         return $wedding;
     }
 
-    private function page(array $content, string $slug, bool $sample, string $url, ?array $trial = null): View
+    /** `$offer`: the price and any sale, shown to visitors of the sample so they know what their own will cost. */
+    private function page(array $content, string $slug, bool $sample, string $url, ?array $trial = null, ?array $offer = null): View
     {
         $title = WeddingContent::title($content);
         $when = WeddingContent::dateDisplay($content);
@@ -59,7 +60,7 @@ class InvitationController extends Controller
             'url' => $url,
             'background' => $content['theme']['background'],
             'index' => $sample, // couples' invitations are for their guests, not for search engines
-            'data' => ['content' => $content, 'slug' => $slug, 'sample' => $sample, 'trial' => $trial],
+            'data' => ['content' => $content, 'slug' => $slug, 'sample' => $sample, 'trial' => $trial, 'offer' => $offer],
         ]);
     }
 

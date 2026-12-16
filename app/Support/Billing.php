@@ -4,31 +4,83 @@ namespace App\Support;
 
 use App\Models\Payment;
 use App\Models\Wedding;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The one-time payment. Until it is paid, guests see the first half of an invitation; when the trial ends it is deleted.
- * The lock is on whenever there is a price. Deletion also needs PayMongo connected, so nobody is deleted without a way to pay.
+ * The one-time payment. Until it is paid, guests see the whole invitation under a bar and reminders to pay, and the couple
+ * can't see who replied; when the trial ends it is deleted. The reminders are on whenever there is a price. Deletion also
+ * needs PayMongo connected, so nobody is deleted without a way to pay.
  */
 class Billing
 {
     public const MAX_PRICE = 100000;
 
+    /** A sale ends at the end of its last day, Philippine time. */
+    public const SALE_ZONE = 'Asia/Manila';
+
+    private static function text(string $key): ?string
+    {
+        return DB::table('settings')->where('key', $key)->value('value');
+    }
+
     private static function setting(string $key, int $default): int
     {
-        return (int) (DB::table('settings')->where('key', $key)->value('value') ?? $default);
+        return (int) (self::text($key) ?? $default);
+    }
+
+    private static function put(array $values): void
+    {
+        DB::table('settings')->upsert(array_map(fn ($k, $v) => ['key' => $k, 'value' => (string) $v], array_keys($values), $values), ['key'], ['value']);
     }
 
     public static function save(int $price, int $days): void
     {
-        DB::table('settings')->upsert([['key' => 'price', 'value' => $price], ['key' => 'trial_days', 'value' => $days]], ['key'], ['value']);
+        self::put(['price' => $price, 'trial_days' => $days]);
     }
 
-    /** Whole pesos. 0 means invitations are free. */
-    public static function price(): int
+    /** A sale price until the end of `$ends` (Y-m-d). A price of 0 or an empty date ends the sale. */
+    public static function saveSale(int $price, string $name, string $ends): void
+    {
+        self::put(['sale_price' => $price, 'sale_name' => $name, 'sale_ends' => $ends]);
+    }
+
+    /** The usual price in whole pesos. 0 means invitations are free. */
+    public static function regularPrice(): int
     {
         return self::setting('price', (int) config('wedding.price'));
+    }
+
+    /** The sale running now: its price, name and last moment. Null when there is none, or it has ended. */
+    public static function sale(): ?array
+    {
+        $price = self::setting('sale_price', 0);
+        $ends = (string) self::text('sale_ends');
+        if ($price <= 0 || $price >= self::regularPrice() || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $ends)) {
+            return null;
+        }
+        $last = CarbonImmutable::parse($ends, self::SALE_ZONE)->endOfDay();
+
+        return $last->isPast() ? null : ['price' => $price, 'name' => self::text('sale_name') ?: 'Sale', 'endsAt' => $last];
+    }
+
+    /** What a couple pays today, in whole pesos: the sale price while a sale runs. */
+    public static function price(): int
+    {
+        return self::sale()['price'] ?? self::regularPrice();
+    }
+
+    /** The price as customers are told it: today's price, the usual one, and the sale if there is one. Null when free. */
+    public static function offer(): ?array
+    {
+        if (self::price() <= 0) {
+            return null;
+        }
+        $sale = self::sale();
+
+        return ['price' => self::price(), 'regular' => self::regularPrice(),
+            'sale' => $sale ? ['name' => $sale['name'], 'endsAt' => $sale['endsAt']->toIso8601String()] : null];
     }
 
     public static function trialDays(): int
@@ -50,7 +102,7 @@ class Billing
         return self::mode() !== '' && self::price() > 0;
     }
 
-    /** Unpaid, so the second half is locked. The clock starts at sign-up, or now for invitations made before PayMongo was connected. */
+    /** Unpaid, so guests see reminders and replies are hidden from the couple. The clock starts at sign-up, or now for invitations made before PayMongo was connected. */
     public static function onTrial(Wedding $wedding): bool
     {
         if ($wedding->paid_at || $wedding->is_sample || self::price() <= 0 || $wedding->user->is_owner) {
@@ -66,39 +118,7 @@ class Billing
     /** What the pages need to show about the lock, or null when there is none. `endsAt` is null while nothing will be deleted. */
     public static function trial(Wedding $wedding): ?array
     {
-        return self::onTrial($wedding) ? ['endsAt' => self::enabled() ? $wedding->trial_ends_at->toIso8601String() : null, 'price' => self::price()] : null;
-    }
-
-    /** The sections guests may open during the trial: the first half of those switched on. */
-    public static function openSections(array $content): array
-    {
-        $on = array_values(array_filter($content['sections'], fn ($s) => $s['on']));
-
-        return array_slice($on, 0, (int) ceil(count($on) / 2));
-    }
-
-    /** The invitation with its second half taken out, so it never reaches the browser. */
-    public static function firstHalf(array $content): array
-    {
-        $content['sections'] = self::openSections($content);
-        $open = array_column($content['sections'], 'id');
-        foreach (['story' => 'chapters', 'program' => 'program', 'notes' => 'faq'] as $section => $list) {
-            if (! in_array($section, $open, true)) {
-                $content[$list] = [];
-            }
-        }
-        foreach (['motif', 'gifts'] as $section) {
-            if (! in_array($section, $open, true)) {
-                $content[$section] = array_map(fn ($v) => is_array($v) ? [] : '', $content[$section]);
-            }
-        }
-
-        $backdrops = array_values(array_filter($content['photos'], fn ($p) => $p['backdrop'] ?? false));
-        if ($backdrops && ! in_array('gallery', $open, true)) {
-            $content['photos'] = $backdrops; // the other photos belong to the locked gallery
-        }
-
-        return $content;
+        return self::onTrial($wedding) ? ['endsAt' => self::enabled() ? $wedding->trial_ends_at->toIso8601String() : null, ...self::offer()] : null;
     }
 
     /** A QR code for this wedding; one that is still good is reused, so reloading doesn't create more. */

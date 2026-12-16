@@ -4,7 +4,8 @@ import type { SectionId } from "@/lib/content";
 export type FieldSpec = { path: string; label: string; area?: boolean; hint?: string };
 export type ItemField = { key: string; label: string; kind?: "area" | "color" | "programIcon" | "giftIcon" };
 export type ListSpec = { path: string; title: string; add: string; max: number; blank: Record<string, string>; fields: ItemField[] };
-export type Group = { id: string; name: string; about: string; fields: FieldSpec[]; lists?: ListSpec[] };
+/** `main`: how many of the first fields to show; the rest (labels, buttons, rare states) wait under "More wording". */
+export type Group = { id: string; name: string; about: string; fields: FieldSpec[]; lists?: ListSpec[]; main?: number };
 
 const t = (key: string, label: string, area = false, hint?: string): FieldSpec => ({ path: `text.${key}`, label, area, hint });
 const title = (key: string) => t(key, "Title", true, "Start a new line where you want the break. Put *stars* around words for the decorative style.");
@@ -19,7 +20,7 @@ export const SECTION_GROUPS: Record<SectionId, Group> = {
   },
   promise: { id: "promise", name: "Promise", about: "One large line on its own", fields: [t("promiseEyebrow", "Small line"), title("promiseTitle")] },
   details: {
-    id: "details", name: "Invitation card", about: "Date, venue and attire on paper",
+    id: "details", name: "Invitation card", about: "Date, venue and attire on paper", main: 3,
     fields: [
       t("detailsEyebrow", "Small line"), t("detailsTitle", "Invitation line", true), t("detailsEnd", "Closing line", true),
       t("detailsWhen", "Label: date"), t("detailsVenue", "Label: one venue for both"), t("detailsCeremony", "Label: ceremony"), t("detailsReception", "Label: reception"),
@@ -28,7 +29,7 @@ export const SECTION_GROUPS: Record<SectionId, Group> = {
     ],
   },
   countdown: {
-    id: "countdown", name: "Countdown", about: "Days until the wedding",
+    id: "countdown", name: "Countdown", about: "Days until the wedding", main: 3,
     fields: [
       t("countdownEyebrow", "Small line"), title("countdownTitle"), t("countdownFoot", "Line below"),
       t("countdownDays", "Days"), t("countdownHours", "Hours"), t("countdownMinutes", "Minutes"), t("countdownSeconds", "Seconds"),
@@ -53,7 +54,7 @@ export const SECTION_GROUPS: Record<SectionId, Group> = {
     ],
   },
   gallery: {
-    id: "gallery", name: "Photo gallery", about: "Your photos in a 360° ring. Add them under Photos & music.",
+    id: "gallery", name: "Photo gallery", about: "Your photos in a 360° ring. Add them under Photos & music.", main: 2,
     fields: [t("galleryEyebrow", "Small line"), title("galleryTitle"), t("galleryMove1", "Camera move 1"), t("galleryMove2", "Camera move 2"), t("galleryMove3", "Camera move 3"), t("galleryScrollHint", "Hint while scrolling"), t("galleryDragHint", "Hint at the end")],
   },
   gifts: {
@@ -69,7 +70,7 @@ export const SECTION_GROUPS: Record<SectionId, Group> = {
     lists: [{ path: "faq", title: "Questions", add: "Add a question", max: 30, blank: { q: "New question?", a: "" }, fields: [{ key: "q", label: "Question" }, { key: "a", label: "Answer", kind: "area" }] }],
   },
   rsvp: {
-    id: "rsvp", name: "RSVP", about: "The reply form",
+    id: "rsvp", name: "RSVP", about: "The reply form", main: 4,
     fields: [
       t("rsvpEyebrow", "Small line"), title("rsvpTitle"), t("rsvpIntro", "Introduction", true), t("rsvpDeadline", "Deadline line", false, "For example: Kindly reply by December 1"),
       t("rsvpName", "Label: name"), t("rsvpQuestion", "Label: attending"), t("rsvpYes", "Answer: yes"), t("rsvpNo", "Answer: no"),
@@ -83,16 +84,17 @@ export const SECTION_GROUPS: Record<SectionId, Group> = {
 };
 
 export const OPENING: Group = {
-  id: "home", name: "Opening & first screen", about: "What guests see before they scroll",
+  id: "home", name: "Opening & first screen", about: "What guests see before they scroll", main: 4,
   fields: [
-    t("gateEyebrow", "Opening: small line"), t("gateGreeting", "Opening: greeting before the guest's name"), t("gateSub", "Opening: line below your names"), t("gateButton", "Opening: button"), t("gateLoading", "Opening: while loading"), t("gateHint", "Opening: hint"),
-    t("heroEyebrow", "First screen: small line"), t("heroLabel", "First screen: above your names"), t("heroQuote", "First screen: quote", true), t("heroScroll", "First screen: scroll cue"),
+    t("heroEyebrow", "First screen: small line"), t("heroLabel", "First screen: above your names"), t("heroQuote", "First screen: quote", true), t("gateButton", "Opening: button"),
+    t("gateEyebrow", "Opening: small line"), t("gateGreeting", "Opening: greeting before the guest's name"), t("gateSub", "Opening: line below your names"), t("gateLoading", "Opening: while loading"), t("gateHint", "Opening: hint"),
+    t("heroScroll", "First screen: scroll cue"),
   ],
 };
 export const CLOSING: Group = {
-  id: "closing", name: "Closing & footer", about: "The last screen",
+  id: "closing", name: "Closing & footer", about: "The last screen", main: 3,
   fields: [
-    t("closingEyebrow", "Small line"), title("closingTitle"), t("closingHint", "Below the hashtag"), t("closingCopied", "After copying the hashtag"),
-    t("footerLeft", "Footer text"), t("footerCreditLabel", "Credit: label", false, "For example: Photos"), t("footerCreditName", "Credit: name"), t("footerCreditUrl", "Credit: link", false, "Starts with https://"),
+    t("closingEyebrow", "Small line"), title("closingTitle"), t("footerLeft", "Footer text"), t("closingHint", "Below the hashtag"), t("closingCopied", "After copying the hashtag"),
+    t("footerCreditLabel", "Credit: label", false, "For example: Photos"), t("footerCreditName", "Credit: name"), t("footerCreditUrl", "Credit: link", false, "Starts with https://"),
   ],
 };

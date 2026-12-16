@@ -13,8 +13,9 @@ import SplitTitle from "@/components/SplitTitle";
 import RsvpForm, { type InviteInfo } from "@/components/RsvpForm";
 import { ColorMotif, Countdown, GiftGuide, GuestNotes, Heading, ProgramTimeline, Rich } from "@/components/Sections";
 import InAppNotice, { chromeIntent, isInAppBrowser } from "@/components/InAppNotice";
-import { LockedHalf, TrialBar } from "@/components/TrialNotice";
+import { TrialBar, UnpaidPopup } from "@/components/TrialNotice";
 import CreatePill from "@/components/CreatePill";
+import OfferBar, { offerBarShown } from "@/components/OfferBar";
 import Falling from "@/components/Falling";
 import Gallery from "@/components/Gallery";
 import PhotoWall from "@/components/PhotoWall";
@@ -85,7 +86,7 @@ export default function Home() {
 
 function InvitationPage() {
   const invitation = useInvitation();
-  const { content, slug, sample, trial, preview, dateText, timeText } = invitation;
+  const { content, slug, sample, trial, offer, preview, dateText, timeText } = invitation;
   const { names, text: t, theme, media, effects, venue, style } = content;
   const couple = `${names.first} & ${names.second}`;
   const openedKey = `opened:${slug}`;
@@ -111,6 +112,7 @@ function InvitationPage() {
     && (s.id !== "story" || content.chapters.length > 0)) as { id: SectionId; on: boolean }[];
   const layoutKey = sections.map((s) => s.id).join() + content.chapters.length + style.gallery;
   const hasPersonalLink = useMemo(() => new URLSearchParams(window.location.search).has("invite"), []);
+  const [showOffer, setShowOffer] = useState(() => sample && !preview && !hasPersonalLink && offerBarShown(offer));
 
   useLayoutEffect(() => applyTheme(theme, backdrop[0].src), [theme, backdrop]);
   useEffect(() => { if (preview) ScrollTrigger.refresh(); }, [preview, layoutKey]);
@@ -393,7 +395,7 @@ function InvitationPage() {
     ),
   };
 
-  return <main className={`wedding-site ${opened ? "is-open" : "is-gated"} ${trial ? "on-trial" : ""}`} {...Object.fromEntries(Object.entries(style).map(([name, value]) => [`data-${name}`, value]))}>
+  return <main className={`wedding-site ${opened ? "is-open" : "is-gated"} ${trial ? "on-trial" : ""} ${trial || showOffer ? "has-top-bar" : ""}`} {...Object.fromEntries(Object.entries(style).map(([name, value]) => [`data-${name}`, value]))}>
     <div className="cinema-photo-fallback" aria-hidden="true" />
     {emblem && <Suspense fallback={null}><CinematicCanvas state={scene} photos={backdrop} emblem={emblem} theme={theme} style={style} dust={effects.dust} onReady={onReady} /></Suspense>}
     {style.falling !== "none" && <Falling kind={style.falling} theme={theme} />}
@@ -401,8 +403,10 @@ function InvitationPage() {
     {media.music && <audio ref={audio} src={media.music} loop preload="none" />}
 
     {trial && <TrialBar trial={trial} />}
+    {trial && !preview && <UnpaidPopup trial={trial} opened={opened} sectionIds={sections.map((s) => s.id)} couple={couple} />}
     {!opened && !preview && <InAppNotice />}
-    {sample && !preview && !hasPersonalLink && <CreatePill opened={opened} />}
+    {showOffer && offer && <OfferBar offer={offer} onClose={() => setShowOffer(false)} />}
+    {sample && !preview && !hasPersonalLink && <CreatePill opened={opened} offer={offer} />}
 
     {!gateGone && !preview && (
       <div className="intro-gate" aria-hidden={opened}>
@@ -450,7 +454,6 @@ function InvitationPage() {
 
       {sections.map((s) => render[s.id]())}
 
-      {trial ? <LockedHalf trial={trial} /> : <>
       <section className="panel closing-panel" id="closing">
         <div className="closing-content">
           <p className="eyebrow reveal">{t.closingEyebrow}</p>
@@ -475,7 +478,6 @@ function InvitationPage() {
             ? <a className="footer-link" href={t.footerCreditUrl} target="_blank" rel="noopener noreferrer">{t.footerCreditName}</a> : t.footerCreditName}</span>
         )}
       </footer>
-      </>}
     </div>
   </main>;
 }

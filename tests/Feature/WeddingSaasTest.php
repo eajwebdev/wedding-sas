@@ -265,14 +265,74 @@ class WeddingSaasTest extends TestCase
         $this->get('/')->assertOk()->assertSee('Edwin &amp; Jochel | Our Wedding', false); // works before seeding too
         $this->seed(DatabaseSeeder::class);
         $this->get('/')->assertOk()->assertSee('"sample":true', false);
+        $demo = DB::table('rsvps')->count(); // the demo guests
         $this->postJson('/api/w/sample/rsvp', ['guestName' => 'Visitor', 'attendance' => 'yes', 'guests' => 1])->assertOk();
-        $this->assertDatabaseCount('rsvps', 0);
+        $this->assertDatabaseCount('rsvps', $demo);
         $this->seed(DatabaseSeeder::class);
         $this->assertDatabaseCount('weddings', 1);
+        $this->assertDatabaseCount('rsvps', $demo); // not added twice
         foreach (['create', 'login', 'forgot-password', 'dashboard', 'reset-password/abc'] as $page) {
             $this->get("/{$page}")->assertOk();
         }
         $this->get('/no-such-couple')->assertNotFound();
+    }
+
+    public function test_the_sample_has_demo_guests_for_its_dashboard(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $owner = User::where('email', 'owner@example.com')->first();
+        $data = $this->actingAs($owner)->getJson('/api/my/guests')->assertOk()->json();
+        $this->assertGreaterThanOrEqual(20, count($data['rsvps']));
+        $this->assertContains('no', array_column($data['rsvps'], 'attendance'));
+        $this->assertNotEmpty(array_filter($data['invites'], fn ($i) => $i['reply'] === null)); // some still waiting
+        foreach ($data['rsvps'] as $r) {
+            $this->assertLessThanOrEqual(now()->getTimestamp(), strtotime($r['createdAt']));
+            $this->assertSame($r['attendance'] === 'no', $r['guestCount'] === 0);
+        }
+        $this->actingAs($owner)->get('/api/my/export')->assertOk()->assertSee('Santos Family');
+        $code = $data['invites'][0]['code'];
+        $this->getJson("/api/w/sample/invite?code={$code}")->assertOk();
+    }
+
+    public function test_production_check(): void
+    {
+        $this->artisan('weddings:check')->assertExitCode(1); // a test setup is not a live site
+
+        $this->seed(DatabaseSeeder::class);
+        File::ensureDirectoryExists($this->uploads);
+        $this->app['env'] = 'production';
+        config(['app.debug' => false, 'app.url' => 'https://weddings.example.com', 'session.secure' => true, 'mail.default' => 'smtp',
+            'mail.mailers.smtp.host' => 'smtp.example.com', 'services.paymongo.secret' => 'sk_live_x']);
+        $build = public_path('build/manifest.json');
+        $hadBuild = is_file($build);
+        if (! $hadBuild) {
+            File::ensureDirectoryExists(dirname($build));
+            File::put($build, '{}');
+        }
+        try {
+            $this->artisan('weddings:check')->expectsOutputToContain('Ready for real couples.')->assertExitCode(0);
+        } finally {
+            if (! $hadBuild) {
+                File::delete($build);
+            }
+        }
+    }
+
+    public function test_the_sample_wedding_is_on_december_26_2027(): void
+    {
+        $this->get('/')->assertOk()->assertSee('Sunday, December 26, 2027');
+
+        // A sample seeded with the old date moves; one the owner changed by hand stays.
+        $this->seed(DatabaseSeeder::class);
+        $sample = Wedding::sample();
+        $old = $sample->content;
+        $old['date']['local'] = '2026-12-26T15:00';
+        $old['text']['rsvpDeadline'] = 'Kindly reply by November 15';
+        $sample->update(['content' => $old]);
+        (require database_path('migrations/2026_12_18_000000_move_sample_wedding_to_2027.php'))->up();
+        $content = $sample->fresh()->content;
+        $this->assertSame('2027-12-26T15:00', $content['date']['local']);
+        $this->assertSame('Kindly reply by November 15', $content['text']['rsvpDeadline']);
     }
 
     public function test_sign_in_locks_after_five_wrong_passwords(): void

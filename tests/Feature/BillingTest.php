@@ -6,6 +6,8 @@ use App\Models\User;
 use App\Models\Wedding;
 use App\Support\Billing;
 use App\Support\WeddingContent;
+use Carbon\CarbonImmutable;
+use Database\Seeders\DecemberSaleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -80,19 +82,23 @@ class BillingTest extends TestCase
         return json_decode($m[1], true);
     }
 
-    public function test_unpaid_invitations_stop_halfway_until_paid(): void
+    public function test_unpaid_invitations_show_everything_but_hide_replies_until_paid(): void
     {
         $user = $this->couple();
-        $half = $this->pageData('/chela-and-maria');
-        $this->assertSame(['story', 'promise', 'details', 'countdown', 'program'], array_column($half['content']['sections'], 'id'));
-        $this->assertSame([], $half['content']['faq']);
-        $this->assertSame([], $half['content']['gifts']['items']);
-        $this->assertSame(499, $half['trial']['price']);
-        $this->assertNotNull($this->pageData('/chela-and-maria?preview=1')['trial']); // a guest can't use the preview to get around it
-        $this->postJson('/api/w/chela-and-maria/rsvp', ['guestName' => 'Juan', 'attendance' => 'yes', 'guests' => 1])->assertStatus(402);
+        $page = $this->pageData('/chela-and-maria');
+        $this->assertCount(10, $page['content']['sections']); // guests see all of it...
+        $this->assertNotEmpty($page['content']['faq']);
+        $this->assertNotEmpty($page['content']['gifts']['items']);
+        $this->assertSame(499, $page['trial']['price']); // ...with the "not paid" reminders
+        $this->assertNotNull($this->pageData('/chela-and-maria?preview=1')['trial']); // a guest can't use the preview to get rid of them
+        $this->postJson('/api/w/chela-and-maria/rsvp', ['guestName' => 'Juan', 'attendance' => 'yes', 'guests' => 1, 'message' => 'See you!'])->assertOk();
+        $this->assertDatabaseCount('rsvps', 1);
 
+        // The couple learn that someone replied, not who.
         $this->actingAs($user);
-        $this->assertCount(10, $this->pageData('/chela-and-maria?preview=1')['content']['sections']);
+        $this->getJson('/api/my/guests')->assertOk()->assertJson(['rsvps' => [], 'hiddenReplies' => 1]);
+        $this->get('/api/my/export')->assertStatus(402);
+        $this->assertNull($this->pageData('/chela-and-maria?preview=1')['trial']); // no reminders in their own preview
         $this->assertNotNull($this->pageData('/chela-and-maria')['trial']);
 
         $this->postJson('/api/my/payment')->assertOk()->assertJson(['amount' => 499, 'image' => 'data:image/png;base64,aGk=', 'test' => true, 'testUrl' => 'https://test.example/pay']);
@@ -109,7 +115,8 @@ class BillingTest extends TestCase
         $open = $this->pageData('/chela-and-maria');
         $this->assertNull($open['trial']);
         $this->assertCount(10, $open['content']['sections']);
-        $this->postJson('/api/w/chela-and-maria/rsvp', ['guestName' => 'Juan', 'attendance' => 'yes', 'guests' => 1])->assertOk();
+        $this->getJson('/api/my/guests')->assertOk()->assertJsonPath('hiddenReplies', null)->assertJsonPath('rsvps.0.guestName', 'Juan')->assertJsonPath('rsvps.0.message', 'See you!');
+        $this->get('/api/my/export')->assertOk()->assertSee('Juan');
 
         $this->travel(30)->days();
         $this->assertSame(0, Billing::purgeUnpaid());
@@ -163,7 +170,7 @@ class BillingTest extends TestCase
 
         config(['services.paymongo.secret' => null]); // no way to pay
         $this->assertSame(0, Billing::purgeUnpaid());
-        $this->assertSame(['endsAt' => null, 'price' => 499], $this->pageData('/chela-and-maria')['trial']); // still locked
+        $this->assertSame(['endsAt' => null, 'price' => 499, 'regular' => 499, 'sale' => null], $this->pageData('/chela-and-maria')['trial']); // still locked
         $this->postJson('/api/my/payment')->assertStatus(422);
         config(['services.paymongo.secret' => 'sk_test_x']);
 
@@ -180,7 +187,7 @@ class BillingTest extends TestCase
     {
         DB::table('settings')->delete();
         config(['wedding.price' => 3499, 'wedding.trial_days' => 7]);
-        $this->getJson('/api/session')->assertJsonPath('pricing', ['price' => 3499, 'days' => 7]);
+        $this->getJson('/api/session')->assertJsonPath('pricing', ['price' => 3499, 'regular' => 3499, 'sale' => null, 'days' => 7]);
         $this->actingAs($this->couple())->postJson('/api/my/payment')->assertOk()->assertJson(['amount' => 3499]);
         $this->assertDatabaseHas('payments', ['amount' => 349900]);
         Http::assertSent(fn ($r) => str_ends_with($r->url(), '/payment_intents') && $r['data']['attributes']['amount'] === 349900);
@@ -189,15 +196,16 @@ class BillingTest extends TestCase
         $this->assertFalse(Billing::enabled());
     }
 
-    public function test_the_second_half_is_locked_even_before_paymongo_is_connected(): void
+    public function test_reminders_show_even_before_paymongo_is_connected(): void
     {
         config(['services.paymongo.secret' => null]);
-        $this->getJson('/api/session')->assertJsonPath('pricing', ['price' => 499, 'days' => null]);
+        $this->getJson('/api/session')->assertJsonPath('pricing', ['price' => 499, 'regular' => 499, 'sale' => null, 'days' => null]);
         $this->postJson('/api/register', ['first' => 'Ana', 'second' => 'Ben', 'phone' => '09171234567', 'address' => 'Dumaguete City', 'email' => 'ana@example.com', 'password' => 'password123'])->assertCreated();
         $page = $this->pageData('/ana-and-ben');
-        $this->assertCount(5, $page['content']['sections']);
-        $this->assertSame(['endsAt' => null, 'price' => 499], $page['trial']);
-        $this->postJson('/api/w/ana-and-ben/rsvp', ['guestName' => 'Juan', 'attendance' => 'yes', 'guests' => 1])->assertStatus(402);
+        $this->assertCount(10, $page['content']['sections']);
+        $this->assertSame(['endsAt' => null, 'price' => 499, 'regular' => 499, 'sale' => null], $page['trial']);
+        $this->postJson('/api/w/ana-and-ben/rsvp', ['guestName' => 'Juan', 'attendance' => 'yes', 'guests' => 1])->assertOk();
+        $this->getJson('/api/my/guests')->assertJson(['rsvps' => [], 'hiddenReplies' => 1]);
         $this->travel(60)->days();
         $this->assertSame(0, Billing::purgeUnpaid());
 
@@ -231,6 +239,43 @@ class BillingTest extends TestCase
         config(['services.google.client_id' => 'id', 'services.google.client_secret' => 'secret']);
         $user = (new GoogleUser)->setRaw(['email_verified' => $verified, 'given_name' => 'Chela'])->map(['id' => $id, 'email' => $email, 'name' => 'Chela Cruz']);
         Socialite::shouldReceive('driver->user')->andReturn($user);
+    }
+
+    public function test_a_sale_lowers_the_price_until_its_last_day(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-16 10:00', 'Asia/Manila'));
+        (new DecemberSaleSeeder)->run();
+        $this->assertSame(1999, Billing::price());
+        $this->assertSame(['price' => 1999, 'regular' => 3499, 'sale' => ['name' => 'December Sale', 'endsAt' => '2026-12-31T23:59:59+08:00']], Billing::offer());
+
+        // Everyone who sees a price sees the sale: visitors of the sample, people signing up, and couples on trial.
+        Wedding::create(['user_id' => $this->owner()->id, 'slug' => 'sample', 'is_sample' => true, 'content' => WeddingContent::sample()]);
+        $this->assertSame(3499, $this->pageData('/')['offer']['regular']);
+        $this->getJson('/api/session')->assertJsonPath('pricing.price', 1999)->assertJsonPath('pricing.sale.name', 'December Sale');
+        $this->actingAs($this->couple());
+        $this->getJson('/api/my/wedding')->assertJsonPath('trial.price', 1999)->assertJsonPath('trial.regular', 3499);
+        $this->intentAmount = 199900;
+        $this->postJson('/api/my/payment')->assertOk()->assertJson(['amount' => 1999]);
+
+        // The last minute of December 31 in Manila is still on sale; the next one is not.
+        $this->travelTo(CarbonImmutable::parse('2026-12-31 23:59', 'Asia/Manila'));
+        $this->assertSame(1999, Billing::price());
+        $this->travelTo(CarbonImmutable::parse('2027-01-01 00:00', 'Asia/Manila'));
+        $this->assertSame(3499, Billing::price());
+        $this->assertNull(Billing::offer()['sale']);
+        $this->getJson('/api/my/wedding')->assertJsonPath('trial.price', 3499)->assertJsonPath('trial.sale', null);
+    }
+
+    public function test_owner_sets_a_sale(): void
+    {
+        $this->actingAs($this->owner());
+        $this->putJson('/api/owner/pricing', ['price' => 3499, 'days' => 5, 'salePrice' => 3999, 'saleEnds' => '2099-12-31'])->assertStatus(422);
+        $this->putJson('/api/owner/pricing', ['price' => 3499, 'days' => 5, 'salePrice' => 1499, 'saleEnds' => null])->assertStatus(422);
+        $this->putJson('/api/owner/pricing', ['price' => 3499, 'days' => 5, 'salePrice' => 1499, 'saleName' => 'Holiday Sale', 'saleEnds' => '2099-12-31'])
+            ->assertOk()->assertJson(['price' => 3499, 'salePrice' => 1499, 'saleName' => 'Holiday Sale', 'saleOn' => true]);
+        $this->assertSame(1499, Billing::price());
+        $this->putJson('/api/owner/pricing', ['price' => 3499, 'days' => 5, 'salePrice' => 0, 'saleEnds' => null])->assertOk()->assertJson(['saleOn' => false]);
+        $this->assertSame(3499, Billing::price());
     }
 
     public function test_google_sign_up_then_phone_and_address(): void

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { BadgeCheck, Check, ChevronDown, Copy, CreditCard, ExternalLink, Eye, Images, LayoutList, LogOut, Palette, PenLine, Settings as Cog, Store, Trash2, Undo2, Users, X } from "lucide-react";
+import { BadgeCheck, Check, ChevronDown, Copy, CreditCard, ExternalLink, Eye, House, Images, LayoutList, LogOut, Palette, PenLine, Settings as Cog, Store, Trash2, Undo2, Users, X } from "lucide-react";
 import { buildInvitation, type Content, type ContentPhoto, type SectionId } from "@/lib/content";
 import { contrast, loadFonts, LOOKS, PALETTES } from "@/lib/theme";
 import { monogramText } from "@/lib/emblem";
@@ -8,16 +8,18 @@ import { api } from "./api";
 import { ColorField, Fields, ListEditor, MoveButtons, moved, NumberField, SelectField, setAt, StyleField, TextField, Toggle, UploadButton, type Edit } from "./controls";
 import { CLOSING, OPENING, SECTION_GROUPS, type Group } from "./fields";
 import Guests from "./Guests";
+import Overview, { dayCount, daysUntil } from "./Overview";
 import Payment, { PricingSettings, TrialBanner } from "./Payment";
 import { deleteDate, type Trial } from "@/lib/trial";
 import "../../css/dash.css";
 
 type User = { name: string; email: string; isOwner: boolean; hasPassword: boolean };
 type Fonts = { serif: string[]; sans: string[]; script: string[] };
-type WeddingData = { slug: string; published: boolean; suspended: boolean; isSample: boolean; trial: Trial | null; paid: boolean; content: Content; fonts: Fonts; timezones: string[] };
-type Tab = "basics" | "design" | "photos" | "sections" | "guests" | "settings" | "payment" | "pricing" | "couples";
+export type WeddingData = { slug: string; published: boolean; suspended: boolean; isSample: boolean; trial: Trial | null; paid: boolean; content: Content; fonts: Fonts; timezones: string[] };
+type Tab = "home" | "basics" | "design" | "photos" | "sections" | "guests" | "settings" | "payment" | "pricing" | "couples";
 
 const TABS: { id: Tab; label: string; Icon: typeof Cog }[] = [
+  { id: "home", label: "Overview", Icon: House },
   { id: "basics", label: "Names & date", Icon: PenLine }, { id: "design", label: "Design", Icon: Palette },
   { id: "photos", label: "Photos & music", Icon: Images }, { id: "sections", label: "Text & sections", Icon: LayoutList },
   { id: "guests", label: "Guests", Icon: Users }, { id: "settings", label: "Settings", Icon: Cog },
@@ -28,9 +30,14 @@ export default function Dashboard() {
   const [info, setInfo] = useState<WeddingData | null>(null);
   const [content, setContent] = useState<Content | null>(null);
   const [saved, setSaved] = useState("");
-  const [tab, setTab] = useState<Tab>(() => (new URLSearchParams(window.location.search).get("tab") === "payment" ? "payment" : "basics"));
+  const [tab, setTab] = useState<Tab>(() => {
+    const asked = new URLSearchParams(window.location.search).get("tab");
+    return asked === "payment" || TABS.some((t) => t.id === asked) ? (asked as Tab) : "home";
+  });
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const busy = useRef(false);
+  const failed = useRef<Content | null>(null); // autosave waits for a new change after a failed save
   const [previewOpen, setPreviewOpen] = useState(false); // phones: the preview covers the editor
   const frame = useRef<HTMLIFrameElement>(null);
   const latest = useRef<Content | null>(null);
@@ -76,19 +83,44 @@ export default function Dashboard() {
 
   const set = useCallback((path: string, value: unknown) => setContent((c) => (c ? setAt(c, path, value) : c)), []);
 
-  async function save() {
-    if (!content) return;
+  /**
+   * Autosave keeps what is on screen, because the server trims text and would otherwise eat a space mid-word.
+   * Pressing Save (or Ctrl+S) also takes the server's cleaned copy, if nothing was typed while it saved.
+   */
+  const save = useCallback(async (auto = false) => {
+    const sent = latest.current;
+    if (!sent || busy.current) return false;
+    busy.current = true;
     setSaving(true);
-    const sent = content;
     const res = await api<{ content: Content }>("my/wedding", "PUT", { content: sent });
+    busy.current = false;
     setSaving(false);
     setError(res.message);
-    if (!res.ok) return;
+    if (!res.ok) { failed.current = sent; return false; }
+    failed.current = null;
+    if (auto) { setSaved(JSON.stringify(sent)); return true; }
     setSaved(JSON.stringify(res.data.content));
     setContent((now) => (now === sent ? res.data.content : now)); // keep anything typed while saving
-  }
+    return true;
+  }, []);
+
+  // Save by itself a moment after the last change.
+  useEffect(() => {
+    if (!dirty || saving || content === failed.current) return;
+    const id = window.setTimeout(() => save(true), 1200);
+    return () => window.clearTimeout(id);
+  }, [content, dirty, saving, save]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [save]);
+
   async function logout() {
-    if (dirty && !window.confirm("You have changes that are not saved. Sign out anyway?")) return;
+    if (dirty && !(await save()) && !window.confirm("Your latest changes could not be saved. Sign out anyway?")) return;
     setSaved(JSON.stringify(content));
     await api("logout", "POST");
     window.setTimeout(() => window.location.assign("/login"));
@@ -98,15 +130,17 @@ export default function Dashboard() {
   const edit: Edit = { content, set };
   const tabs = user.isOwner ? [...TABS, { id: "couples" as const, label: "All couples", Icon: Store }, { id: "pricing" as const, label: "Price & payments", Icon: CreditCard }]
     : info.trial || info.paid || tab === "payment" ? [...TABS, { id: "payment" as const, label: "Payment", Icon: CreditCard }] : TABS;
-  const wide = ["guests", "settings", "payment", "pricing", "couples"].includes(tab);
+  const wide = ["home", "guests", "settings", "payment", "pricing", "couples"].includes(tab);
 
   return (
     <div className={`dash d-shell ${wide ? "wide" : ""} ${previewOpen && !wide ? "previewing" : ""}`}>
       <header className="d-top">
         <div className="d-who"><strong>{content.names.first} & {content.names.second}</strong><ShareLink slug={info.slug} /></div>
         <div className="d-top-actions">
-          <span className="d-save-state" role="status">{saving ? "Saving…" : dirty ? "Not saved yet" : "All changes saved"}</span>
-          <button type="button" className="d-button primary" onClick={save} disabled={!dirty || saving}>Save</button>
+          <span className={`d-save-state ${failed.current && dirty ? "bad" : ""}`} role="status">
+            {saving ? "Saving…" : !dirty ? <><Check size={14} /> Saved</> : failed.current ? "Not saved" : "Saving soon…"}
+          </span>
+          <button type="button" className="d-button primary" onClick={() => save()} disabled={!dirty || saving}>{failed.current && dirty ? "Try again" : "Save"}</button>
           <button type="button" className="d-icon-button" onClick={logout} aria-label="Sign out" title="Sign out"><LogOut size={18} /></button>
         </div>
       </header>
@@ -119,12 +153,13 @@ export default function Dashboard() {
         {error && <p className="d-error" role="alert">{error}</p>}
         {info.trial && <TrialBanner trial={info.trial} onPay={tab === "payment" ? undefined : () => { setTab("payment"); setPreviewOpen(false); }} />}
         {info.suspended && <p className="d-error">Your invitation is switched off for guests. Please contact us.</p>}
-        <h2>{tabs.find((x) => x.id === tab)?.label}</h2>
+        {tab !== "home" && <h2>{tabs.find((x) => x.id === tab)?.label}</h2>}
+        {tab === "home" && <Overview info={info} content={content} onChange={(next) => setInfo({ ...info, ...next })} go={(to) => { setTab(to as Tab); setPreviewOpen(false); }} />}
         {tab === "basics" && <Basics edit={edit} timezones={info.timezones} />}
         {tab === "design" && <Design edit={edit} fonts={info.fonts} />}
         {tab === "photos" && <Photos edit={edit} />}
         {tab === "sections" && <Sections edit={edit} show={show} />}
-        {tab === "guests" && <Guests slug={info.slug} />}
+        {tab === "guests" && <Guests slug={info.slug} onPay={info.trial ? () => { setTab("payment"); setPreviewOpen(false); } : undefined} />}
         {tab === "settings" && <Settings info={info} hasPassword={user.hasPassword} onChange={(next) => setInfo({ ...info, ...next })} />}
         {tab === "payment" && !user.isOwner && <Payment trial={info.trial} paid={info.paid} onPaid={() => setInfo({ ...info, trial: null, paid: true })} />}
         {tab === "pricing" && user.isOwner && <PricingSettings />}
@@ -170,7 +205,10 @@ function Basics({ edit, timezones }: { edit: Edit; timezones: string[] }) {
     </section>
     <section className="d-card">
       <h3>Date and time</h3>
-      <TextField label="Ceremony starts" type="datetime-local" value={c.date.local} onChange={(v) => set("date.local", v.slice(0, 16))} hint="The countdown and calendar button follow this. Replies close one day after." />
+      <TextField label="Ceremony starts" type="datetime-local" value={c.date.local} onChange={(v) => set("date.local", v.slice(0, 16))}
+        hint={auto.startsAt === null ? "Not decided yet? Leave it empty: guests see “to be announced”." : <>
+          <strong>{auto.dateText}, {auto.timeText}</strong> · {dayCount(daysUntil(auto.startsAt, c.date.timezone))}<br />The countdown and calendar button follow this. Replies close one day after.
+        </>} />
       <TextField label="Date wording (optional)" value={c.date.display} placeholder={auto.dateText} onChange={(v) => set("date.display", v)} />
       <TextField label="Time wording (optional)" value={c.date.timeDisplay} placeholder={auto.timeText} onChange={(v) => set("date.timeDisplay", v)} />
       <div className="d-pair">
@@ -365,16 +403,22 @@ function Sections({ edit, show }: { edit: Edit; show: (id: string) => void }) {
   );
   const body = (g: Group) => open === g.id && (
     <div className="d-section-body">
-      <Fields specs={g.fields} edit={edit} />
+      <Fields specs={g.fields.slice(0, g.main ?? g.fields.length)} edit={edit} />
       {g.id === "rsvp" && <>
         <Toggle label="Anyone with the link can reply" hint="Off: only guests with a personal link can reply" checked={c.rsvp.allowOpen} onChange={(v) => set("rsvp.allowOpen", v)} />
         <NumberField label="Most guests per reply (without a personal link)" value={c.rsvp.openMaxGuests} min={1} max={20} onChange={(v) => set("rsvp.openMaxGuests", v)} />
       </>}
       {g.lists?.map((l) => <ListEditor key={l.path} spec={l} edit={edit} />)}
+      {g.main !== undefined && g.fields.length > g.main && (
+        <details className="d-more">
+          <summary>More wording <small>labels, buttons and rarely seen messages</small></summary>
+          <Fields specs={g.fields.slice(g.main)} edit={edit} />
+        </details>
+      )}
     </div>
   );
   return <>
-    <p className="d-hint">Open a section to change its words. Use the arrows to reorder, and the switch to hide one.</p>
+    <p className="d-hint">Open a section to change its words; the preview jumps to it. Use the arrows to reorder, and the switch to hide one.</p>
     <div className="d-section">{<div className="d-section-head">{head(OPENING)}</div>}{body(OPENING)}</div>
     {c.sections.map((s, i) => {
       const g = SECTION_GROUPS[s.id as SectionId];

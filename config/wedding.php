@@ -9,7 +9,7 @@ return [
     'upload_path' => env('UPLOAD_PATH', public_path('uploads')),
 
     // One-time price in whole pesos (0 = free) and trial length, until the owner saves others in the dashboard.
-    'price' => (int) env('INVITATION_PRICE', 2499),
+    'price' => (int) env('INVITATION_PRICE', 3499),
     'trial_days' => max(1, (int) env('TRIAL_DAYS', 5)),
 
     // The site owner's account, created by `php artisan db:seed` (password hashed).

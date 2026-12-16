@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Check, Download, QrCode } from "lucide-react";
-import { deleteDate, peso, timeLeft, type Trial } from "@/lib/trial";
+import { deleteDate, peso, saleEnds, saleNote, timeLeft, type Trial } from "@/lib/trial";
+import Price from "@/components/Price";
 import { api } from "./api";
 
 /** On every dashboard tab until the invitation is paid. */
@@ -8,9 +9,10 @@ export function TrialBanner({ trial, onPay }: { trial: Trial; onPay?: () => void
   return (
     <div className="d-trial" role="note">
       {trial.endsAt
-        ? <p><strong>Trial: {timeLeft(trial.endsAt)}.</strong> Your invitation, photos and guest list will be deleted on {deleteDate(trial.endsAt)} if not paid. Guests can only open the first half.</p>
-        : <p><strong>Not paid yet.</strong> Guests can only open the first half of your invitation.</p>}
-      {onPay && <button type="button" className="d-button" onClick={onPay}>Pay {peso(trial.price)}</button>}
+        ? <p><strong>Trial: {timeLeft(trial.endsAt)}.</strong> Your invitation, photos and guest list will be deleted on {deleteDate(trial.endsAt)} if not paid. Until then guests see "not paid" messages, and replies are hidden from you.</p>
+        : <p><strong>Not paid yet.</strong> Guests see "not paid" messages on your invitation, and their replies are hidden from you.</p>}
+      {trial.sale && <p className="d-trial-sale"><strong>{trial.sale.name}:</strong> pay {peso(trial.price)} instead of {peso(trial.regular)} until {saleEnds(trial.sale.endsAt)}.</p>}
+      {onPay && <button type="button" className="d-button" onClick={onPay}>Pay <Price offer={trial} /></button>}
     </div>
   );
 }
@@ -54,8 +56,10 @@ export default function Payment({ trial, paid, onPaid }: { trial: Trial | null; 
 
   return (
     <section className="d-card d-pay">
-      <p className="d-price">{peso(trial.price)} <small>one-time payment</small></p>
-      <p>Opens the whole invitation to your guests, turns on replies{trial.endsAt && ", and stops the deletion"}.</p>
+      {trial.sale && <p className="d-sale-badge">{trial.sale.name} · until {saleEnds(trial.sale.endsAt)}</p>}
+      <p className="d-price">{trial.sale && <s>{peso(trial.regular)}</s>}{peso(trial.price)} <small>one-time payment</small></p>
+      {trial.sale && <p className="d-notice">{saleNote(trial)} You save {peso(trial.regular - trial.price)}. Pay before the sale ends to keep this price.</p>}
+      <p>Removes the "not paid" messages your guests see, shows you every reply{trial.endsAt && ", and stops the deletion"}.</p>
       {!trial.endsAt && <p className="d-warning">Online payment is not ready yet. Please contact us to pay, and we will open your invitation.</p>}
       {trial.endsAt && !qr && <button type="button" className="d-button primary" onClick={start} disabled={pending}><QrCode size={17} /> {pending ? "Creating your QR code…" : "Show my QR code"}</button>}
       {error && <p className="d-error" role="alert">{error}</p>}
@@ -77,7 +81,8 @@ export default function Payment({ trial, paid, onPaid }: { trial: Trial | null; 
   );
 }
 
-type Pricing = { price: number; days: number; mode: "" | "live" | "test"; enabled: boolean; webhook: string; collected: number; paidCount: number };
+type Pricing = { price: number; days: number; mode: "" | "live" | "test"; enabled: boolean; webhook: string; collected: number; paidCount: number;
+  salePrice: number; saleName: string; saleEnds: string; saleOn: boolean };
 /** Site owner: the price and how long a trial lasts. */
 export function PricingSettings() {
   const [data, setData] = useState<Pricing | null>(null);
@@ -86,7 +91,10 @@ export function PricingSettings() {
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
-    const res = await api<Pricing>("owner/pricing", "PUT", { price: Number(form.get("price")), days: Number(form.get("days")) });
+    const res = await api<Pricing>("owner/pricing", "PUT", {
+      price: Number(form.get("price")), days: Number(form.get("days")),
+      salePrice: Number(form.get("salePrice") || 0), saleName: String(form.get("saleName") ?? ""), saleEnds: String(form.get("saleEnds") ?? "") || null,
+    });
     if (res.ok) setData(res.data);
     setNote({ ok: res.ok, text: res.ok ? "Saved." : res.message });
   }
@@ -95,8 +103,16 @@ export function PricingSettings() {
     <section className="d-card">
       <h3>Price and trial</h3>
       <form onSubmit={save}>
-        <div className="d-field"><label htmlFor="o-price">One-time price (pesos)</label><input id="o-price" name="price" type="number" inputMode="numeric" min={0} max={100000} defaultValue={data.price} required /><p className="d-hint">Couples and guests see this price halfway down every unpaid invitation. 0 makes invitations free.</p></div>
+        <div className="d-field"><label htmlFor="o-price">Regular price (pesos)</label><input id="o-price" name="price" type="number" inputMode="numeric" min={0} max={100000} defaultValue={data.price} required /><p className="d-hint">Couples and guests see this price in the "not paid" messages on every unpaid invitation. 0 makes invitations free.</p></div>
         <div className="d-field"><label htmlFor="o-days">Delete unpaid invitations after (days)</label><input id="o-days" name="days" type="number" inputMode="numeric" min={1} max={60} defaultValue={data.days} required /><p className="d-hint">Applies to new sign-ups. Couples already on trial keep the date they were shown.</p></div>
+        <h3>Sale</h3>
+        {data.saleOn ? <p className="d-notice">On now: couples pay {peso(data.salePrice)} instead of {peso(data.price)}. They see it on the home page, the sign-up page and their dashboard.</p>
+          : <p className="d-hint">Off. Set a sale price and a last day to show a crossed-out regular price everywhere couples see the price.</p>}
+        <div className="d-pair">
+          <div className="d-field"><label htmlFor="o-sale-price">Sale price (pesos)</label><input id="o-sale-price" name="salePrice" type="number" inputMode="numeric" min={0} max={100000} defaultValue={data.salePrice || ""} placeholder="No sale" /></div>
+          <div className="d-field"><label htmlFor="o-sale-ends">Last day of the sale</label><input id="o-sale-ends" name="saleEnds" type="date" defaultValue={data.saleEnds} /></div>
+        </div>
+        <div className="d-field"><label htmlFor="o-sale-name">Sale name</label><input id="o-sale-name" name="saleName" maxLength={40} defaultValue={data.saleName} placeholder="December Sale" /><p className="d-hint">Ends by itself at midnight (Philippine time) after the last day. Empty the sale price to stop it sooner.</p></div>
         <button className="d-button primary">Save</button>
       </form>
       {note.text && <p className={note.ok ? "d-notice" : "d-error"} role="status">{note.text}</p>}
@@ -106,7 +122,7 @@ export function PricingSettings() {
       {data.mode === "" ? <p className="d-warning">Not connected, so couples cannot pay online yet. Add PAYMONGO_SECRET_KEY to the .env file. Until then use "Mark as paid" under All couples.</p>
         : data.mode === "test" ? <p className="d-warning">Connected in test mode. Use your live key before you accept real couples.</p>
         : <p className="d-notice">Connected and ready for real payments.</p>}
-      <p>The halfway lock is {data.price > 0 ? "on" : "off"}. Automatic deletion is {data.enabled ? "on" : "off"}.</p>
+      <p>"Not paid" messages are {data.price > 0 ? "on" : "off"}. Automatic deletion is {data.enabled ? "on" : "off"}.</p>
       <p>{peso(data.collected)} collected from {data.paidCount} {data.paidCount === 1 ? "payment" : "payments"}.</p>
       <p className="d-hint">Webhook address for the payment.paid event:<br /><code>{data.webhook}</code></p>
     </section>

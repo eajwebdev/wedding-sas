@@ -31,15 +31,20 @@ While changing the design, run `npm run dev` in a second terminal. Run the tests
 `php artisan db:seed` creates it from `OWNER_EMAIL` and `OWNER_PASSWORD` in `.env`. The owner's invitation is the sample on the home page,
 and their dashboard has an extra "All couples" tab for switching an invitation off or on.
 To change the owner password, edit `.env` and run `php artisan db:seed` again.
+The sample also gets demo guests (23 replies, 14 personal links) for showing the dashboard; `php artisan db:seed --class=DemoGuestsSeeder` resets them with fresh dates.
 
 ## Payments and the trial
 
-The one-time price starts at 2,499 pesos with a 5-day trial (`INVITATION_PRICE` and `TRIAL_DAYS` in `.env`).
+The regular one-time price is 3,499 pesos with a 5-day trial (`INVITATION_PRICE` and `TRIAL_DAYS` in `.env`).
 To change them later, sign in as the owner and open "Price & payments". Numbers saved there are used instead of the ones in `.env`.
-Every unpaid invitation stops halfway and asks for the price. A price of 0 makes invitations free.
+A price of 0 makes invitations free.
 Online payment and automatic deletion start once `PAYMONGO_SECRET_KEY` is in `.env`. Until then use "Mark as paid" under "All couples".
 
-- Guests see the first half of an unpaid invitation's sections. The rest is never sent to their browser.
+- Guests see all of an unpaid invitation and can reply, under a red "not paid" bar and a reminder that keeps coming back.
+- Until it is paid, the couple sees only how many replies came in, not who; paying shows every reply and the guest list download.
+- A sale (price, name, last day) is set under "Price & payments" and ends by itself at midnight, Philippine time, after its last day.
+  It shows on the home page, the sign-up page, the dashboard and every "not paid" message, with the regular price crossed out.
+  `php artisan db:seed --class=DecemberSaleSeeder --force` starts the December Sale: 1,999 instead of 3,499 until December 31, 2026.
 - When the trial ends unpaid, the account, guests, replies and `public/uploads/<id>` are deleted for good. If PayMongo can't be reached to check for a payment, deletion waits.
 - In PayMongo, add a webhook for `payment.paid` to `https://yourdomain.com/api/webhooks/paymongo`.
 - Deletion runs as people visit the site. For exact timing add a cron job: `* * * * * php /path/to/artisan schedule:run`
@@ -69,8 +74,21 @@ Invitations that already exist pick up the starter text for it.
 
 ## Going live
 
-1. Copy `.env.production.example` to `.env` on the server and fill it in. `APP_URL` must be the real address, because link previews and password emails use it.
+1. Copy `.env.production.example` to `.env` on the server and fill it in. `APP_URL` must be the real `https://` address, because link previews and password emails use it.
 2. Fill in the `MAIL_` lines. Until then, "Forgot your password?" cannot send emails.
-3. Point the domain at the `public` folder.
-4. Run `php artisan migrate --force` and `php artisan db:seed --force`.
-5. Back up the database and `public/uploads` together. Never replace `public/uploads` when uploading a new version.
+3. Fill in `PAYMONGO_SECRET_KEY` with your `sk_live_` key, and in PayMongo add a `payment.paid` webhook to `https://yourdomain.com/api/webhooks/paymongo`.
+4. Point the domain at the `public` folder.
+5. On your computer run `npm run build`, then upload the project including `public/build` (it is not in git), but never `.env`, `node_modules` or `public/uploads`.
+6. On the server run:
+   ```
+   composer install --no-dev --optimize-autoloader
+   php artisan migrate --force
+   php artisan db:seed --force
+   php artisan db:seed --class=DecemberSaleSeeder --force
+   php artisan optimize
+   php artisan weddings:check
+   ```
+   `db:seed` creates your owner account and the home-page sample with its demo guests. `weddings:check` lists anything still missing; fix each ✗ until it says "Ready for real couples."
+7. Add the cron job `* * * * * php /path/to/artisan schedule:run` so unpaid invitations are deleted on time.
+8. After every later upload run `php artisan migrate --force` and `php artisan optimize` again.
+9. Back up the database and `public/uploads` together. Never replace `public/uploads` when uploading a new version.

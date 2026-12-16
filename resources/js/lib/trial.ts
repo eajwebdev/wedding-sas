@@ -1,5 +1,9 @@
-/** An unpaid invitation: when it will be deleted (null: not while online payment is off), and the one-time price in pesos. */
-export type Trial = { endsAt: string | null; price: number };
+/** A limited-time price, such as a December sale. `endsAt`: its last moment. */
+export type Sale = { name: string; endsAt: string };
+/** What an invitation costs today (`price`), its usual price, and the sale behind the difference, if any. Whole pesos. */
+export type Offer = { price: number; regular: number; sale: Sale | null };
+/** An unpaid invitation: when it will be deleted (null: not while online payment is off), and what paying costs. */
+export type Trial = Offer & { endsAt: string | null };
 
 export const peso = (amount: number) => `₱${amount.toLocaleString("en-PH")}`;
 
@@ -12,3 +16,9 @@ export function timeLeft(endsAt: string) {
 }
 
 export const deleteDate = (endsAt: string) => new Intl.DateTimeFormat("en-PH", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(endsAt));
+
+/** "December 31", in Philippine time, where sales end. */
+export const saleEnds = (endsAt: string) => new Intl.DateTimeFormat("en-PH", { month: "long", day: "numeric", timeZone: "Asia/Manila" }).format(new Date(endsAt));
+
+/** One sentence about the sale, or "" when there is none. */
+export const saleNote = (o: Offer) => (o.sale ? `${o.sale.name}: ${peso(o.price)} instead of ${peso(o.regular)}, until ${saleEnds(o.sale.endsAt)} only.` : "");
