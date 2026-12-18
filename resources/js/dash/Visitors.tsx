@@ -27,20 +27,20 @@ export default function Visitors() {
   const [loading, setLoading] = useState(false);
   const [updated, setUpdated] = useState<Date | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (quiet = false) => {
+    if (!quiet) setLoading(true);
     const r = await api<Report>("owner/visits");
-    setLoading(false);
+    if (!quiet) setLoading(false);
     if (!r.ok) { setError(`Could not refresh: ${r.message}`); return; }
     setError("");
     setReport(r.data);
     setUpdated(new Date());
   }, []);
-  // Fresh numbers every minute while this is open, and on coming back to the page.
+  // Live: fresh numbers every 5 seconds while this is open and on screen, and at once on coming back to the page.
   useEffect(() => {
     load();
-    const refresh = () => { if (!document.hidden) load(); };
-    const timer = window.setInterval(refresh, 60000);
+    const refresh = () => { if (!document.hidden) load(true); };
+    const timer = window.setInterval(refresh, 5000);
     document.addEventListener("visibilitychange", refresh);
     return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
   }, [load]);
@@ -53,8 +53,9 @@ export default function Visitors() {
     <div className="d-couples-bar">
       <dl className="d-stats d-visit-stats">{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value.toLocaleString("en-PH")}</dd></div>)}</dl>
       <div className="d-refresh">
-        <button type="button" className="d-button" disabled={loading} onClick={load}><RefreshCw size={15} className={loading ? "d-spin" : ""} /> {loading ? "Refreshing…" : "Refresh"}</button>
-        {updated && <small>Updated {updated.toLocaleTimeString("en-PH", { hour: "numeric", minute: "2-digit" })}</small>}
+        <span className="d-live" title="Updates every 5 seconds"><i /> Live</span>
+        <button type="button" className="d-button" disabled={loading} onClick={() => load()}><RefreshCw size={15} className={loading ? "d-spin" : ""} /> {loading ? "Refreshing…" : "Refresh"}</button>
+        {updated && <small>Updated {updated.toLocaleTimeString("en-PH", { hour: "numeric", minute: "2-digit", second: "2-digit" })}</small>}
       </div>
     </div>
     {error && <p className="d-error" role="alert">{error}</p>}

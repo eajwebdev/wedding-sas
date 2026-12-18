@@ -39,6 +39,12 @@ export default function Dashboard() {
     const asked = new URLSearchParams(window.location.search).get("tab");
     return ["payment", "couples", "chat", "messages", "pricing", "visits"].includes(asked ?? "") || TABS.some((t) => t.id === asked) ? (asked as Tab) : "home";
   });
+  // Keep the open tab in the address (?tab=visits), so a reload stays on it.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (tab === "home") url.searchParams.delete("tab"); else url.searchParams.set("tab", tab);
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+  }, [tab]);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const busy = useRef(false);
