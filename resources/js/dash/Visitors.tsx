@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { RefreshCw } from "lucide-react";
 import { api } from "./api";
 
 type Named = { name: string; visitors: number };
@@ -24,13 +23,10 @@ const percent = (part: number, whole: number) => (whole ? `${Math.round((part / 
 export default function Visitors() {
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
   const [updated, setUpdated] = useState<Date | null>(null);
 
-  const load = useCallback(async (quiet = false) => {
-    if (!quiet) setLoading(true);
+  const load = useCallback(async () => {
     const r = await api<Report>("owner/visits");
-    if (!quiet) setLoading(false);
     if (!r.ok) { setError(`Could not refresh: ${r.message}`); return; }
     setError("");
     setReport(r.data);
@@ -39,7 +35,7 @@ export default function Visitors() {
   // Live: fresh numbers every 5 seconds while this is open and on screen, and at once on coming back to the page.
   useEffect(() => {
     load();
-    const refresh = () => { if (!document.hidden) load(true); };
+    const refresh = () => { if (!document.hidden) load(); };
     const timer = window.setInterval(refresh, 5000);
     document.addEventListener("visibilitychange", refresh);
     return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
@@ -54,24 +50,10 @@ export default function Visitors() {
       <dl className="d-stats d-visit-stats">{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value.toLocaleString("en-PH")}</dd></div>)}</dl>
       <div className="d-refresh">
         <span className="d-live" title="Updates every 5 seconds"><i /> Live</span>
-        <button type="button" className="d-button" disabled={loading} onClick={() => load()}><RefreshCw size={15} className={loading ? "d-spin" : ""} /> {loading ? "Refreshing…" : "Refresh"}</button>
         {updated && <small>Updated {updated.toLocaleTimeString("en-PH", { hour: "numeric", minute: "2-digit", second: "2-digit" })}</small>}
       </div>
     </div>
     {error && <p className="d-error" role="alert">{error}</p>}
-
-    <section className="d-card">
-      <h3>Visitors per day</h3>
-      <p className="d-hint">Last {report.days} days, Philippine time. Today's bar is still filling up.</p>
-      <DailyChart daily={report.daily} />
-      <details className="d-more">
-        <summary>Show as a table</summary>
-        <table className="d-visit-table">
-          <thead><tr><th scope="col">Day</th><th scope="col">Visitors</th></tr></thead>
-          <tbody>{[...report.daily].reverse().map((d) => <tr key={d.day}><td>{longDay.format(dayOf(d.day))}</td><td>{d.visitors}</td></tr>)}</tbody>
-        </table>
-      </details>
-    </section>
 
     <section className="d-card">
       <h3>From visit to sign-up</h3>
@@ -95,6 +77,19 @@ export default function Visitors() {
         <Ranked rows={report.pages} names={PAGE_NAMES} />
       </section>
     </div>
+
+    <section className="d-card">
+      <h3>Visitors per day</h3>
+      <p className="d-hint">Last {report.days} days, Philippine time. Today's bar is still filling up.</p>
+      <DailyChart daily={report.daily} />
+      <details className="d-more">
+        <summary>Show as a table</summary>
+        <table className="d-visit-table">
+          <thead><tr><th scope="col">Day</th><th scope="col">Visitors</th></tr></thead>
+          <tbody>{[...report.daily].reverse().map((d) => <tr key={d.day}><td>{longDay.format(dayOf(d.day))}</td><td>{d.visitors}</td></tr>)}</tbody>
+        </table>
+      </details>
+    </section>
 
     <p className="d-hint">
       Each phone or computer counts once, however many times it comes back. Not counted: you, couples opening their own invitation,
