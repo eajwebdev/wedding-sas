@@ -112,32 +112,24 @@ export function PricingSettings() {
     setNote({ ok: res.ok, text: res.ok ? "Saved." : res.message });
   }
   if (!data) return <p className={note.ok ? "d-hint" : "d-error"}>{note.text || "Loading…"}</p>;
-  return <div className="d-admin-grid">
-    <section className="d-card">
+  return <section className="d-card">
       <h3>Price and trial</h3>
-      <form onSubmit={save}>
+      <form className="d-price-form" onSubmit={save}>
+        <div className="d-pair">
         <div className="d-field"><label htmlFor="o-price">Regular price (pesos)</label><input id="o-price" name="price" type="number" inputMode="numeric" min={0} max={100000} defaultValue={data.price} required /><p className="d-hint">Couples and guests see this price in the "not paid" messages on every unpaid invitation. 0 makes invitations free.</p></div>
         <div className="d-field"><label htmlFor="o-days">Delete unpaid invitations after (days)</label><input id="o-days" name="days" type="number" inputMode="numeric" min={1} max={60} defaultValue={data.days} required /><p className="d-hint">Applies to new sign-ups. Couples already on trial keep the date they were shown.</p></div>
+        </div>
         <h3>Sale</h3>
-        {data.saleOn ? <p className="d-notice">On now: couples pay {peso(data.salePrice)} instead of {peso(data.price)}. They see it on the home page, the sign-up page and their dashboard.</p>
+        {data.saleOn ? <p className="d-notice">On now: couples pay {peso(data.salePrice)} instead of {peso(data.price)}. They see the price on their dashboard; the home page and sign-up page only say the sale is on, with no price.</p>
           : <p className="d-hint">Off. Set a sale price and a last day to show a crossed-out regular price everywhere couples see the price.</p>}
         <div className="d-pair">
           <div className="d-field"><label htmlFor="o-sale-price">Sale price (pesos)</label><input id="o-sale-price" name="salePrice" type="number" inputMode="numeric" min={0} max={100000} defaultValue={data.salePrice || ""} placeholder="No sale" /></div>
           <div className="d-field"><label htmlFor="o-sale-ends">Last day of the sale</label><input id="o-sale-ends" name="saleEnds" type="date" defaultValue={data.saleEnds} /></div>
+          <div className="d-field"><label htmlFor="o-sale-name">Sale name</label><input id="o-sale-name" name="saleName" maxLength={40} defaultValue={data.saleName} placeholder="December Sale" /></div>
         </div>
-        <div className="d-field"><label htmlFor="o-sale-name">Sale name</label><input id="o-sale-name" name="saleName" maxLength={40} defaultValue={data.saleName} placeholder="December Sale" /><p className="d-hint">Ends by itself at midnight (Philippine time) after the last day. Empty the sale price to stop it sooner.</p></div>
+        <p className="d-hint">The sale ends by itself at midnight (Philippine time) after the last day. Empty the sale price to stop it sooner.</p>
         <button className="d-button primary">Save</button>
       </form>
       {note.text && <p className={note.ok ? "d-notice" : "d-error"} role="status">{note.text}</p>}
-    </section>
-    <section className="d-card">
-      <h3>PayMongo</h3>
-      {data.mode === "" ? <p className="d-hint">Not connected. Couples pay to your Maya QR and you approve their receipts under All couples. PayMongo is optional: with PAYMONGO_SECRET_KEY in the .env file, payments are confirmed by themselves.</p>
-        : data.mode === "test" ? <p className="d-warning">Connected in test mode. Use your live key before you accept real couples.</p>
-        : <p className="d-notice">Connected and ready for real payments.</p>}
-      <p>"Not paid" messages are {data.price > 0 ? "on" : "off"}. Automatic deletion is {data.enabled ? "on" : "off"}.</p>
-      <p>{peso(data.collected)} collected from {data.paidCount} {data.paidCount === 1 ? "payment" : "payments"}.</p>
-      <p className="d-hint">Webhook address for the payment.paid event:<br /><code>{data.webhook}</code></p>
-    </section>
-  </div>;
+    </section>;
 }

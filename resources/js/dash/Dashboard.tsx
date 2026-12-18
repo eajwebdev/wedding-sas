@@ -15,7 +15,7 @@ import PhoneNav from "./PhoneNav";
 import { CoupleChat, OwnerInbox } from "./Chat";
 import Payment, { PricingSettings, TrialBanner } from "./Payment";
 import Visitors from "./Visitors";
-import { deleteDate, type Trial } from "@/lib/trial";
+import { deleteDate, peso, type Trial } from "@/lib/trial";
 import "../../css/dash.css";
 
 type User = { name: string; email: string; isOwner: boolean; hasPassword: boolean };
@@ -528,7 +528,7 @@ function Settings({ info, hasPassword, onChange }: { info: WeddingData; hasPassw
   </>;
 }
 
-type Couple = { id: number; slug: string; names: string; email: string; date: string; replies: number; published: boolean; suspended: boolean; isSample: boolean; plan: string; createdAt: string; updatedAt: string; phone: string; address: string; paid: boolean; trial: Trial | null; receipt: ToReview | null; interest: { percent: number; done: string[]; missing: string[] } };
+type Couple = { id: number; slug: string; names: string; email: string; date: string; replies: number; published: boolean; suspended: boolean; isSample: boolean; plan: string; createdAt: string; updatedAt: string; phone: string; address: string; paid: boolean; trial: Trial | null; receipt: ToReview | null; payment: { id: number; amount: number; paidAt: string; hasReceipt: boolean; reference: string | null } | null; interest: { percent: number; done: string[]; missing: string[] } };
 type CoupleShow = "all" | "receipt" | "unpaid" | "interested" | "paid" | "off";
 /** Unpaid, but already made at least half of the invitation their own: the couples worth a message. */
 const INTERESTED = 50;
@@ -575,7 +575,15 @@ function InterestBar({ c }: { c: Couple }) {
 
 function CoupleStatus({ c }: { c: Couple }) {
   if (c.isSample) return <span className="d-pill plain">Home page sample</span>;
-  const pay = c.paid ? <span className="d-pill good">Paid</span> : c.receipt ? <span className="d-pill warn">Receipt to approve</span>
+  const p = c.payment;
+  const pay = c.paid ? <>
+    <span className="d-pill good">Paid</span>
+    {p && <span className="d-paid-note">
+      {peso(p.amount)} · {new Date(p.paidAt).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" })}
+      {p.reference && <> · Ref {p.reference}</>}
+      {p.hasReceipt && <> · <a href={`/api/owner/payments/${p.id}/receipt`} target="_blank" rel="noopener">View receipt</a></>}
+    </span>}
+  </> : c.receipt ? <span className="d-pill warn">Receipt to approve</span>
     : c.trial ? <span className="d-pill bad">Not paid</span> : <span className="d-pill good">Free</span>;
   return <>{pay}{c.suspended && <span className="d-pill bad">Switched off</span>}</>;
 }

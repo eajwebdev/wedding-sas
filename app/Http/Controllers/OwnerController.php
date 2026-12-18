@@ -23,8 +23,11 @@ class OwnerController extends Controller
         $invites = DB::table('invites')->groupBy('wedding_id')->selectRaw('wedding_id, count(*) as total')->pluck('total', 'wedding_id');
 
         $receipts = Payment::where('status', 'review')->oldest('id')->get()->keyBy('wedding_id');
+        // The payment that opened each paid invitation (the latest, if there were more), so its receipt stays viewable.
+        $paid = Payment::where('status', 'paid')->latest('id')->get(['id', 'wedding_id', 'amount', 'paid_at', 'updated_at', 'receipt', 'reference'])
+            ->unique('wedding_id')->keyBy('wedding_id');
 
-        return response()->json(['weddings' => Wedding::with('user')->latest('id')->get()->map(function (Wedding $w) use ($replies, $invites, $receipts) {
+        return response()->json(['weddings' => Wedding::with('user')->latest('id')->get()->map(function (Wedding $w) use ($replies, $invites, $receipts, $paid) {
             $content = $w->fullContent();
 
             return [
@@ -38,6 +41,8 @@ class OwnerController extends Controller
                 'trial' => Billing::trial($w),
                 'receipt' => ! $w->paid_at && ($p = $receipts[$w->id] ?? null)
                     ? ['id' => $p->id, 'amount' => $p->amount / 100, 'reference' => $p->reference, 'sentAt' => $p->created_at->toIso8601String()] : null,
+                'payment' => $w->paid_at && ($q = $paid[$w->id] ?? null)
+                    ? ['id' => $q->id, 'amount' => $q->amount / 100, 'paidAt' => ($q->paid_at ?? $q->updated_at)->toIso8601String(), 'hasReceipt' => (bool) $q->receipt, 'reference' => $q->reference] : null,
                 'date' => $content['date']['local'],
                 'replies' => (int) ($replies[$w->id] ?? 0),
                 'published' => $w->published,
