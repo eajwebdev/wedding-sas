@@ -40,8 +40,9 @@ export default function Overview({ info, content: c, go, onChange }: {
     { done: !!c.venue.address.trim(), title: "Add the venue address", about: "Guests get a map and a directions button.", tab: "basics", action: "Add address" },
     { done: ownPhotos, title: "Upload your own photos", about: "They replace the sample photos everywhere.", tab: "photos", action: "Add photos" },
     { done: (guests?.invites.length ?? 0) > 0, title: "Make personal links for guests", about: "Each one greets the guest by name and limits their seats.", tab: "guests", action: "Make links", optional: true },
-    ...(info.trial ? [{ done: false, title: `Pay ${peso(info.trial.price)} to open everything`, tab: "payment", action: "Pay",
-      about: info.trial.sale ? `${info.trial.sale.name}: usually ${peso(info.trial.regular)}, until ${saleEnds(info.trial.sale.endsAt)} only.` : "Removes the \"not paid\" messages guests see, and shows you who replied." }] : []),
+    ...(info.trial && info.receipt?.status === "review" ? [{ done: false, title: "Receipt sent: waiting for approval", tab: "payment", action: "View", about: "We are checking your payment. Your invitation opens once it is approved." }]
+      : info.trial ? [{ done: false, title: `Pay ${peso(info.trial.price)} to open everything`, tab: "payment", action: "Pay",
+      about: info.trial.sale ? `${info.trial.sale.name}: usually ${peso(info.trial.regular)}, until ${saleEnds(info.trial.sale.endsAt)} only.` : "Removes the \"not paid\" messages guests see." }] : []),
   ];
   const needed = steps.filter((s) => !s.optional);
   const doneCount = needed.filter((s) => s.done).length;

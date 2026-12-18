@@ -9,6 +9,7 @@ use App\Support\WeddingContent;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DecemberSaleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
@@ -32,7 +33,7 @@ class BillingTest extends TestCase
     {
         parent::setUp();
         $this->uploads = storage_path('framework/testing/billing');
-        config(['wedding.upload_path' => $this->uploads, 'services.paymongo.secret' => 'sk_test_x', 'services.google.client_id' => null]);
+        config(['wedding.upload_path' => $this->uploads, 'wedding.receipt_path' => "{$this->uploads}/receipts", 'services.paymongo.secret' => 'sk_test_x', 'services.google.client_id' => null]);
         Billing::save(499, 5);
         $n = 0;
         Http::preventStrayRequests();
@@ -94,10 +95,10 @@ class BillingTest extends TestCase
         $this->postJson('/api/w/chela-and-maria/rsvp', ['guestName' => 'Juan', 'attendance' => 'yes', 'guests' => 1, 'message' => 'See you!'])->assertOk();
         $this->assertDatabaseCount('rsvps', 1);
 
-        // The couple learn that someone replied, not who.
+        // The couple see who replied, and what they said, even before paying.
         $this->actingAs($user);
-        $this->getJson('/api/my/guests')->assertOk()->assertJson(['rsvps' => [], 'hiddenReplies' => 1]);
-        $this->get('/api/my/export')->assertStatus(402);
+        $this->getJson('/api/my/guests')->assertOk()->assertJsonPath('hiddenReplies', null)->assertJsonPath('rsvps.0.guestName', 'Juan')->assertJsonPath('rsvps.0.message', 'See you!');
+        $this->get('/api/my/export')->assertOk()->assertSee('Juan');
         $this->assertNull($this->pageData('/chela-and-maria?preview=1')['trial']); // no reminders in their own preview
         $this->assertNotNull($this->pageData('/chela-and-maria')['trial']);
 
@@ -121,6 +122,88 @@ class BillingTest extends TestCase
         $this->travel(30)->days();
         $this->assertSame(0, Billing::purgeUnpaid());
         $this->assertDatabaseCount('weddings', 1);
+    }
+
+    private function sendReceipt(User $user, string $reference = ''): \Illuminate\Testing\TestResponse
+    {
+        return $this->actingAs($user)->post('/api/my/payment/receipt', ['file' => UploadedFile::fake()->image('receipt.png', 400, 900), 'reference' => $reference], ['Accept' => 'application/json']);
+    }
+
+    public function test_a_maya_receipt_opens_the_invitation_only_after_the_owner_approves(): void
+    {
+        config(['services.paymongo.secret' => null]);
+        $user = $this->couple();
+        $owner = $this->owner();
+        $this->actingAs($user)->getJson('/api/my/payment/maya')->assertOk()->assertJson(['paid' => false, 'receipt' => null])->assertJsonPath('qr', Billing::mayaQr());
+        $this->assertNotNull(Billing::mayaQr());
+        $this->post('/api/my/payment/receipt', ['file' => UploadedFile::fake()->create('x.jpg', 5)], ['Accept' => 'application/json'])->assertStatus(422); // not a picture
+        $this->post('/api/my/payment/receipt', [], ['Accept' => 'application/json'])->assertStatus(422);
+        $this->assertDatabaseCount('payments', 0);
+
+        $this->sendReceipt($user, 'ABC123')->assertCreated()->assertJsonPath('receipt.status', 'review')->assertJsonPath('receipt.amount', 499);
+        $this->sendReceipt($user)->assertStatus(422); // one at a time
+        $this->assertCount(1, File::files("{$this->uploads}/receipts/{$user->wedding->id}"));
+        $payment = $user->wedding->payments()->first();
+
+        // Sending it opens nothing, and a couple can neither approve it nor look at receipts.
+        $this->assertNotNull($this->pageData('/chela-and-maria')['trial']);
+        $this->getJson('/api/my/payment')->assertExactJson(['paid' => false]);
+        $this->postJson("/api/owner/payments/{$payment->id}/review", ['approve' => true])->assertForbidden();
+        $this->getJson("/api/owner/payments/{$payment->id}/receipt")->assertForbidden();
+        $this->getJson('/api/my/wedding')->assertJsonPath('receipt.status', 'review')->assertJsonPath('toReview', 0);
+
+        $this->actingAs($owner)->getJson('/api/owner/weddings')->assertJsonPath('weddings.0.receipt.reference', 'ABC123');
+        $this->assertSame(1, Billing::toReview());
+        $this->get("/api/owner/payments/{$payment->id}/receipt")->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $this->postJson("/api/owner/payments/{$payment->id}/review", ['approve' => false, 'note' => 'Not received yet.'])->assertOk();
+        $this->assertNull($user->wedding->fresh()->paid_at);
+
+        $this->actingAs($user)->getJson('/api/my/payment/maya')->assertJsonPath('receipt.status', 'declined')->assertJsonPath('receipt.note', 'Not received yet.');
+        $this->sendReceipt($user)->assertCreated();
+        Billing::save(999, 5); // the price on the day they paid still counts
+        $second = $user->wedding->payments()->latest('id')->first();
+        $this->actingAs($owner)->postJson("/api/owner/payments/{$second->id}/review", ['approve' => true])->assertOk();
+        $this->postJson("/api/owner/payments/{$second->id}/review", ['approve' => false])->assertStatus(422); // already decided
+        $this->postJson("/api/owner/payments/{$payment->id}/review", ['approve' => true])->assertStatus(422);
+        $this->getJson('/api/owner/pricing')->assertJson(['collected' => 499, 'paidCount' => 1]);
+        $this->assertSame(0, Billing::toReview());
+        $this->actingAs($user->fresh())->getJson('/api/my/payment/maya')->assertJson(['paid' => true]);
+        $this->assertNull($this->pageData('/chela-and-maria')['trial']);
+        $this->sendReceipt($user->fresh())->assertStatus(422); // nothing left to pay
+    }
+
+    public function test_a_waiting_receipt_stops_deletion_until_it_is_checked(): void
+    {
+        $user = $this->couple();
+        $this->sendReceipt($user)->assertCreated();
+        $this->travel(9)->days();
+        $this->assertSame(0, Billing::purgeUnpaid());
+
+        $this->actingAs($this->owner())->postJson('/api/owner/payments/'.$user->wedding->payments()->first()->id.'/review', ['approve' => false])->assertOk();
+        $this->assertSame(0, Billing::purgeUnpaid()); // two days to send a better one
+        $this->travel(3)->days();
+        $this->assertSame(1, Billing::purgeUnpaid());
+        $this->assertDirectoryDoesNotExist("{$this->uploads}/receipts/{$user->wedding->id}");
+    }
+
+    public function test_each_paid_couple_sees_only_their_own_replies(): void
+    {
+        $chela = $this->couple();
+        $ana = $this->couple('ana@example.com', 'Ana');
+        Wedding::query()->update(['paid_at' => now()]);
+        // Replies arrive mixed, and both couples have a guest called Juan Cruz.
+        foreach ([['chela', 'Juan Cruz', 'for Chela'], ['ana', 'Juan Cruz', 'for Ana'], ['ana', 'Liza Ramos', 'for Ana'], ['chela', 'Pedro Santos', 'for Chela'], ['ana', 'Nena Uy', 'for Ana']] as [$who, $name, $message]) {
+            $this->postJson("/api/w/{$who}-and-maria/rsvp", ['guestName' => $name, 'attendance' => 'yes', 'guests' => 1, 'message' => $message])->assertOk();
+        }
+        // Even a guest who is signed in as another couple replies to the invitation they opened.
+        $this->actingAs($ana->fresh())->postJson('/api/w/chela-and-maria/rsvp', ['guestName' => 'Ana Guest', 'attendance' => 'no', 'guests' => 0, 'message' => 'for Chela'])->assertOk();
+
+        foreach ([[$chela, 'for Chela', ['Ana Guest', 'Juan Cruz', 'Pedro Santos']], [$ana, 'for Ana', ['Juan Cruz', 'Liza Ramos', 'Nena Uy']]] as [$user, $message, $names]) {
+            $rsvps = collect($this->actingAs($user->fresh())->getJson('/api/my/guests')->assertOk()->assertJsonPath('hiddenReplies', null)->json('rsvps'));
+            $this->assertSame($names, $rsvps->pluck('guestName')->sort()->values()->all());
+            $this->assertSame([$message], $rsvps->pluck('message')->unique()->values()->all());
+            $this->assertStringNotContainsString($message === 'for Ana' ? 'for Chela' : 'for Ana', $this->get('/api/my/export')->assertOk()->getContent());
+        }
     }
 
     public function test_webhook_is_only_believed_when_paymongo_agrees(): void
@@ -186,6 +269,7 @@ class BillingTest extends TestCase
     public function test_price_comes_from_the_settings_file_until_the_owner_saves_one(): void
     {
         DB::table('settings')->delete();
+        Billing::forget();
         config(['wedding.price' => 3499, 'wedding.trial_days' => 7]);
         $this->getJson('/api/session')->assertJsonPath('pricing', ['price' => 3499, 'regular' => 3499, 'sale' => null, 'days' => 7]);
         $this->actingAs($this->couple())->postJson('/api/my/payment')->assertOk()->assertJson(['amount' => 3499]);
@@ -205,7 +289,7 @@ class BillingTest extends TestCase
         $this->assertCount(10, $page['content']['sections']);
         $this->assertSame(['endsAt' => null, 'price' => 499, 'regular' => 499, 'sale' => null], $page['trial']);
         $this->postJson('/api/w/ana-and-ben/rsvp', ['guestName' => 'Juan', 'attendance' => 'yes', 'guests' => 1])->assertOk();
-        $this->getJson('/api/my/guests')->assertJson(['rsvps' => [], 'hiddenReplies' => 1]);
+        $this->getJson('/api/my/guests')->assertJsonPath('hiddenReplies', null)->assertJsonPath('rsvps.0.guestName', 'Juan');
         $this->travel(60)->days();
         $this->assertSame(0, Billing::purgeUnpaid());
 
@@ -323,5 +407,26 @@ class BillingTest extends TestCase
         $this->google('g1', 'chela@gmail.com', false);
         $this->get('/auth/google/callback')->assertRedirect('/login?google=failed');
         $this->assertGuest();
+    }
+
+    public function test_the_owner_sees_how_much_each_couple_has_made_their_own(): void
+    {
+        $this->postJson('/api/register', ['first' => 'Ana', 'second' => 'Ben', 'phone' => '09171234567', 'address' => 'Dumaguete City', 'email' => 'ana@example.com', 'password' => 'password123'])->assertCreated();
+        $ana = User::where('email', 'ana@example.com')->first();
+        $owner = $this->owner();
+        $interest = fn () => collect($this->actingAs($owner)->getJson('/api/owner/weddings')->assertOk()->json('weddings'))->firstWhere('slug', 'ana-and-ben')['interest'];
+
+        $this->assertSame(0, $interest()['percent']); // signing up alone, with the names, counts for nothing
+        $this->assertCount(10, $interest()['missing']);
+
+        $content = $this->actingAs($ana)->getJson('/api/my/wedding')->json('content');
+        $content['date']['local'] = '2027-06-12T15:00';
+        $content['theme']['accent'] = '#336699';
+        $content['photos'] = array_reverse($content['photos']);
+        $this->putJson('/api/my/wedding', ['content' => $content])->assertOk();
+        $this->postJson('/api/my/invites', ['name' => 'Santos', 'seats' => 2])->assertCreated();
+
+        $this->assertSame(['percent' => 40, 'done' => ['Wedding date', 'Own photos', 'Design', 'Guest links']], array_intersect_key($interest(), ['percent' => 0, 'done' => 0]));
+        $this->actingAs($ana)->getJson('/api/owner/weddings')->assertForbidden(); // only the owner sees it
     }
 }

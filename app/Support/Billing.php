@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * The one-time payment. Until it is paid, guests see the whole invitation under a bar and reminders to pay, and the couple
- * can't see who replied; when the trial ends it is deleted. The reminders are on whenever there is a price. Deletion also
+ * sees every reply; when the trial ends it is deleted. The reminders are on whenever there is a price. Deletion also
  * needs PayMongo connected, so nobody is deleted without a way to pay.
  */
 class Billing
@@ -20,9 +20,20 @@ class Billing
     /** A sale ends at the end of its last day, Philippine time. */
     public const SALE_ZONE = 'Asia/Manila';
 
+    /** All settings, read once per request: a list of many couples asks for the price again for each of them. */
+    private static ?array $settings = null;
+
     private static function text(string $key): ?string
     {
-        return DB::table('settings')->where('key', $key)->value('value');
+        self::$settings ??= DB::table('settings')->pluck('value', 'key')->all();
+
+        return self::$settings[$key] ?? null;
+    }
+
+    /** Read the settings again; put() does this by itself. */
+    public static function forget(): void
+    {
+        self::$settings = null;
     }
 
     private static function setting(string $key, int $default): int
@@ -32,6 +43,7 @@ class Billing
 
     private static function put(array $values): void
     {
+        self::forget();
         DB::table('settings')->upsert(array_map(fn ($k, $v) => ['key' => $k, 'value' => (string) $v], array_keys($values), $values), ['key'], ['value']);
     }
 
@@ -96,7 +108,30 @@ class Billing
         return $key === '' ? '' : (str_starts_with($key, 'sk_live_') ? 'live' : 'test');
     }
 
-    /** Couples can pay online, and unpaid invitations are deleted when their trial ends. */
+    /** The owner's own Maya QR code, where couples send the payment. Replace the picture to change it; null when there is none. */
+    public static function mayaQr(): ?string
+    {
+        $file = public_path('images/maya-qr.jpg');
+
+        return is_file($file) ? '/images/maya-qr.jpg?v='.filemtime($file) : null;
+    }
+
+    /** The couple's latest receipt and what the owner decided. Null when none was sent. */
+    public static function receipt(Wedding $wedding): ?array
+    {
+        $payment = $wedding->payments()->whereNotNull('receipt')->latest('id')->first();
+
+        return $payment ? ['id' => $payment->id, 'status' => $payment->status, 'amount' => $payment->amount / 100, 'reference' => $payment->reference,
+            'note' => $payment->note, 'sentAt' => $payment->created_at->toIso8601String()] : null;
+    }
+
+    /** Invitations waiting for the owner to check a receipt. */
+    public static function toReview(): int
+    {
+        return Payment::where('status', 'review')->whereHas('wedding', fn ($q) => $q->whereNull('paid_at'))->count();
+    }
+
+    /** Couples can pay with PayMongo, and unpaid invitations are deleted when their trial ends. */
     public static function enabled(): bool
     {
         return self::mode() !== '' && self::price() > 0;
@@ -176,6 +211,9 @@ class Billing
     {
         if ($wedding->user->is_owner) {
             return false;
+        }
+        if ($wedding->payments()->where('status', 'review')->exists()) {
+            return false; // they sent a receipt; the owner decides first
         }
         foreach ($wedding->payments()->where('status', 'pending')->get() as $payment) {
             // Never delete someone who has paid, or whose QR code can still be paid.

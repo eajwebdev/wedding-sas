@@ -141,7 +141,7 @@ export default function AuthPages({ page }: { page: string }) {
         {(page === "create" || page === "login") && pricing?.sale && (
           <div className="d-sale" role="note"><strong>{pricing.sale.name}</strong><span className="d-sale-price"><Price offer={pricing} /></span><small>{saleNote(pricing)}</small></div>
         )}
-        {page === "create" && pricing && <p className="d-warning d-terms">{pricing.days ? `Free to try for ${pricing.days} ${pricing.days === 1 ? "day" : "days"}.` : "Free to try."} Guests see all of it and can reply; pay {peso(pricing.price)} once to remove the "not paid" messages and see who replied.{pricing.days && " Not paid in time: everything is deleted."}</p>}
+        {page === "create" && pricing && <p className="d-warning d-terms">{pricing.days ? `Free to try for ${pricing.days} ${pricing.days === 1 ? "day" : "days"}.` : "Free to try."} Guests see all of it and can reply; pay {peso(pricing.price)} once to remove the "not paid" messages. You see who replied either way.{pricing.days && " Not paid in time: everything is deleted."}</p>}
         {form}
         {error && <p className="d-error" role="alert">{error}</p>}
         {notice && <p className="d-notice" role="status">{notice}</p>}

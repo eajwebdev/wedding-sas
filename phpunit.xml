@@ -32,5 +32,10 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <!-- Tests never use the real keys from .env; tests that need Google or PayMongo switch them on themselves. -->
+        <env name="GOOGLE_CLIENT_ID" value="" force="true"/>
+        <env name="GOOGLE_CLIENT_SECRET" value="" force="true"/>
+        <env name="PAYMONGO_SECRET_KEY" value="" force="true"/>
+        <env name="PAYMONGO_WEBHOOK_SECRET" value="" force="true"/>
     </php>
 </phpunit>

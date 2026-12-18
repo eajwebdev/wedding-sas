@@ -29,6 +29,10 @@ class Wedding extends Model
     {
         return $this->hasMany(Payment::class);
     }
+    public function messages(): HasMany
+    {
+        return $this->hasMany(Message::class);
+    }
 
     /** The saved content, completed with any field added to the site since. */
     public function fullContent(): array

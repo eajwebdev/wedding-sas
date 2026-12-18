@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Check, Download, Link2, Lock, Plus, Search, Share2, Trash2 } from "lucide-react";
 import { api, type GuestData } from "./api";
+import { confirmAction } from "./confirm";
 
 const when = new Intl.DateTimeFormat("en-PH", { dateStyle: "medium", timeStyle: "short" });
 
@@ -33,7 +34,14 @@ export default function Guests({ slug, onPay }: { slug: string; onPay?: () => vo
     const res = await api<GuestData>("my/guests");
     if (res.ok) setData(res.data); else setError(res.message);
   }, []);
-  useEffect(() => { load(); }, [load]);
+  // New replies show up by themselves: every 30 seconds while this is open, and on coming back to the page.
+  useEffect(() => {
+    load();
+    const refresh = () => { if (!document.hidden) load(); };
+    const timer = window.setInterval(refresh, 30000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
+  }, [load]);
 
   async function change(path: string, method: string, body?: unknown) {
     const res = await api(path, method, body);
@@ -105,7 +113,7 @@ export default function Guests({ slug, onPay }: { slug: string; onPay?: () => vo
                 {"share" in navigator && <button type="button" className="d-icon-button" onClick={() => share(i.code, i.name)} aria-label={`Share the link for ${i.name}`} title="Share"><Share2 size={16} /></button>}
                 <button type="button" className="d-button" onClick={() => copy(i.id, i.code, i.name)}>{copied === i.id ? <><Check size={15} /> Copied</> : <><Link2 size={15} /> Copy link</>}</button>
                 <button type="button" className="d-icon-button danger" aria-label={`Delete link for ${i.name}`}
-                  onClick={() => window.confirm(`Delete the link for ${i.name}? It stops working. A reply they already sent is kept.`) && change(`my/invites/${i.id}`, "DELETE")}><Trash2 size={16} /></button>
+                  onClick={async () => await confirmAction({ title: `Delete the link for ${i.name}?`, body: "The link stops working. A reply they already sent is kept.", ok: "Delete link", danger: true }) && change(`my/invites/${i.id}`, "DELETE")}><Trash2 size={16} /></button>
               </li>
             ))}
           </ul>
@@ -126,7 +134,7 @@ export default function Guests({ slug, onPay }: { slug: string; onPay?: () => vo
                   {r.message && <p>{r.message}</p>}
                 </div>
                 <button type="button" className="d-icon-button danger" aria-label={`Delete reply from ${r.guestName}`}
-                  onClick={() => window.confirm(`Delete the reply from ${r.guestName}? This cannot be undone.`) && change(`my/rsvps/${r.id}`, "DELETE")}><Trash2 size={16} /></button>
+                  onClick={async () => await confirmAction({ title: `Delete the reply from ${r.guestName}?`, body: "This cannot be undone.", ok: "Delete reply", danger: true }) && change(`my/rsvps/${r.id}`, "DELETE")}><Trash2 size={16} /></button>
               </li>
             ))}
           </ul>

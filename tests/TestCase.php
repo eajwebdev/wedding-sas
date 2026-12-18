@@ -13,5 +13,11 @@ abstract class TestCase extends BaseTestCase
 
         return parent::actingAs($user, $guard);
     }
-    //
+
+    /** Each test has its own database, so settings read in an earlier test must not carry over. */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        \App\Support\Billing::forget();
+    }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\GoogleController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\MyWeddingController;
@@ -50,11 +51,22 @@ Route::prefix('api')->group(function () use ($slug) {
         Route::put('my/password', [AuthController::class, 'changePassword'])->middleware('throttle:10,10,password');
         Route::post('my/payment', [PaymentController::class, 'create'])->middleware('throttle:10,5,qr');
         Route::get('my/payment', [PaymentController::class, 'status'])->middleware('throttle:40,1,paystatus');
+        Route::get('my/payment/maya', [PaymentController::class, 'maya'])->middleware('throttle:40,1,maya');
+        Route::post('my/payment/receipt', [PaymentController::class, 'sendReceipt'])->middleware('throttle:10,60,receipt');
+        Route::get('owner/payments/{payment}/receipt', [OwnerController::class, 'receipt'])->whereNumber('payment');
+        Route::post('owner/payments/{payment}/review', [OwnerController::class, 'review'])->whereNumber('payment');
         Route::get('owner/pricing', [OwnerController::class, 'pricing']);
         Route::put('owner/pricing', [OwnerController::class, 'savePricing']);
         Route::post('owner/weddings/{wedding}/paid', [OwnerController::class, 'markPaid'])->whereNumber('wedding');
         Route::get('owner/weddings', [OwnerController::class, 'index']);
         Route::put('owner/weddings/{wedding}', [OwnerController::class, 'suspend'])->whereNumber('wedding');
+        // Chat between each couple and the owner
+        Route::get('my/messages', [ChatController::class, 'mine'])->middleware('throttle:120,1,chat-read');
+        Route::post('my/messages', [ChatController::class, 'sendMine'])->middleware('throttle:40,1,chat-send');
+        Route::get('messages/unread', [ChatController::class, 'unread'])->middleware('throttle:120,1,chat-unread');
+        Route::get('owner/chats', [ChatController::class, 'inbox'])->middleware('throttle:120,1,chat-inbox');
+        Route::get('owner/chats/{wedding}', [ChatController::class, 'conversation'])->whereNumber('wedding')->middleware('throttle:120,1,chat-read');
+        Route::post('owner/chats/{wedding}', [ChatController::class, 'reply'])->whereNumber('wedding')->middleware('throttle:60,1,chat-send');
     });
 });
 

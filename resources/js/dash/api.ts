@@ -35,22 +35,28 @@ export type Invite = { id: number; code: string; name: string; seats: number; cr
 /** `hiddenReplies`: until the invitation is paid, only how many replies came in (null once paid, or when free). */
 export type GuestData = { rsvps: Rsvp[]; invites: Invite[]; maxInviteSeats: number; hiddenReplies: number | null };
 
+/** A payment receipt: "review" while the owner checks it, then "paid" or "declined" (`note` says why). */
+export type Receipt = { id: number; status: "review" | "paid" | "declined"; amount: number; reference: string; note: string; sentAt: string };
+
 export type Uploaded = { src: string; width?: number; height?: number };
 
-/** Photos are shrunk in the browser first, so phone pictures upload quickly even on mobile data. */
+/** A smaller copy of a picture, made in the browser so phone photos upload quickly. Throws when the browser can't read it. */
+export async function shrink(file: File, limit: number, type = "image/jpeg"): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, limit / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject()), type, 0.9));
+}
+
 export async function upload(file: File, kind: "photo" | "logo" | "music"): Promise<Result<Uploaded>> {
   let blob: Blob = file;
   if (kind !== "music") {
-    const limit = kind === "logo" ? 1024 : 2048;
     try {
-      const bitmap = await createImageBitmap(file);
-      const scale = Math.min(1, limit / Math.max(bitmap.width, bitmap.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(bitmap.width * scale);
-      canvas.height = Math.round(bitmap.height * scale);
-      canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      bitmap.close();
-      blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject()), kind === "logo" ? "image/png" : "image/jpeg", 0.9));
+      blob = kind === "logo" ? await shrink(file, 1024, "image/png") : await shrink(file, 2048);
     } catch {
       return { ok: false, status: 0, data: {} as Uploaded, message: `${file.name}: this browser can't read that photo. Save it as JPG or PNG first.` };
     }

@@ -34,6 +34,8 @@ class MyWeddingController extends Controller
             'isSample' => $wedding->is_sample,
             'trial' => Billing::trial($wedding),
             'paid' => (bool) $wedding->paid_at,
+            'receipt' => $wedding->paid_at ? null : Billing::receipt($wedding),
+            'toReview' => $request->user()->is_owner ? Billing::toReview() : 0,
             'content' => $wedding->fullContent(),
             'fonts' => WeddingContent::FONTS,
             'timezones' => timezone_identifiers_list(),
@@ -78,20 +80,17 @@ class MyWeddingController extends Controller
     }
 
     /**
-     * Until the invitation is paid, guests can reply but the couple only learn how many have: who replied, and what
-     * they said, opens with the payment. Personal links still work, so the couple can keep inviting.
+     * The signed-in couple's own replies and invites, paid or not: only rows of their wedding are ever read.
+     * hiddenReplies stays null; the dashboard still understands it if replies are ever hidden again.
      */
     public function guests(Request $request): JsonResponse
     {
         $wedding = $this->wedding($request);
-        $rsvps = GuestList::rsvps($wedding->id);
-        $invites = GuestList::invites($wedding->id);
-        $hidden = Billing::onTrial($wedding);
 
         return response()->json([
-            'rsvps' => $hidden ? [] : $rsvps,
-            'invites' => $hidden ? array_map(fn ($i) => [...$i, 'reply' => null], $invites) : $invites,
-            'hiddenReplies' => $hidden ? count($rsvps) : null,
+            'rsvps' => GuestList::rsvps($wedding->id),
+            'invites' => GuestList::invites($wedding->id),
+            'hiddenReplies' => null,
             'maxInviteSeats' => config('wedding.max_invite_seats'),
         ]);
     }
@@ -124,7 +123,6 @@ class MyWeddingController extends Controller
     public function export(Request $request): Response
     {
         $wedding = $this->wedding($request);
-        abort_if(Billing::onTrial($wedding), 402, 'Pay for your invitation to download your guest list.');
         $zone = $wedding->fullContent()['date']['timezone'];
         $invites = GuestList::invites($wedding->id);
         $seats = array_column($invites, 'seats', 'id');

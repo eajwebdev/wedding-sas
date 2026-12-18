@@ -23,6 +23,26 @@ class Uploads
         return rtrim(config('wedding.upload_path'), '/\\').DIRECTORY_SEPARATOR.$weddingId;
     }
 
+    private static function receipts(int $weddingId): string
+    {
+        return rtrim(config('wedding.receipt_path'), '/\\').DIRECTORY_SEPARATOR.$weddingId;
+    }
+
+    /** Saves a payment receipt outside the public folder and returns its file name. */
+    public static function storeReceipt(Wedding $wedding, UploadedFile $file): string
+    {
+        File::ensureDirectoryExists(self::receipts($wedding->id));
+        $name = Str::lower(Str::random(24)).'.jpg';
+        self::redraw($file, self::receiptPath($wedding->id, $name), 2048, false);
+
+        return $name;
+    }
+
+    public static function receiptPath(int $weddingId, string $name): string
+    {
+        return self::receipts($weddingId).DIRECTORY_SEPARATOR.$name;
+    }
+
     /** @return array{src: string, width?: int, height?: int} */
     public static function store(Wedding $wedding, UploadedFile $file, string $kind): array
     {
@@ -41,33 +61,39 @@ class Uploads
             return ['src' => "/uploads/{$wedding->id}/{$name}"];
         }
 
+        $logo = $kind === 'logo';
+        $name = Str::lower(Str::random(24)).($logo ? '.png' : '.jpg');
+        [$w, $h] = self::redraw($file, $dir.DIRECTORY_SEPARATOR.$name, $logo ? 1024 : 2048, $logo);
+
+        return ['src' => "/uploads/{$wedding->id}/{$name}", 'width' => $w, 'height' => $h];
+    }
+
+    /** Saves a clean copy of a picture: PNG when it keeps its transparent background, JPG otherwise. @return array{int, int} */
+    private static function redraw(UploadedFile $file, string $path, int $limit, bool $transparent): array
+    {
         [$width, $height] = @getimagesize($file->getRealPath()) ?: self::fail('That file is not a photo we can read. Use JPG, PNG or WebP.');
         if ($width * $height > self::MAX_PIXELS) {
             self::fail('That photo is too large. Use one under 50 megapixels.');
         }
         $image = @imagecreatefromstring(file_get_contents($file->getRealPath())) ?: self::fail('That file is not a photo we can read. Use JPG, PNG or WebP.');
         $image = self::upright($image, $file);
-        $logo = $kind === 'logo';
-        $limit = $logo ? 1024 : 2048;
         [$width, $height] = [imagesx($image), imagesy($image)];
         $scale = min(1, $limit / max($width, $height));
         $w = max(1, (int) round($width * $scale));
         $h = max(1, (int) round($height * $scale));
         $canvas = imagecreatetruecolor($w, $h);
-        if ($logo) { // keep the transparent background
+        if ($transparent) { // keep the transparent background
             imagealphablending($canvas, false);
             imagesavealpha($canvas, true);
         } else {
             imagefill($canvas, 0, 0, imagecolorallocate($canvas, 255, 255, 255));
         }
         imagecopyresampled($canvas, $image, 0, 0, 0, 0, $w, $h, $width, $height);
-        $name = Str::lower(Str::random(24)).($logo ? '.png' : '.jpg');
-        $path = $dir.DIRECTORY_SEPARATOR.$name;
-        if (! ($logo ? imagepng($canvas, $path) : imagejpeg($canvas, $path, 86))) {
+        if (! ($transparent ? imagepng($canvas, $path) : imagejpeg($canvas, $path, 86))) {
             self::fail('We could not save that photo. Try again.');
         }
 
-        return ['src' => "/uploads/{$wedding->id}/{$name}", 'width' => $w, 'height' => $h];
+        return [$w, $h];
     }
 
     /** Phones store sideways photos with a "turn me" note; apply it, because saving again drops the note. */
@@ -98,6 +124,7 @@ class Uploads
     public static function deleteAll(int $weddingId): void
     {
         File::deleteDirectory(self::dir($weddingId));
+        File::deleteDirectory(self::receipts($weddingId));
     }
 
     private static function fail(string $message): never

@@ -3,14 +3,53 @@
 namespace App\Http\Controllers;
 
 use App\Models\Payment;
+use App\Models\Wedding;
 use App\Support\Billing;
+use App\Support\Uploads;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 
-/** Paying for an invitation with QR Ph. */
+/** Paying for an invitation: to the owner's Maya QR with a receipt to approve, or with PayMongo's QR Ph. */
 class PaymentController extends Controller
 {
-    /** Makes (or returns) the couple's QR code. */
+    /** The Maya QR code to pay to, and what happened to the receipt they sent. */
+    public function maya(Request $request): JsonResponse
+    {
+        $wedding = $request->user()->wedding ?? abort(404);
+
+        return response()->json(['qr' => Billing::mayaQr(), 'paid' => (bool) $wedding->paid_at, 'receipt' => Billing::receipt($wedding)]);
+    }
+
+    /** "I have paid": keeps the receipt for the owner to check. Nothing opens until the owner approves it. */
+    public function sendReceipt(Request $request): JsonResponse
+    {
+        $wedding = $request->user()->wedding ?? abort(404);
+        $data = $request->validate(['file' => 'required|file|max:20480', 'reference' => 'nullable|string|max:60'],
+            ['file.*' => 'Choose a picture of your receipt, up to 20 MB.']);
+        abort_unless(Billing::onTrial($wedding), 422, 'There is nothing to pay.');
+        abort_if($wedding->payments()->where('status', 'review')->exists(), 422, 'We already have your receipt. Please wait for approval.');
+
+        $name = Uploads::storeReceipt($wedding, $request->file('file'));
+        $saved = DB::transaction(function () use ($wedding, $name, $data) {
+            Wedding::whereKey($wedding->id)->lockForUpdate()->first(); // two taps on Send must not make two receipts
+            if ($wedding->payments()->where('status', 'review')->exists()) {
+                return false;
+            }
+            // The price on the day they sent it counts, even if a sale ends before the owner looks.
+            $wedding->payments()->create(['amount' => Billing::price() * 100, 'status' => 'review', 'receipt' => $name, 'reference' => trim((string) ($data['reference'] ?? ''))]);
+
+            return true;
+        });
+        if (! $saved) {
+            File::delete(Uploads::receiptPath($wedding->id, $name));
+        }
+
+        return response()->json(['receipt' => Billing::receipt($wedding)], 201);
+    }
+
+    /** Makes (or returns) the couple's PayMongo QR code. */
     public function create(Request $request): JsonResponse
     {
         $wedding = $request->user()->wedding ?? abort(404);

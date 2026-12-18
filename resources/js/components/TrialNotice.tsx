@@ -52,7 +52,7 @@ export function UnpaidPopup({ trial, opened, sectionIds, couple }: { trial: Tria
         <LockKeyhole size={30} strokeWidth={1.4} aria-hidden="true" />
         <h2 id="unpaid-title">This invitation is not paid yet</h2>
         <p>Guests: you can keep reading and send your reply. This message is for the couple.</p>
-        <p><strong>{couple}:</strong> pay {peso(trial.price)} once to remove these messages and see who replied.</p>
+        <p><strong>{couple}:</strong> pay {peso(trial.price)} once to remove these messages.</p>
         {trial.sale && <p className="locked-sale">{saleNote(trial)}</p>}
         {trial.endsAt && <p className="locked-warning">Not paid by {deleteDate(trial.endsAt)}: this invitation, its photos and every reply are deleted for good.</p>}
         <div className="unpaid-actions">

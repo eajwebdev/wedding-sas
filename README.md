@@ -38,7 +38,9 @@ The sample also gets demo guests (23 replies, 14 personal links) for showing the
 The regular one-time price is 3,499 pesos with a 5-day trial (`INVITATION_PRICE` and `TRIAL_DAYS` in `.env`).
 To change them later, sign in as the owner and open "Price & payments". Numbers saved there are used instead of the ones in `.env`.
 A price of 0 makes invitations free.
-Online payment and automatic deletion start once `PAYMONGO_SECRET_KEY` is in `.env`. Until then use "Mark as paid" under "All couples".
+Couples pay to the owner's Maya QR (`public/images/maya-qr.jpg`; replace the picture to change it) and attach their receipt under "Payment".
+The owner approves or declines it under "All couples", and only approval opens the invitation. Receipts are kept in `storage/app/private/receipts`, outside the public folder.
+PayMongo is optional: with `PAYMONGO_SECRET_KEY` in `.env`, payments are also confirmed by themselves and unpaid invitations are deleted when their trial ends.
 
 - Guests see all of an unpaid invitation and can reply, under a red "not paid" bar and a reminder that keeps coming back.
 - Until it is paid, the couple sees only how many replies came in, not who; paying shows every reply and the guest list download.
@@ -72,11 +74,16 @@ Until then the sign-up page asks for an email and password instead.
 To add a new piece of editable text: add it to `starter.json`, add its label in `fields.ts`, and use it in `resources/js/Home.tsx`.
 Invitations that already exist pick up the starter text for it.
 
+## Chat with couples
+
+Couples write to you under **Chat** (on a phone, in the bottom menu). You answer under **Messages**, which shows each couple's unread count. The chat is text only. Open screens ask for new messages every 3 seconds, and the menu badges and browser tab title every 5 seconds (the same check tells a couple's dashboard when you mark them as paid or switch them off, so their screen updates by itself), so it works on ordinary hosting with nothing extra to run. A couple only ever sees their own conversation, and it is deleted with their invitation.
+
 ## Going live
 
+The server needs PHP 8.2 or newer.
 1. Copy `.env.production.example` to `.env` on the server and fill it in. `APP_URL` must be the real `https://` address, because link previews and password emails use it.
 2. Fill in the `MAIL_` lines. Until then, "Forgot your password?" cannot send emails.
-3. Fill in `PAYMONGO_SECRET_KEY` with your `sk_live_` key, and in PayMongo add a `payment.paid` webhook to `https://yourdomain.com/api/webhooks/paymongo`.
+3. Check that `public/images/maya-qr.jpg` is your own QR. To use PayMongo as well, fill in `PAYMONGO_SECRET_KEY` with your `sk_live_` key, and in PayMongo add a `payment.paid` webhook to `https://yourdomain.com/api/webhooks/paymongo`.
 4. Point the domain at the `public` folder.
 5. On your computer run `npm run build`, then upload the project including `public/build` (it is not in git), but never `.env`, `node_modules` or `public/uploads`.
 6. On the server run:
@@ -91,4 +98,4 @@ Invitations that already exist pick up the starter text for it.
    `db:seed` creates your owner account and the home-page sample with its demo guests. `weddings:check` lists anything still missing; fix each ✗ until it says "Ready for real couples."
 7. Add the cron job `* * * * * php /path/to/artisan schedule:run` so unpaid invitations are deleted on time.
 8. After every later upload run `php artisan migrate --force` and `php artisan optimize` again.
-9. Back up the database and `public/uploads` together. Never replace `public/uploads` when uploading a new version.
+9. Back up the database, `public/uploads` and `storage/app/private/receipts` together. Never replace `public/uploads` when uploading a new version.

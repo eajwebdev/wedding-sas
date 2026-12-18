@@ -2,15 +2,22 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Check, Download, QrCode } from "lucide-react";
 import { deleteDate, peso, saleEnds, saleNote, timeLeft, type Trial } from "@/lib/trial";
 import Price from "@/components/Price";
-import { api } from "./api";
+import { api, type Receipt } from "./api";
+import MayaPayment from "./MayaPayment";
 
 /** On every dashboard tab until the invitation is paid. */
-export function TrialBanner({ trial, onPay }: { trial: Trial; onPay?: () => void }) {
+export function TrialBanner({ trial, receipt, onPay }: { trial: Trial; receipt: Receipt | null; onPay?: () => void }) {
+  if (receipt?.status === "review") return (
+    <div className="d-trial waiting" role="note">
+      <p><strong>Receipt sent. Waiting for approval.</strong> Until then guests still see "not paid" messages.</p>
+      {onPay && <button type="button" className="d-button" onClick={onPay}>See payment</button>}
+    </div>
+  );
   return (
     <div className="d-trial" role="note">
       {trial.endsAt
-        ? <p><strong>Trial: {timeLeft(trial.endsAt)}.</strong> Your invitation, photos and guest list will be deleted on {deleteDate(trial.endsAt)} if not paid. Until then guests see "not paid" messages, and replies are hidden from you.</p>
-        : <p><strong>Not paid yet.</strong> Guests see "not paid" messages on your invitation, and their replies are hidden from you.</p>}
+        ? <p><strong>Trial: {timeLeft(trial.endsAt)}.</strong> Your invitation, photos and guest list will be deleted on {deleteDate(trial.endsAt)} if not paid. Until then guests see "not paid" messages.</p>
+        : <p><strong>Not paid yet.</strong> Guests see "not paid" messages on your invitation.</p>}
       {trial.sale && <p className="d-trial-sale"><strong>{trial.sale.name}:</strong> pay {peso(trial.price)} instead of {peso(trial.regular)} until {saleEnds(trial.sale.endsAt)}.</p>}
       {onPay && <button type="button" className="d-button" onClick={onPay}>Pay <Price offer={trial} /></button>}
     </div>
@@ -19,7 +26,11 @@ export function TrialBanner({ trial, onPay }: { trial: Trial; onPay?: () => void
 
 type Qr = { image: string; amount: number; expiresAt: string; test: boolean; testUrl: string | null };
 
-export default function Payment({ trial, paid, onPaid }: { trial: Trial | null; paid: boolean; onPaid: () => void }) {
+export default function Payment({ trial, paid, receipt, onReceipt, onPaid }: {
+  trial: Trial | null; paid: boolean; receipt: Receipt | null; onReceipt: (r: Receipt | null) => void; onPaid: () => void;
+}) {
+  const [maya, setMaya] = useState<boolean | null>(null); // whether there is a Maya QR; null while loading
+  const waiting = receipt?.status === "review";
   const [qr, setQr] = useState<Qr | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -60,8 +71,10 @@ export default function Payment({ trial, paid, onPaid }: { trial: Trial | null; 
       <p className="d-price">{trial.sale && <s>{peso(trial.regular)}</s>}{peso(trial.price)} <small>one-time payment</small></p>
       {trial.sale && <p className="d-notice">{saleNote(trial)} You save {peso(trial.regular - trial.price)}. Pay before the sale ends to keep this price.</p>}
       <p>Removes the "not paid" messages your guests see, shows you every reply{trial.endsAt && ", and stops the deletion"}.</p>
-      {!trial.endsAt && <p className="d-warning">Online payment is not ready yet. Please contact us to pay, and we will open your invitation.</p>}
-      {trial.endsAt && !qr && <button type="button" className="d-button primary" onClick={start} disabled={pending}><QrCode size={17} /> {pending ? "Creating your QR code…" : "Show my QR code"}</button>}
+      <MayaPayment trial={trial} receipt={receipt} onReceipt={onReceipt} onPaid={onPaid} onReady={setMaya} />
+      {trial.endsAt && maya && !waiting && !qr && <h3>Or pay without a receipt</h3>}
+      {maya === false && !trial.endsAt && <p className="d-warning">Online payment is not ready yet. Please contact us to pay, and we will open your invitation.</p>}
+      {trial.endsAt && !waiting && !qr && <button type="button" className="d-button primary" onClick={start} disabled={pending}><QrCode size={17} /> {pending ? "Creating your QR code…" : "Show my QR code"}</button>}
       {error && <p className="d-error" role="alert">{error}</p>}
       {qr && (left > 0 ? <>
         {qr.test && <p className="d-warning">Test mode. Do not scan this with a real bank or e-wallet app: real money would be sent.{qr.testUrl && <> <a href={qr.testUrl} target="_blank" rel="noopener noreferrer">Simulate the payment</a></>}</p>}
@@ -99,7 +112,7 @@ export function PricingSettings() {
     setNote({ ok: res.ok, text: res.ok ? "Saved." : res.message });
   }
   if (!data) return <p className={note.ok ? "d-hint" : "d-error"}>{note.text || "Loading…"}</p>;
-  return <>
+  return <div className="d-admin-grid">
     <section className="d-card">
       <h3>Price and trial</h3>
       <form onSubmit={save}>
@@ -119,12 +132,12 @@ export function PricingSettings() {
     </section>
     <section className="d-card">
       <h3>PayMongo</h3>
-      {data.mode === "" ? <p className="d-warning">Not connected, so couples cannot pay online yet. Add PAYMONGO_SECRET_KEY to the .env file. Until then use "Mark as paid" under All couples.</p>
+      {data.mode === "" ? <p className="d-hint">Not connected. Couples pay to your Maya QR and you approve their receipts under All couples. PayMongo is optional: with PAYMONGO_SECRET_KEY in the .env file, payments are confirmed by themselves.</p>
         : data.mode === "test" ? <p className="d-warning">Connected in test mode. Use your live key before you accept real couples.</p>
         : <p className="d-notice">Connected and ready for real payments.</p>}
       <p>"Not paid" messages are {data.price > 0 ? "on" : "off"}. Automatic deletion is {data.enabled ? "on" : "off"}.</p>
       <p>{peso(data.collected)} collected from {data.paidCount} {data.paidCount === 1 ? "payment" : "payments"}.</p>
       <p className="d-hint">Webhook address for the payment.paid event:<br /><code>{data.webhook}</code></p>
     </section>
-  </>;
+  </div>;
 }

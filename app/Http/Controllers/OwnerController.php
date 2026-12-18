@@ -5,9 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Payment;
 use App\Models\Wedding;
 use App\Support\Billing;
+use App\Support\Interest;
+use App\Support\Uploads;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /** The site owner's list of every couple. Shows counts only; guests' names and messages stay with the couple. */
 class OwnerController extends Controller
@@ -16,24 +19,35 @@ class OwnerController extends Controller
     {
         abort_unless($request->user()->is_owner, 403);
         $replies = DB::table('rsvps')->groupBy('wedding_id')->selectRaw('wedding_id, count(*) as total')->pluck('total', 'wedding_id');
+        $invites = DB::table('invites')->groupBy('wedding_id')->selectRaw('wedding_id, count(*) as total')->pluck('total', 'wedding_id');
 
-        return response()->json(['weddings' => Wedding::with('user')->latest('id')->get()->map(fn (Wedding $w) => [
-            'id' => $w->id,
-            'slug' => $w->slug,
-            'names' => $w->user->name,
-            'email' => $w->user->email,
-            'phone' => $w->user->phone,
-            'address' => $w->user->address,
-            'paid' => (bool) $w->paid_at,
-            'trial' => Billing::trial($w),
-            'date' => $w->fullContent()['date']['local'],
-            'replies' => (int) ($replies[$w->id] ?? 0),
-            'published' => $w->published,
-            'suspended' => $w->suspended,
-            'isSample' => $w->is_sample,
-            'plan' => $w->plan,
-            'createdAt' => $w->created_at->toIso8601String(),
-        ])]);
+        $receipts = Payment::where('status', 'review')->oldest('id')->get()->keyBy('wedding_id');
+
+        return response()->json(['weddings' => Wedding::with('user')->latest('id')->get()->map(function (Wedding $w) use ($replies, $invites, $receipts) {
+            $content = $w->fullContent();
+
+            return [
+                'id' => $w->id,
+                'slug' => $w->slug,
+                'names' => $w->user->name,
+                'email' => $w->user->email,
+                'phone' => $w->user->phone,
+                'address' => $w->user->address,
+                'paid' => (bool) $w->paid_at,
+                'trial' => Billing::trial($w),
+                'receipt' => ! $w->paid_at && ($p = $receipts[$w->id] ?? null)
+                    ? ['id' => $p->id, 'amount' => $p->amount / 100, 'reference' => $p->reference, 'sentAt' => $p->created_at->toIso8601String()] : null,
+                'date' => $content['date']['local'],
+                'replies' => (int) ($replies[$w->id] ?? 0),
+                'published' => $w->published,
+                'suspended' => $w->suspended,
+                'isSample' => $w->is_sample,
+                'plan' => $w->plan,
+                'createdAt' => $w->created_at->toIso8601String(),
+                'updatedAt' => $w->updated_at->toIso8601String(),
+                'interest' => Interest::of($content, (int) ($invites[$w->id] ?? 0), (int) ($replies[$w->id] ?? 0)),
+            ];
+        })]);
     }
 
     public function pricing(Request $request): JsonResponse
@@ -76,7 +90,37 @@ class OwnerController extends Controller
     {
         abort_unless($request->user()->is_owner, 403);
         abort_if((bool) $wedding->paid_at || $wedding->is_sample, 422, 'This invitation is already open.');
-        Billing::markPaid($wedding->payments()->create(['amount' => Billing::price() * 100]));
+        $receipt = $wedding->payments()->where('status', 'review')->latest('id')->first();
+        Billing::markPaid($receipt ?? $wedding->payments()->create(['amount' => Billing::price() * 100]));
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** The receipt picture a couple sent. It can show names and account numbers, so only the owner gets it. */
+    public function receipt(Request $request, Payment $payment): BinaryFileResponse
+    {
+        abort_unless($request->user()->is_owner, 403);
+        $path = $payment->receipt ? Uploads::receiptPath($payment->wedding_id, $payment->receipt) : '';
+        abort_unless($path !== '' && is_file($path), 404);
+
+        return response()->file($path, ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+    }
+
+    /** Approve a receipt, which opens the invitation, or decline it with a reason the couple will read. */
+    public function review(Request $request, Payment $payment): JsonResponse
+    {
+        abort_unless($request->user()->is_owner, 403);
+        $data = $request->validate(['approve' => 'required|boolean', 'note' => 'nullable|string|max:200']);
+        abort_unless($payment->status === 'review', 422, 'This receipt was already checked.');
+        if ($data['approve']) {
+            Billing::markPaid($payment);
+        } else {
+            $payment->update(['status' => 'declined', 'note' => trim((string) ($data['note'] ?? ''))]);
+            $wedding = $payment->wedding;
+            if ($wedding->trial_ends_at && $wedding->trial_ends_at->lt(now()->addDays(2))) {
+                $wedding->update(['trial_ends_at' => now()->addDays(2)]); // time to send a better receipt before anything is deleted
+            }
+        }
 
         return response()->json(['ok' => true]);
     }

@@ -16,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: ['api/w/*/rsvp', 'api/webhooks/paymongo']);
         // A changed password signs out every other device.
         $middleware->authenticateSessions();
+        // Standard browser protections (framing, file types, referrer) on every response.
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // The pages read every /api answer as JSON, errors included (e.g. 419 when an session expired).
