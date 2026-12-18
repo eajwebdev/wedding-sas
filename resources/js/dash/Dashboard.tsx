@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { BadgeCheck, Check, ChevronDown, Copy, CreditCard, ExternalLink, Eye, House, Images, Inbox, LayoutList, LogOut, MessageCircle, Palette, PenLine, Power, RefreshCw, Search, Settings as Cog, Store, Trash2, Undo2, Users, X } from "lucide-react";
+import { BadgeCheck, BarChart3, Check, ChevronDown, Copy, CreditCard, ExternalLink, Eye, House, Images, Inbox, LayoutList, LogOut, MessageCircle, Palette, PenLine, Power, RefreshCw, Search, Settings as Cog, Store, Trash2, Undo2, Users, X } from "lucide-react";
 import { buildInvitation, type Content, type ContentPhoto, type SectionId } from "@/lib/content";
 import { contrast, loadFonts, LOOKS, PALETTES } from "@/lib/theme";
 import { monogramText } from "@/lib/emblem";
@@ -14,13 +14,14 @@ import { confirmAction, ConfirmHost } from "./confirm";
 import PhoneNav from "./PhoneNav";
 import { CoupleChat, OwnerInbox } from "./Chat";
 import Payment, { PricingSettings, TrialBanner } from "./Payment";
+import Visitors from "./Visitors";
 import { deleteDate, type Trial } from "@/lib/trial";
 import "../../css/dash.css";
 
 type User = { name: string; email: string; isOwner: boolean; hasPassword: boolean };
 type Fonts = { serif: string[]; sans: string[]; script: string[] };
 export type WeddingData = { slug: string; published: boolean; suspended: boolean; isSample: boolean; trial: Trial | null; paid: boolean; receipt: Receipt | null; toReview: number; content: Content; fonts: Fonts; timezones: string[] };
-type Tab = "home" | "basics" | "design" | "photos" | "sections" | "guests" | "settings" | "payment" | "pricing" | "couples" | "chat" | "messages";
+type Tab = "home" | "basics" | "design" | "photos" | "sections" | "guests" | "settings" | "payment" | "pricing" | "couples" | "chat" | "messages" | "visits";
 
 const TABS: { id: Tab; label: string; Icon: typeof Cog }[] = [
   { id: "home", label: "Overview", Icon: House },
@@ -36,7 +37,7 @@ export default function Dashboard() {
   const [saved, setSaved] = useState("");
   const [tab, setTab] = useState<Tab>(() => {
     const asked = new URLSearchParams(window.location.search).get("tab");
-    return ["payment", "couples", "chat", "messages", "pricing"].includes(asked ?? "") || TABS.some((t) => t.id === asked) ? (asked as Tab) : "home";
+    return ["payment", "couples", "chat", "messages", "pricing", "visits"].includes(asked ?? "") || TABS.some((t) => t.id === asked) ? (asked as Tab) : "home";
   });
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -163,13 +164,13 @@ export default function Dashboard() {
   if (!user || !info || !content) return <div className="dash d-loading"><p className={error ? "d-error" : ""} role="status">{error || "Opening your invitation…"}</p></div>;
   const edit: Edit = { content, set };
   const tabs = user.isOwner
-    ? [...TABS, { id: "couples" as const, label: "All couples", Icon: Store }, { id: "messages" as const, label: "Messages", Icon: Inbox }, { id: "pricing" as const, label: "Price & payments", Icon: CreditCard }]
+    ? [...TABS, { id: "couples" as const, label: "All couples", Icon: Store }, { id: "messages" as const, label: "Messages", Icon: Inbox }, { id: "visits" as const, label: "Visitors", Icon: BarChart3 }, { id: "pricing" as const, label: "Price & payments", Icon: CreditCard }]
     : [...TABS, { id: "chat" as const, label: "Chat with us", Icon: MessageCircle }, ...(info.trial || info.paid || tab === "payment" ? [{ id: "payment" as const, label: "Payment", Icon: CreditCard }] : [])];
-  const wide = ["home", "guests", "settings", "payment", "pricing", "couples", "chat", "messages"].includes(tab);
+  const wide = ["home", "guests", "settings", "payment", "pricing", "couples", "chat", "messages", "visits"].includes(tab);
   const badges: Partial<Record<Tab, number>> = { couples: user.isOwner ? info.toReview : 0, chat: unread, messages: unread };
 
   return (
-    <div className={`dash d-shell ${wide ? "wide" : ""} ${tab === "couples" || tab === "pricing" || tab === "messages" ? "admin" : ""} ${tab === "chat" || tab === "messages" ? "chatting" : ""} ${previewOpen && !wide ? "previewing" : ""}`}>
+    <div className={`dash d-shell ${wide ? "wide" : ""} ${tab === "couples" || tab === "pricing" || tab === "messages" || tab === "visits" ? "admin" : ""} ${tab === "chat" || tab === "messages" ? "chatting" : ""} ${previewOpen && !wide ? "previewing" : ""}`}>
       <header className="d-top">
         <div className="d-who"><strong>{content.names.first} & {content.names.second}</strong><ShareLink slug={info.slug} /></div>
         <div className="d-top-actions">
@@ -204,6 +205,7 @@ export default function Dashboard() {
         {tab === "settings" && <Settings info={info} hasPassword={user.hasPassword} onChange={(next) => setInfo({ ...info, ...next })} />}
         {tab === "payment" && !user.isOwner && <Payment trial={info.trial} paid={info.paid} receipt={info.receipt} onReceipt={(receipt) => setInfo((i) => i && { ...i, receipt })} onPaid={() => setInfo((i) => i && { ...i, trial: null, paid: true, receipt: null })} />}
         {tab === "pricing" && user.isOwner && <PricingSettings />}
+        {tab === "visits" && user.isOwner && <Visitors />}
         {tab === "couples" && user.isOwner && <Couples onCount={(toReview) => setInfo((i) => i && { ...i, toReview })} />}
         {tab === "chat" && !user.isOwner && <CoupleChat onRead={checkUnread} />}
         {tab === "messages" && user.isOwner && <OwnerInbox onRead={checkUnread} />}

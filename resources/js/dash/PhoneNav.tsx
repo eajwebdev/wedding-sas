@@ -5,13 +5,13 @@ type Item = { id: string; label: string };
 
 const ICONS: Record<string, MIconName> = {
   home: "home", basics: "edit", design: "palette", photos: "photos", sections: "article", guests: "group",
-  settings: "settings", payment: "card", pricing: "card", couples: "store", chat: "chat", messages: "chat",
+  settings: "settings", payment: "card", pricing: "card", couples: "store", chat: "chat", messages: "chat", visits: "chart",
 };
 /** The four used most; everything else is under More. */
 const MAIN = ["home", "design", "guests", "chat"];
 const OWNER_MAIN = ["home", "couples", "messages", "design"];
 /** Order of the rest in the More sheet. */
-const REST = ["photos", "basics", "sections", "payment", "settings", "pricing", "guests"];
+const REST = ["visits", "photos", "basics", "sections", "payment", "settings", "pricing", "guests"];
 const SHORT: Record<string, string> = { home: "Home", photos: "Photos", chat: "Chat", couples: "Couples", messages: "Messages" };
 
 /** Phones and tablets: an app-style bar at the bottom, with a sheet for the rest. Hidden on a laptop or PC (dash.css). */

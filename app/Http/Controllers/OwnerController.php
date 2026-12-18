@@ -7,6 +7,7 @@ use App\Models\Wedding;
 use App\Support\Billing;
 use App\Support\Interest;
 use App\Support\Uploads;
+use App\Support\Visits;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -48,6 +49,14 @@ class OwnerController extends Controller
                 'interest' => Interest::of($content, (int) ($invites[$w->id] ?? 0), (int) ($replies[$w->id] ?? 0)),
             ];
         })]);
+    }
+
+    /** Unique website visitors: totals, a day-by-day count, which pages and where they came from. */
+    public function visits(Request $request): JsonResponse
+    {
+        abort_unless($request->user()->is_owner, 403);
+
+        return response()->json(Visits::report());
     }
 
     public function pricing(Request $request): JsonResponse

@@ -55,6 +55,7 @@ Route::prefix('api')->group(function () use ($slug) {
         Route::post('my/payment/receipt', [PaymentController::class, 'sendReceipt'])->middleware('throttle:10,60,receipt');
         Route::get('owner/payments/{payment}/receipt', [OwnerController::class, 'receipt'])->whereNumber('payment');
         Route::post('owner/payments/{payment}/review', [OwnerController::class, 'review'])->whereNumber('payment');
+        Route::get('owner/visits', [OwnerController::class, 'visits'])->middleware('throttle:60,1,visits');
         Route::get('owner/pricing', [OwnerController::class, 'pricing']);
         Route::put('owner/pricing', [OwnerController::class, 'savePricing']);
         Route::post('owner/weddings/{wedding}/paid', [OwnerController::class, 'markPaid'])->whereNumber('wedding');

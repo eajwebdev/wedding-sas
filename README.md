@@ -84,7 +84,7 @@ The server needs PHP 8.2 or newer.
 1. Copy `.env.production.example` to `.env` on the server and fill it in. `APP_URL` must be the real `https://` address, because link previews and password emails use it.
 2. Fill in the `MAIL_` lines. Until then, "Forgot your password?" cannot send emails.
 3. Check that `public/images/maya-qr.jpg` is your own QR. To use PayMongo as well, fill in `PAYMONGO_SECRET_KEY` with your `sk_live_` key, and in PayMongo add a `payment.paid` webhook to `https://yourdomain.com/api/webhooks/paymongo`.
-4. Point the domain at the `public` folder.
+4. Point the domain at the `public` folder. If your host only lets you point it at the project root, keep the root `.htaccess` in place and enable Apache `mod_rewrite`. It serves `/build` from `public/build` and keeps `/public` out of the URL.
 5. On your computer run `npm run build`, then upload the project including `public/build` (it is not in git), but never `.env`, `node_modules` or `public/uploads`.
 6. On the server run:
    ```

@@ -1,0 +1,17 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Keep the public directory out of browser URLs.
+    RewriteCond %{THE_REQUEST} \s/+public(?:[/?\s]) [NC]
+    RewriteRule ^public/?(.*)$ /$1 [R=301,L,NE]
+
+    # Stop rewriting after an internal request reaches public/.
+    RewriteRule ^public(?:/|$) - [L]
+
+    # Serve Vite assets and other public files at their normal root URLs.
+    RewriteCond %{DOCUMENT_ROOT}/public/$1 -f
+    RewriteRule ^(.*)$ public/$1 [L]
+
+    # Send application routes to Laravel.
+    RewriteRule ^ public/index.php [L]
+</IfModule>

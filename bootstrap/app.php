@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->authenticateSessions();
         // Standard browser protections (framing, file types, referrer) on every response.
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        // Unique website visitors for the owner's "Visitors" tab (pages only, never the owner or robots).
+        $middleware->web(append: [\App\Http\Middleware\CountVisit::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // The pages read every /api answer as JSON, errors included (e.g. 419 when an session expired).
