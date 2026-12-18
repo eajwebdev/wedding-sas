@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Payment;
 use App\Models\Wedding;
+use App\Support\Accounts;
 use App\Support\Billing;
 use App\Support\Interest;
 use App\Support\Uploads;
@@ -135,6 +136,16 @@ class OwnerController extends Controller
                 $wedding->update(['trial_ends_at' => now()->addDays(2)]); // time to send a better receipt before anything is deleted
             }
         }
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** Deletes a couple for good: account, invitation, guests, replies, payments, receipts, chat and every uploaded file. */
+    public function destroy(Request $request, Wedding $wedding): JsonResponse
+    {
+        abort_unless($request->user()->is_owner, 403);
+        abort_if($wedding->is_sample || $wedding->user?->is_owner, 422, 'The sample and your own account cannot be deleted here.');
+        abort_unless(Accounts::erase($wedding), 422, 'Could not delete this couple. Try again.');
 
         return response()->json(['ok' => true]);
     }

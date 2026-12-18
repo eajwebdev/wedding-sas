@@ -61,6 +61,7 @@ Route::prefix('api')->group(function () use ($slug) {
         Route::post('owner/weddings/{wedding}/paid', [OwnerController::class, 'markPaid'])->whereNumber('wedding');
         Route::get('owner/weddings', [OwnerController::class, 'index']);
         Route::put('owner/weddings/{wedding}', [OwnerController::class, 'suspend'])->whereNumber('wedding');
+        Route::delete('owner/weddings/{wedding}', [OwnerController::class, 'destroy'])->whereNumber('wedding')->middleware('throttle:30,1,owner-delete');
         // Chat between each couple and the owner
         Route::get('my/messages', [ChatController::class, 'mine'])->middleware('throttle:120,1,chat-read');
         Route::post('my/messages', [ChatController::class, 'sendMine'])->middleware('throttle:40,1,chat-send');

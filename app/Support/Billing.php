@@ -221,21 +221,7 @@ class Billing
                 return false;
             }
         }
-        $done = DB::transaction(function () use ($wedding) {
-            $still = Wedding::whereKey($wedding->id)->whereNull('paid_at')->where('trial_ends_at', '<=', now())->lockForUpdate()->exists();
-            if (! $still) {
-                return false;
-            }
-            DB::table('password_reset_tokens')->where('email', $wedding->user->email)->delete();
-            $wedding->user->delete(); // the database removes their wedding, invites, replies and payments with it
-
-            return true;
-        });
-        if ($done) {
-            Uploads::deleteAll($wedding->id);
-        }
-
-        return $done;
+        return Accounts::erase($wedding, fn () => Wedding::whereKey($wedding->id)->whereNull('paid_at')->where('trial_ends_at', '<=', now())->exists());
     }
 
     /** Cleans up after a page has been sent, at most every 10 minutes, so it also works on hosting without a cron job. */

@@ -633,6 +633,11 @@ function Couples({ onCount }: { onCount: (toReview: number) => void }) {
     if (!c.suspended && !(await confirmAction({ title: `Switch off ${c.names}?`, body: `Guests can no longer open /${c.slug}. Nothing is deleted, and you can switch it on again.`, ok: "Switch off", danger: true }))) return;
     run(c, `owner/weddings/${c.id}`, "PUT", { suspended: !c.suspended });
   }
+  async function remove(c: Couple) {
+    if (!(await confirmAction({ title: `Delete ${c.names} for good?`, danger: true, ok: "Delete everything", type: c.slug,
+      body: `This removes their account, the invitation at /${c.slug}, every guest link and reply, payments and receipts, chat messages, and all uploaded photos, music and logos. It cannot be undone.` }))) return;
+    run(c, `owner/weddings/${c.id}`, "DELETE");
+  }
   async function markPaid(c: Couple) {
     if (!(await confirmAction({ title: `Mark ${c.names} as paid?`, body: "Use this when they paid you another way, like cash or bank transfer. The \"not paid\" messages disappear right away.", ok: "Mark as paid" }))) return;
     run(c, `owner/weddings/${c.id}/paid`, "POST");
@@ -713,6 +718,7 @@ function Couples({ onCount }: { onCount: (toReview: number) => void }) {
               <div className="d-couple-actions">
                 {!c.isSample && c.trial && !c.receipt && <button type="button" className="d-button primary" disabled={busy === c.id} onClick={() => markPaid(c)}><BadgeCheck size={15} /> Mark as paid</button>}
                 {!c.isSample && <button type="button" className="d-button" disabled={busy === c.id} onClick={() => suspend(c)}><Power size={15} /> {c.suspended ? "Switch on" : "Switch off"}</button>}
+                {!c.isSample && <button type="button" className="d-button d-delete" disabled={busy === c.id} onClick={() => remove(c)}><Trash2 size={15} /> Delete</button>}
               </div>
             </li>
           ))}

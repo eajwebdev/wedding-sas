@@ -445,4 +445,35 @@ class BillingTest extends TestCase
         $this->withHeader('User-Agent', $facebook)->postJson('/api/register', $form)->assertCreated();
         $this->assertTrue(User::where('email', 'ana@example.com')->whereNull('google_id')->exists());
     }
+
+    public function test_the_owner_deletes_a_couple_and_nothing_of_theirs_is_left(): void
+    {
+        $owner = $this->owner();
+        $keep = $this->couple('keep@example.com', 'Keep');
+        $gone = $this->couple();
+        $w = $gone->wedding;
+        $invite = DB::table('invites')->insertGetId(['wedding_id' => $w->id, 'code' => 'tok12345', 'name' => 'Santos Family', 'seats' => 2, 'created_at' => now()]);
+        DB::table('rsvps')->insert(['wedding_id' => $w->id, 'invite_id' => $invite, 'guest_name' => 'Tita Grace', 'attendance' => 'yes', 'guest_count' => 2, 'created_at' => now()]);
+        $w->payments()->create(['amount' => 199900, 'status' => 'review', 'receipt' => 'r.jpg']);
+        $w->messages()->create(['from_owner' => false, 'body' => 'Hello po']);
+        DB::table('password_reset_tokens')->insert(['email' => $gone->email, 'token' => 'x', 'created_at' => now()]);
+        File::ensureDirectoryExists("{$this->uploads}/receipts/{$w->id}");
+        File::put("{$this->uploads}/receipts/{$w->id}/r.jpg", 'x');
+
+        // Only the owner can, with the sample and the owner's own account off limits.
+        $this->actingAs($keep)->deleteJson("/api/owner/weddings/{$w->id}")->assertForbidden();
+        $this->actingAs($owner)->deleteJson("/api/owner/weddings/{$w->id}")->assertOk();
+
+        $this->assertNull(User::find($gone->id));
+        foreach (['weddings' => 'id', 'invites' => 'wedding_id', 'rsvps' => 'wedding_id', 'payments' => 'wedding_id', 'messages' => 'wedding_id'] as $table => $column) {
+            $this->assertSame(0, DB::table($table)->where($column, $w->id)->count(), "{$table} still has rows");
+        }
+        $this->assertSame(0, DB::table('password_reset_tokens')->where('email', $gone->email)->count());
+        $this->assertDirectoryDoesNotExist("{$this->uploads}/{$w->id}");
+        $this->assertDirectoryDoesNotExist("{$this->uploads}/receipts/{$w->id}");
+
+        // The other couple is untouched.
+        $this->assertNotNull($keep->fresh()->wedding);
+        $this->assertFileExists("{$this->uploads}/{$keep->wedding->id}/a.jpg");
+    }
 }

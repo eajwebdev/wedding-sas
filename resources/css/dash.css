@@ -565,3 +565,9 @@ p.d-warning.d-warning.d-warning,p.d-notice.d-notice.d-notice{padding:11px 14px}
 /* Price & payments: the fields use the card's full width. */
 .admin .d-card form.d-price-form .d-field{max-width:none}
 .d-price-form .d-pair{align-self:stretch;align-items:start}
+
+/* Confirm box: type a word before a permanent delete. */
+.d-modal-type{width:100%;margin-top:4px}
+.d-modal-type label{font-weight:500}
+.d-button.d-delete{color:var(--d-bad);border-color:#e6c2c3}
+.d-button.d-delete:hover{background:#fbe9e9}
