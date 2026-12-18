@@ -11,7 +11,17 @@ export function chromeIntent(href = window.location.href) {
   return `intent://${host}${pathname}${search}#Intent;scheme=${protocol.replace(":", "")};package=com.android.chrome;end`;
 }
 
-function copyText(text: string) {
+/** On Android, leaves the in-app browser for Chrome, once per page and visit, so a blocked redirect can't loop. */
+export function escapeToChrome() {
+  if (!isInAppBrowser() || !/Android/i.test(navigator.userAgent)) return;
+  try {
+    if (sessionStorage.getItem(`escaped:${window.location.pathname}`) === "1") return;
+    sessionStorage.setItem(`escaped:${window.location.pathname}`, "1");
+  } catch {}
+  window.location.href = chromeIntent();
+}
+
+export function copyText(text: string) {
   if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
   // Older in-app browsers have no Clipboard API.
   const area = document.createElement("textarea");
@@ -35,12 +45,7 @@ export default function InAppNotice() {
     if (!isInAppBrowser()) return;
     if (!/Android/i.test(navigator.userAgent)) { setKind("ios"); return; }
     setKind("android");
-    // Try once per visit, so a blocked redirect can't loop; the button below stays as a manual way out.
-    try {
-      if (sessionStorage.getItem(`escaped:${window.location.pathname}`) === "1") return;
-      sessionStorage.setItem(`escaped:${window.location.pathname}`, "1");
-    } catch {}
-    window.location.href = chromeIntent();
+    escapeToChrome(); // the button below stays as a manual way out
   }, []);
 
   if (!kind) return null;

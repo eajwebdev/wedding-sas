@@ -112,7 +112,7 @@ function InvitationPage() {
     && (s.id !== "story" || content.chapters.length > 0)) as { id: SectionId; on: boolean }[];
   const layoutKey = sections.map((s) => s.id).join() + content.chapters.length + style.gallery;
   const hasPersonalLink = useMemo(() => new URLSearchParams(window.location.search).has("invite"), []);
-  const [showOffer, setShowOffer] = useState(() => sample && !preview && !hasPersonalLink && offerBarShown(offer));
+  const [showOffer, setShowOffer] = useState(() => sample && !preview && !hasPersonalLink && offerBarShown());
 
   useLayoutEffect(() => applyTheme(theme, backdrop[0].src), [theme, backdrop]);
   useEffect(() => { if (preview) ScrollTrigger.refresh(); }, [preview, layoutKey]);
@@ -405,7 +405,7 @@ function InvitationPage() {
     {trial && <TrialBar trial={trial} />}
     {trial && !preview && <UnpaidPopup trial={trial} opened={opened} sectionIds={sections.map((s) => s.id)} couple={couple} />}
     {!opened && !preview && <InAppNotice />}
-    {showOffer && offer && <OfferBar offer={offer} onClose={() => setShowOffer(false)} />}
+    {showOffer && <OfferBar offer={offer} onClose={() => setShowOffer(false)} />}
     {sample && !preview && !hasPersonalLink && <CreatePill opened={opened} offer={offer} />}
 
     {!gateGone && !preview && (

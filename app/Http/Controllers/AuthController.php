@@ -30,7 +30,7 @@ class AuthController extends Controller
 
         return response()->json([
             'user' => $user ? ['name' => $user->name, 'email' => $user->email, 'isOwner' => (bool) $user->is_owner, 'hasPassword' => $user->is_owner || ! $user->google_id] : null,
-            'google' => GoogleController::enabled(),
+            'google' => GoogleController::usable($request),
             'signup' => array_intersect_key($request->session()->get('google_signup', []), ['email' => 1, 'first' => 1]) ?: null, // back from Google, form not finished
             'pricing' => ($offer = Billing::offer()) ? [...$offer, 'days' => Billing::enabled() ? Billing::trialDays() : null] : null,
         ]);
@@ -46,9 +46,10 @@ class AuthController extends Controller
 
     public function register(Request $request): JsonResponse
     {
-        // With Google connected, the email always comes from Google. Without it, the form asks for an email and password.
+        // With Google usable, the email always comes from Google. Without it (or inside an app's browser, where Google
+        // refuses to sign in), the form asks for an email and password.
         $google = $request->session()->get('google_signup');
-        if (! $google && GoogleController::enabled()) {
+        if (! $google && GoogleController::usable($request)) {
             return response()->json(['message' => 'Continue with Google first.'], 422);
         }
         $request->merge(['email' => $google['email'] ?? Str::lower(trim((string) $request->input('email')))]);

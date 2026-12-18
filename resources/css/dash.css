@@ -546,3 +546,8 @@ p.d-warning.d-warning.d-warning,p.d-notice.d-notice.d-notice{padding:11px 14px}
 .d-ranked-bar{height:10px;border-radius:0 4px 4px 0;background:var(--d-tint)}
 .d-ranked-bar i{display:block;height:100%;min-width:2px;border-radius:0 4px 4px 0;background:var(--d-main)}
 .d-ranked strong{font-variant-numeric:tabular-nums;min-width:2.5em;text-align:right}
+
+/* Facebook/Instagram's own browser: send them to Chrome or Safari, where Google sign-in works. */
+.d-inapp{display:flex;flex-direction:column;gap:10px;margin:0 0 18px;padding:14px 16px;border-radius:14px;background:#e3eef0;color:#0f2a2c;font-size:14px;line-height:1.45}
+.d-inapp p{margin:0}
+.d-inapp .d-button{align-self:flex-start}

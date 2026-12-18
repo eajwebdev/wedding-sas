@@ -17,6 +17,21 @@ class GoogleController extends Controller
         return config('services.google.client_id') && config('services.google.client_secret');
     }
 
+    /**
+     * Whether Google sign-in can work for this visitor. Google refuses to sign in inside the browsers built into apps
+     * (Facebook, Instagram, Messenger, TikTok, Android web views: "Error 403: disallowed_useragent"), and that is where
+     * people who tap an ad land. They sign up with an email and password instead.
+     */
+    public static function usable(Request $request): bool
+    {
+        return self::enabled() && ! self::inAppBrowser((string) $request->userAgent());
+    }
+
+    public static function inAppBrowser(string $agent): bool
+    {
+        return (bool) preg_match('/FBAN|FBAV|FB_IAB|FBIOS|FB4A|Instagram|Messenger|MessengerLite|Line\/|musical_ly|TikTok|BytedanceWebview|Snapchat|Twitter|; wv\)/i', $agent);
+    }
+
     public function redirect()
     {
         abort_unless(self::enabled(), 404);

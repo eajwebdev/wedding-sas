@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { api } from "./api";
 import { loadFonts } from "@/lib/theme";
-import { peso, saleNote, type Offer } from "@/lib/trial";
-import Price from "@/components/Price";
+import { saleEnds, type Offer } from "@/lib/trial";
+import { chromeIntent, copyText, escapeToChrome, isInAppBrowser } from "@/components/InAppNotice";
 import "../../css/dash.css";
 
 type FieldProps = { name: string; label: string; type?: string; autoComplete?: string; required?: boolean; hint?: string; min?: string; minLength?: number; max?: number; placeholder?: string; defaultValue?: string; inputMode?: "tel"; onValue?: (v: string) => void };
@@ -24,6 +24,28 @@ function GoogleButton() {
       <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z" /><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.7 7.2l7.7 6C44.4 38 47 31.8 47 24.6z" /><path fill="#FBBC05" d="M10.5 28.6a14.5 14.5 0 0 1 0-9.2l-8-6.2a24 24 0 0 0 0 21.6l8-6.2z" /><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z" /></svg>
       Continue with Google
     </a>
+  );
+}
+
+/**
+ * People who tap an ad land in Facebook's or Instagram's own browser, where Google refuses to sign in. Android goes
+ * straight on to Chrome; iPhone can't be sent there, so it is shown how, and the email form below still works.
+ */
+function InAppBanner() {
+  const [kind] = useState(() => (!isInAppBrowser() ? null : /Android/i.test(navigator.userAgent) ? "android" : "ios"));
+  const [copied, setCopied] = useState(false);
+  useEffect(() => { escapeToChrome(); }, []);
+  if (!kind) return null;
+  return (
+    <div className="d-inapp" role="note">
+      {kind === "android" ? <>
+        <p><strong>Open in Chrome</strong> to continue with Google.</p>
+        <a className="d-button primary" href={chromeIntent()}>Open in Chrome</a>
+      </> : <>
+        <p><strong>To use Google, open this in Safari:</strong> tap <b>···</b>, then <b>Open in browser</b>. Or sign up with your email below.</p>
+        <button type="button" className="d-button" onClick={() => copyText(window.location.href).then(() => setCopied(true)).catch(() => {})}>{copied ? "Link copied" : "Copy link"}</button>
+      </>}
+    </div>
   );
 }
 
@@ -138,10 +160,9 @@ export default function AuthPages({ page }: { page: string }) {
         <a className="auth-back" href="/">See the sample</a>
         <h1>{title}</h1>
         <p className="auth-intro">{intro}</p>
-        {(page === "create" || page === "login") && pricing?.sale && (
-          <div className="d-sale" role="note"><strong>{pricing.sale.name}</strong><span className="d-sale-price"><Price offer={pricing} /></span><small>{saleNote(pricing)}</small></div>
-        )}
-        {page === "create" && pricing && <p className="d-warning d-terms">{pricing.days ? `Free to try for ${pricing.days} ${pricing.days === 1 ? "day" : "days"}.` : "Free to try."} Guests see all of it and can reply; pay {peso(pricing.price)} once to remove the "not paid" messages. You see who replied either way.{pricing.days && " Not paid in time: everything is deleted."}</p>}
+        {(page === "create" || page === "login") && <InAppBanner />}
+        {/* No price before sign-up: it is shown inside, on the dashboard. The terms still say a one-time payment comes after the trial. */}
+        {page === "create" && pricing && <p className="d-warning d-terms">{pricing.days ? `Free to try for ${pricing.days} ${pricing.days === 1 ? "day" : "days"}.` : "Free to try."} Guests see all of it and can reply. A one-time payment removes the "not paid" messages; you will see the price inside.{pricing.days ? " Not paid in time: everything is deleted." : ""}{pricing.sale ? ` ${pricing.sale.name} is on until ${saleEnds(pricing.sale.endsAt)}.` : ""}</p>}
         {form}
         {error && <p className="d-error" role="alert">{error}</p>}
         {notice && <p className="d-notice" role="status">{notice}</p>}

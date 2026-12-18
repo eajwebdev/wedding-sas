@@ -429,4 +429,20 @@ class BillingTest extends TestCase
         $this->assertSame(['percent' => 40, 'done' => ['Wedding date', 'Own photos', 'Design', 'Guest links']], array_intersect_key($interest(), ['percent' => 0, 'done' => 0]));
         $this->actingAs($ana)->getJson('/api/owner/weddings')->assertForbidden(); // only the owner sees it
     }
+
+    public function test_inside_facebooks_browser_people_sign_up_with_an_email_because_google_refuses_there(): void
+    {
+        config(['services.google.client_id' => 'id', 'services.google.client_secret' => 'secret']);
+        $form = ['first' => 'Ana', 'second' => 'Ben', 'phone' => '09171234567', 'address' => 'Dumaguete City', 'email' => 'ana@example.com', 'password' => 'password123'];
+        $facebook = 'Mozilla/5.0 (Linux; Android 14; SM-A546E Build/UP1A; wv) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/490.0.0.0;]';
+
+        // A normal browser still signs up through Google only.
+        $this->getJson('/api/session')->assertJsonPath('google', true);
+        $this->postJson('/api/register', $form)->assertStatus(422);
+
+        // In Facebook's own browser, the page offers the email form and the server accepts it.
+        $this->withHeader('User-Agent', $facebook)->getJson('/api/session')->assertJsonPath('google', false);
+        $this->withHeader('User-Agent', $facebook)->postJson('/api/register', $form)->assertCreated();
+        $this->assertTrue(User::where('email', 'ana@example.com')->whereNull('google_id')->exists());
+    }
 }
