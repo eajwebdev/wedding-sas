@@ -181,7 +181,10 @@
 .d-google{min-height:50px;font-size:15px}
 .d-gap{margin-top:16px!important}
 .d-or{margin:18px 0!important;text-align:center;font-size:14px;color:var(--d-soft)}
-.d-terms{margin-bottom:20px!important}
+.d-terms{margin:18px 0 0!important;font-size:13px}
+.auth-promise{display:flex;flex-direction:column;gap:6px;margin:-4px 0 0;padding:0;list-style:none;color:var(--d-soft);font-size:14px}
+.auth-promise li::before{content:"\2713";margin-right:8px;color:var(--d-main-dark);font-weight:700}
+.auth main>.d-inapp{margin:22px 0 0}
 @media (min-width:1080px){.d-trial{top:-14px}}
 @media (max-width:639px){.d-rows li{flex-wrap:wrap}.d-rows li>div{flex-basis:60%}}
 p.d-warning.d-warning.d-warning,p.d-notice.d-notice.d-notice{padding:11px 14px}

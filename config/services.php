@@ -38,6 +38,14 @@ return [
         'redirect' => rtrim((string) env('APP_URL'), '/').'/auth/google/callback',
     ],
 
+    // Meta Pixel + Conversions API: Events Manager > Data sources > your pixel. The token is under Settings >
+    // Conversions API > Generate access token. Test code (optional): Test events tab, remove when done.
+    'meta' => [
+        'pixel_id' => env('META_PIXEL_ID'),
+        'capi_token' => env('META_CAPI_TOKEN'),
+        'test_code' => env('META_TEST_EVENT_CODE'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

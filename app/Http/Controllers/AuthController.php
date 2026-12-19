@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\Wedding;
 use App\Support\Billing;
+use App\Support\MetaPixel;
 use App\Support\WeddingContent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,6 +15,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+
+use function Illuminate\Support\defer;
 
 /** Couples' accounts. Signing up also creates their invitation and its address. */
 class AuthController extends Controller
@@ -59,11 +62,12 @@ class AuthController extends Controller
             'date' => 'nullable|date_format:Y-m-d|after_or_equal:today',
             'email' => 'required|email|max:190|unique:users,email',
             'password' => $google ? 'exclude' : 'required|string|min:8|max:72',
-            'phone' => ['required', 'string', 'regex:/^[0-9+()\-\s]{7,30}$/'],
-            'address' => 'required|string|min:5|max:255',
+            // Optional, so signing up stays short: every extra box lost people who came from an ad.
+            'phone' => ['nullable', 'string', 'regex:/^[0-9+()\-\s]{7,30}$/'],
+            'address' => 'nullable|string|max:255',
         ], [
-            'phone.*' => 'Enter a mobile number we can reach you on.',
-            'address.*' => 'Enter your address.',
+            'phone.*' => 'Check the mobile number, or leave it empty.',
+            'address.*' => 'Keep the address under 255 characters.',
             'email.unique' => 'That email already has an account. Sign in instead.',
             'password.min' => 'Use at least 8 characters for your password.',
             'date.after_or_equal' => 'Choose a date from today onwards.',
@@ -71,7 +75,7 @@ class AuthController extends Controller
 
         $user = DB::transaction(function () use ($data, $google) {
             $user = new User(['name' => "{$data['first']} & {$data['second']}", 'email' => $data['email'], 'password' => $data['password'] ?? null,
-                'phone' => $data['phone'], 'address' => $data['address']]);
+                'phone' => (string) ($data['phone'] ?? ''), 'address' => (string) ($data['address'] ?? '')]);
             $user->google_id = $google['id'] ?? null;
             $user->save();
             $user->wedding()->create([
@@ -86,7 +90,11 @@ class AuthController extends Controller
         Auth::login($user, $google !== null);
         $request->session()->regenerate();
 
-        return response()->json(['slug' => $user->wedding->slug], 201);
+        // The page sends the same event through the Pixel with this id; Meta counts it once.
+        $eventId = MetaPixel::newEventId();
+        defer(fn () => MetaPixel::send('CompleteRegistration', $eventId, $request, ['email' => $data['email'], 'phone' => $data['phone'] ?? '', 'first' => $data['first']]));
+
+        return response()->json(['slug' => $user->wedding->slug, 'eventId' => $eventId], 201);
     }
 
     public function login(Request $request): JsonResponse

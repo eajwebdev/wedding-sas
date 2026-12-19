@@ -19,9 +19,9 @@ export default function OfferBar({ offer, onClose }: { offer?: Offer | null; onC
     <aside className="offer-bar" aria-label="Create your own invitation">
       <p>
         <strong>{sale ? sale.name : "Free to try"}</strong>
-        <span>Want one like this? Make yours in minutes{sale ? `, until ${saleEnds(sale.endsAt)}` : ""}.</span>
+        <span>This is a sample. Make yours in 60 seconds, no card needed{sale ? `, until ${saleEnds(sale.endsAt)}` : ""}.</span>
       </p>
-      <a href="/create">Create yours</a>
+      <a href="/create">Create yours free</a>
       <button type="button" onClick={close} aria-label="Hide this"><X size={16} /></button>
     </aside>
   );

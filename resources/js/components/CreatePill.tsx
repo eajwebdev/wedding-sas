@@ -35,7 +35,7 @@ export default function CreatePill({ opened }: { opened: boolean; offer?: Offer 
   }
   return (
     <aside className={`create-pill ${shown ? "shown" : ""}`} inert={!shown} aria-label="Create your own invitation">
-      <a href="/create"><Sparkles size={16} strokeWidth={1.7} /> <span>Create your own invitation</span></a>
+      <a href="/create"><Sparkles size={16} strokeWidth={1.7} /> <span>Create yours free · 60 sec</span></a>
       <button type="button" onClick={close} aria-label="Hide this"><X size={15} /></button>
     </aside>
   );

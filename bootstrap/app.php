@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // The RSVP form is posted from the static invitation page, which has no Laravel CSRF token;
         // it is public by design and guarded by validation, a rate limit and a spam trap. Dashboard requests all carry X-XSRF-TOKEN.
         $middleware->validateCsrfTokens(except: ['api/w/*/rsvp', 'api/webhooks/paymongo']);
+        // Meta's Pixel sets these in the browser, unencrypted; the Conversions API reads them as they are.
+        $middleware->encryptCookies(except: ['_fbp', '_fbc']);
         // A changed password signs out every other device.
         $middleware->authenticateSessions();
         // Standard browser protections (framing, file types, referrer) on every response.

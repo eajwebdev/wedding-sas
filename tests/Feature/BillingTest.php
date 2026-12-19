@@ -371,7 +371,6 @@ class BillingTest extends TestCase
         $this->assertDatabaseCount('users', 0);
         $this->getJson('/api/session')->assertJsonPath('signup', ['email' => 'chela@gmail.com', 'first' => 'Chela'])->assertJsonPath('pricing.price', 499);
         $this->postJson('/api/register', ['phone' => 'none'] + $form)->assertStatus(422)->assertJsonValidationErrors('phone');
-        $this->postJson('/api/register', ['address' => ''] + $form)->assertStatus(422)->assertJsonValidationErrors('address');
         $this->postJson('/api/register', $form + ['email' => 'someone@else.com', 'google_id' => 'zz'])->assertCreated();
 
         $user = User::first();
@@ -444,6 +443,25 @@ class BillingTest extends TestCase
         $this->withHeader('User-Agent', $facebook)->getJson('/api/session')->assertJsonPath('google', false);
         $this->withHeader('User-Agent', $facebook)->postJson('/api/register', $form)->assertCreated();
         $this->assertTrue(User::where('email', 'ana@example.com')->whereNull('google_id')->exists());
+    }
+
+    public function test_sign_up_needs_only_the_names_an_email_and_a_password(): void
+    {
+        $res = $this->postJson('/api/register', ['first' => 'Ana', 'second' => 'Ben', 'email' => 'ana@example.com', 'password' => 'password123'])
+            ->assertCreated()->assertJson(['slug' => 'ana-and-ben']);
+        $this->assertNotEmpty($res->json('eventId')); // the Pixel sends CompleteRegistration with it, matching the server's
+        $user = User::where('email', 'ana@example.com')->first();
+        $this->assertSame(['', ''], [$user->phone, $user->address]);
+    }
+
+    public function test_the_meta_pixel_is_on_the_sample_and_sign_up_but_never_on_a_couples_invitation(): void
+    {
+        $this->get('/create')->assertDontSee('fbevents.js', false); // nothing until a pixel id is set
+        config(['services.meta.pixel_id' => '123456789012345']);
+        $this->get('/create')->assertSee('fbevents.js', false)->assertSee('123456789012345', false);
+        $this->get('/')->assertSee('fbevents.js', false);
+        $couple = $this->couple();
+        $this->actingAs($couple)->get('/'.$couple->wedding->slug)->assertOk()->assertDontSee('fbevents.js', false);
     }
 
     public function test_the_owner_deletes_a_couple_and_nothing_of_theirs_is_left(): void

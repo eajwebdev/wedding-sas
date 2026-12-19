@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { api } from "./api";
 import { loadFonts } from "@/lib/theme";
 import { saleEnds, type Offer } from "@/lib/trial";
+import { trackThenGo } from "@/lib/pixel";
 import { chromeIntent, copyText, escapeToChrome, isInAppBrowser } from "@/components/InAppNotice";
 import "../../css/dash.css";
 
@@ -31,18 +32,19 @@ function GoogleButton() {
  * People who tap an ad land in Facebook's or Instagram's own browser, where Google refuses to sign in. Android goes
  * straight on to Chrome; iPhone can't be sent there, so it is shown how, and the email form below still works.
  */
-function InAppBanner() {
+function InAppBanner({ auto }: { auto: boolean }) {
   const [kind] = useState(() => (!isInAppBrowser() ? null : /Android/i.test(navigator.userAgent) ? "android" : "ios"));
   const [copied, setCopied] = useState(false);
-  useEffect(() => { escapeToChrome(); }, []);
+  // Sign-in only: sign-up works here with an email, and sending ad visitors off to Chrome lost most of them.
+  useEffect(() => { if (auto) escapeToChrome(); }, [auto]);
   if (!kind) return null;
   return (
     <div className="d-inapp" role="note">
       {kind === "android" ? <>
-        <p><strong>Open in Chrome</strong> to continue with Google.</p>
+        <p><strong>Prefer Google?</strong> Open this page in Chrome to continue with Google.</p>
         <a className="d-button primary" href={chromeIntent()}>Open in Chrome</a>
       </> : <>
-        <p><strong>To use Google, open this in Safari:</strong> tap <b>···</b>, then <b>Open in browser</b>. Or sign up with your email below.</p>
+        <p><strong>Prefer Google?</strong> Tap <b>···</b>, then <b>Open in browser</b>. Your email works right here too.</p>
         <button type="button" className="d-button" onClick={() => copyText(window.location.href).then(() => setCopied(true)).catch(() => {})}>{copied ? "Link copied" : "Copy link"}</button>
       </>}
     </div>
@@ -78,7 +80,7 @@ export default function AuthPages({ page }: { page: string }) {
     return () => { current = false; window.clearTimeout(id); };
   }, [first, second]);
 
-  async function submit(e: FormEvent<HTMLFormElement>, path: string, done: (data: { message?: string }) => void) {
+  async function submit(e: FormEvent<HTMLFormElement>, path: string, done: (data: { message?: string; eventId?: string }) => void) {
     e.preventDefault();
     const body: Record<string, unknown> = Object.fromEntries(new FormData(e.currentTarget));
     if (page === "reset-password") {
@@ -87,7 +89,7 @@ export default function AuthPages({ page }: { page: string }) {
     }
     setPending(true);
     setError("");
-    const res = await api<{ message?: string }>(path, "POST", body);
+    const res = await api<{ message?: string; eventId?: string }>(path, "POST", body);
     setPending(false);
     if (res.ok) done(res.data); else setError(res.message);
   }
@@ -96,22 +98,26 @@ export default function AuthPages({ page }: { page: string }) {
   const needsGoogle = page === "create" && session?.google && !session.signup;
   const pages: Record<string, { title: string; intro: string; form: ReactNode }> = {
     create: {
-      title: session?.signup ? "Almost done" : "Create your invitation",
-      intro: session?.signup ? `Signed in as ${session.signup.email}. Tell us a little more to finish.` : "It goes online with your names right away. You can change everything after.",
-      form: !session ? null : needsGoogle ? <><GoogleButton /><p className="d-switch-page d-gap">Already have an invitation? The same button signs you in.</p></> : (
-        <form onSubmit={(e) => submit(e, "register", () => window.location.assign("/dashboard"))}>
+      title: session?.signup ? "Last step: your names" : "Create your wedding website free",
+      intro: session?.signup ? `Signed in as ${session.signup.email}. Your invitation goes online as soon as you tap Create.` : "Ready in about 60 seconds. It goes online with your names right away, and you can change everything after.",
+      form: !session ? null : needsGoogle ? <><GoogleButton /><p className="d-switch-page d-gap">One tap, no password to remember. Already have an invitation? The same button signs you in.</p></> : (
+        <form onSubmit={(e) => submit(e, "register", (d) => trackThenGo("CompleteRegistration", "/dashboard", d.eventId))}>
           <div className="d-pair">
             <Field name="first" label="Your first name" autoComplete="given-name" defaultValue={session.signup?.first} onValue={setFirst} />
             <Field name="second" label="Partner's first name" autoComplete="off" onValue={setSecond} />
           </div>
           <p className="d-address" aria-live="polite">{window.location.host}/<b>{slug || "your-names"}</b></p>
-          <Field name="phone" label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" max={30} placeholder="09xx xxx xxxx" />
-          <Field name="address" label="Address" autoComplete="street-address" max={255} />
           {!session.signup && <>
             <Field name="email" label="Email" type="email" autoComplete="email" />
             <Field name="password" label="Password" type="password" autoComplete="new-password" minLength={8} hint="At least 8 characters" />
           </>}
-          <button className="d-button primary wide" disabled={pending}>{pending ? "Creating your invitation…" : "Create my invitation"}</button>
+          <Field name="phone" label="Mobile number (optional)" type="tel" inputMode="tel" autoComplete="tel" max={30} placeholder="09xx xxx xxxx" required={false} hint="Only if you'd like help from us by text or Viber." />
+          <button className="d-button primary wide" disabled={pending}>{pending ? "Creating your invitation…" : "Create my invitation free"}</button>
+          <ul className="auth-promise" aria-label="What you get">
+            <li>No credit card needed</li>
+            <li>Your own link to share right away</li>
+            <li>Photos, music, map and RSVPs included</li>
+          </ul>
           {!session.signup && <p className="d-switch-page">Already have one? <a href="/login">Sign in</a></p>}
         </form>
       ),
@@ -160,12 +166,14 @@ export default function AuthPages({ page }: { page: string }) {
         <a className="auth-back" href="/">See the sample</a>
         <h1>{title}</h1>
         <p className="auth-intro">{intro}</p>
-        {(page === "create" || page === "login") && <InAppBanner />}
+        {page === "login" && <InAppBanner auto />}
         {/* No price before sign-up: it is shown inside, on the dashboard. The terms still say a one-time payment comes after the trial. */}
-        {page === "create" && pricing && <p className="d-warning d-terms">{pricing.days ? `Free to try for ${pricing.days} ${pricing.days === 1 ? "day" : "days"}.` : "Free to try."} Guests see all of it and can reply. A one-time payment removes the "not paid" messages; you will see the price inside.{pricing.days ? " Not paid in time: everything is deleted." : ""}{pricing.sale ? ` ${pricing.sale.name} is on until ${saleEnds(pricing.sale.endsAt)}.` : ""}</p>}
         {form}
+        {page === "create" && pricing && <p className="d-warning d-terms">{pricing.days ? `Free to try for ${pricing.days} ${pricing.days === 1 ? "day" : "days"}.` : "Free to try."} Guests see all of it and can reply. A one-time payment removes the "not paid" messages; you will see the price inside.{pricing.days ? " Not paid in time: everything is deleted." : ""}{pricing.sale ? ` ${pricing.sale.name} is on until ${saleEnds(pricing.sale.endsAt)}.` : ""}</p>}
         {error && <p className="d-error" role="alert">{error}</p>}
         {notice && <p className="d-notice" role="status">{notice}</p>}
+        {/* After the form on sign-up: the email form works in an app's browser, Google is the extra option. */}
+        {page === "create" && !session?.signup && <InAppBanner auto={false} />}
       </main>
     </div>
   );
