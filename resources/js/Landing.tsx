@@ -15,7 +15,7 @@ type Kind = {
 };
 type Data = { events: Kind[]; days: number | null };
 
-const FIRST = "debut";
+const FIRST = "wedding";
 const vars = (e: Kind) => themeVars(e.theme) as CSSProperties;
 const focus = (e: Kind): CSSProperties => ({ objectPosition: `${e.photo.x * 100}% ${e.photo.y * 100}%` });
 
