@@ -3,6 +3,23 @@ import { Check, ChevronsUpDown, Plus, X } from "lucide-react";
 import { eventOf } from "@/lib/events";
 import type { MyEvent } from "./api";
 
+/** Every event of the account in plain sight, one tap to open it, with the add button below: in the side menu, and on Overview on phones. */
+export function EventList({ events, current, onPick, onAdd }: { events: MyEvent[]; current: number; onPick: (e: MyEvent) => void; onAdd: () => void }) {
+  return (
+    <div className="d-my-events" role="group" aria-label="Your events">
+      <h3>Your events</h3>
+      {events.map((e) => (
+        <button key={e.id} type="button" className="d-my-event" aria-current={e.id === current ? "true" : undefined} onClick={() => { if (e.id !== current) onPick(e); }}>
+          <img src={eventOf(e.event).image} alt="" />
+          <span><strong>{e.names}</strong><small>{eventOf(e.event).label}{e.unpaid && " · Not paid"}</small></span>
+          {e.id === current && <Check size={17} aria-label="Open now" />}
+        </button>
+      ))}
+      <button type="button" className="d-add-event" onClick={onAdd}><Plus size={18} /> Add another event</button>
+    </div>
+  );
+}
+
 /** The name at the top of the dashboard. A tap lists every event of the account, to open another one or add one. */
 export default function EventSwitcher({ events, current, unread, onOpen, onPick, onAdd }: {
   events: MyEvent[]; current: number; unread: number; onOpen: () => void; onPick: (e: MyEvent) => void; onAdd: () => void;

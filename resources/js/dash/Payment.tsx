@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Download, QrCode } from "lucide-react";
+import { Check, Download, Plus, QrCode } from "lucide-react";
 import { deleteDate, peso, saleEnds, saleNote, timeLeft, type Trial } from "@/lib/trial";
 import Price from "@/components/Price";
 import { api, type Receipt } from "./api";
@@ -48,8 +48,8 @@ function FullBanner({ trial, receipt, onPay }: BannerProps) {
 
 type Qr = { image: string; amount: number; expiresAt: string; test: boolean; testUrl: string | null };
 
-export default function Payment({ trial, paid, receipt, onReceipt, onPaid }: {
-  trial: Trial | null; paid: boolean; receipt: Receipt | null; onReceipt: (r: Receipt | null) => void; onPaid: () => void;
+export default function Payment({ trial, paid, receipt, onReceipt, onPaid, onAdd }: {
+  trial: Trial | null; paid: boolean; receipt: Receipt | null; onReceipt: (r: Receipt | null) => void; onPaid: () => void; onAdd?: () => void;
 }) {
   const [maya, setMaya] = useState<boolean | null>(null); // whether there is a Maya QR; null while loading
   const waiting = receipt?.status === "review";
@@ -84,7 +84,14 @@ export default function Payment({ trial, paid, receipt, onReceipt, onPaid }: {
     return () => { stopped = true; window.clearInterval(tick); window.clearTimeout(timer); };
   }, [qr]);
 
-  if (paid) return <section className="d-card"><h3><Check size={18} /> Paid</h3><p>Your whole invitation is open to guests, and it will not be deleted.</p></section>;
+  if (paid) return <>
+    <section className="d-card"><h3><Check size={18} /> Paid</h3><p>Your whole invitation is open to guests, and it will not be deleted.</p></section>
+    {onAdd && <section className="d-card">
+      <h3>Planning another celebration?</h3>
+      <p>Keep a debut, a birthday, a christening and more in this one account. Each has its own link, design, guest list and payment, and is free to try first.</p>
+      <button type="button" className="d-button primary" onClick={onAdd}><Plus size={17} /> Add another event</button>
+    </section>}
+  </>;
   if (!trial) return <section className="d-card"><p>There is nothing to pay.</p></section>;
 
   return (

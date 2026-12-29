@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { ArrowRight, CalendarHeart, Check, CircleCheck, Circle, Copy, ExternalLink, Plus, Share2 } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { ArrowRight, CalendarHeart, Check, CircleCheck, Circle, Copy, ExternalLink, Share2 } from "lucide-react";
 import { buildInvitation, type Content } from "@/lib/content";
 import { eventOf, fullName, isSamplePhoto } from "@/lib/events";
 import { peso, saleEnds } from "@/lib/trial";
@@ -24,8 +24,8 @@ export const dayCount = (days: number) => (days > 1 ? `${days} days to go` : day
 type Step = { done: boolean; title: string; about: string; tab: string; action: string; optional?: boolean };
 
 /** The host's home: where things stand, and the next thing to do. */
-export default function Overview({ info, content: c, go, onChange, onAdd }: {
-  info: WeddingData; content: Content; go: (tab: string) => void; onChange: (next: Partial<WeddingData>) => void; onAdd?: () => void;
+export default function Overview({ info, content: c, go, onChange, events }: {
+  info: WeddingData; content: Content; go: (tab: string) => void; onChange: (next: Partial<WeddingData>) => void; events?: ReactNode;
 }) {
   const [guests, setGuests] = useState<GuestData | null>(null);
   const [note, setNote] = useState("");
@@ -80,6 +80,8 @@ export default function Overview({ info, content: c, go, onChange, onAdd }: {
         </p>
       </section>
 
+      {events && <section className="d-card d-overview-events">{events}</section>}
+
       <section className="d-card">
         <div className="d-card-head"><h3>Your invitation link</h3><span className={`d-pill ${status[0]}`}>{status[1]}</span></div>
         <p className="d-address">{url}</p>
@@ -121,11 +123,6 @@ export default function Overview({ info, content: c, go, onChange, onAdd }: {
         </ul>
         <p className="d-hint">Everything you change is saved by itself. While you edit, the preview shows your invitation as guests will see it.</p>
       </section>
-
-      {onAdd && <section className="d-card">
-        <div className="d-card-head"><h3>Planning another celebration?</h3><button type="button" className="d-button" onClick={onAdd}><Plus size={16} /> Add an event</button></div>
-        <p className="d-hint">Keep a wedding, a debut, a christening and more in this one account. Each has its own link, guests and payment.</p>
-      </section>}
     </div>
   );
 }

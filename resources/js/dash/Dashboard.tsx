@@ -9,7 +9,7 @@ import starter from "../../content/starter.json";
 import { api, setOpenEvent, type MyEvent, type Receipt } from "./api";
 import { ColorField, Fields, GalleryField, ListEditor, MoveButtons, moved, NumberField, SelectField, setAt, StyleField, TextField, Toggle, UploadButton, type Edit } from "./controls";
 import { CLOSING, OPENING, sectionGroup, type Group } from "./fields";
-import EventSwitcher from "./EventSwitcher";
+import EventSwitcher, { EventList } from "./EventSwitcher";
 import Guests from "./Guests";
 import Overview, { dayCount, daysUntil } from "./Overview";
 import { ReceiptReview, type ToReview } from "./MayaPayment";
@@ -250,11 +250,14 @@ export default function Dashboard() {
 
   if (!user || !info || !content) return <div className="dash d-loading"><p className={error ? "d-error" : ""} role="status">{error || "Opening your invitation…"}</p></div>;
   const edit: Edit = { content, set };
+  const addEvent = user.isOwner ? undefined : () => leaveTo("/create"); // the owner's account holds only the sample
   // The open event as it is on screen now, not as it was when the list was loaded.
   const mine = events.map((e) => (e.id === info.id ? { ...e, slug: info.slug, event: content.event, names: fullName(content.names), paid: info.paid, unpaid: !!info.trial } : e));
   const tabs = user.isOwner
     ? [...TABS, { id: "couples" as const, label: "All customers", Icon: Store }, { id: "messages" as const, label: "Messages", Icon: Inbox }, { id: "visits" as const, label: "Visitors", Icon: BarChart3 }, { id: "pricing" as const, label: "Price & payments", Icon: CreditCard }]
     : [...TABS, { id: "chat" as const, label: "Chat with us", Icon: MessageCircle }, ...(info.trial || info.paid || tab === "payment" ? [{ id: "payment" as const, label: "Payment", Icon: CreditCard }] : [])];
+  const openOther = (e: MyEvent) => leaveTo(`/dashboard?event=${e.slug}`);
+  const myEvents = addEvent && <EventList events={mine} current={info.id} onPick={openOther} onAdd={addEvent} />;
   const wide = ["home", "guests", "settings", "payment", "pricing", "couples", "chat", "messages", "visits"].includes(tab);
   const badges: Partial<Record<Tab, number>> = { couples: user.isOwner ? info.toReview : 0, chat: unread, messages: unread };
 
@@ -262,7 +265,7 @@ export default function Dashboard() {
     <div className={`dash d-shell ${wide ? "wide" : ""} ${tab === "couples" || tab === "pricing" || tab === "messages" || tab === "visits" ? "admin" : ""} ${tab === "chat" || tab === "messages" ? "chatting" : ""} ${previewOpen && !wide ? "previewing" : ""}`}>
       <header className="d-top">
         <div className="d-who">{user.isOwner ? <strong>{fullName(content.names)}</strong>
-          : <EventSwitcher events={mine} current={info.id} unread={elsewhere} onOpen={refreshEvents} onAdd={() => leaveTo("/create")} onPick={(e) => leaveTo(`/dashboard?event=${e.slug}`)} />}<ShareLink slug={info.slug} /></div>
+          : <EventSwitcher events={mine} current={info.id} unread={elsewhere} onOpen={refreshEvents} onAdd={addEvent!} onPick={openOther} />}<ShareLink slug={info.slug} /></div>
         <div className="d-top-actions">
           <span className={`d-save-state ${failed.current && dirty ? "bad" : ""}`} role="status">
             {saving ? "Saving…" : !dirty ? <><Check size={14} /> Saved</> : failed.current ? "Not saved" : "Saving soon…"}
@@ -279,6 +282,7 @@ export default function Dashboard() {
         {tabs.map(({ id, label, Icon }) => (
           <button key={id} type="button" aria-current={tab === id ? "page" : undefined} onClick={() => { setTab(id); setPreviewOpen(false); }}><Icon size={18} strokeWidth={1.7} /> <span>{label}</span>{!!badges[id] && <b className="d-count" aria-label={`${badges[id]} waiting`}>{badges[id]}</b>}</button>
         ))}
+        {myEvents}
       </nav>
       <main className="d-main">
         {error && <p className="d-error" role="alert">{error}</p>}
@@ -287,7 +291,7 @@ export default function Dashboard() {
         {user.isOwner && info.toReview > 0 && tab !== "couples" && <p className="d-notice">{info.toReview === 1 ? "1 payment receipt is" : `${info.toReview} payment receipts are`} waiting for your approval. <button type="button" className="d-link" onClick={() => { setTab("couples"); setPreviewOpen(false); }}>Check now</button></p>}
         {info.suspended && <p className="d-error">Your invitation is switched off for guests. Please contact us.</p>}
         {tab !== "home" && <h2>{tabs.find((x) => x.id === tab)?.label}</h2>}
-        {tab === "home" && <Overview info={info} content={content} onChange={(next) => setInfo({ ...info, ...next })} go={(to) => { setTab(to as Tab); setPreviewOpen(false); }} onAdd={user.isOwner ? undefined : () => leaveTo("/create")} />}
+        {tab === "home" && <Overview info={info} content={content} onChange={(next) => setInfo({ ...info, ...next })} go={(to) => { setTab(to as Tab); setPreviewOpen(false); }} events={myEvents} />}
         {tab === "basics" && <Basics edit={edit} timezones={info.timezones} />}
         {tab === "design" && <Design edit={edit} fonts={info.fonts} show={reveal} />}
         {tab === "photos" && <Photos edit={edit} />}
@@ -295,14 +299,14 @@ export default function Dashboard() {
         {tab === "guests" && <Guests slug={info.slug} question={content.text.rsvpExtra} onPay={info.trial ? () => { setTab("payment"); setPreviewOpen(false); } : undefined} />}
         {tab === "settings" && <Settings info={info} event={content.event} onEvent={changeEvent} hasPassword={user.hasPassword} onChange={(next) => setInfo({ ...info, ...next })} />}
         {tab === "payment" && mine.length > 1 && <p className="d-notice">This payment is for <strong>{fullName(content.names)}</strong> ({eventOf(content.event).label}). Each of your events is paid separately.</p>}
-        {tab === "payment" && !user.isOwner && <Payment trial={info.trial} paid={info.paid} receipt={info.receipt} onReceipt={(receipt) => setInfo((i) => i && { ...i, receipt })} onPaid={() => setInfo((i) => i && { ...i, trial: null, paid: true, receipt: null })} />}
+        {tab === "payment" && !user.isOwner && <Payment onAdd={addEvent} trial={info.trial} paid={info.paid} receipt={info.receipt} onReceipt={(receipt) => setInfo((i) => i && { ...i, receipt })} onPaid={() => setInfo((i) => i && { ...i, trial: null, paid: true, receipt: null })} />}
         {tab === "pricing" && user.isOwner && <PricingSettings />}
         {tab === "visits" && user.isOwner && <Visitors />}
         {tab === "couples" && user.isOwner && <Couples onCount={(toReview) => setInfo((i) => i && { ...i, toReview })} />}
         {tab === "chat" && !user.isOwner && <CoupleChat onRead={checkUnread} />}
         {tab === "messages" && user.isOwner && <OwnerInbox onRead={checkUnread} />}
       </main>
-      <PhoneNav tabs={tabs} current={tab} badges={badges} owner={user.isOwner} onGo={(id) => { setTab(id as Tab); setPreviewOpen(false); }} onSignOut={logout} />
+      <PhoneNav tabs={tabs} current={tab} badges={badges} owner={user.isOwner} onGo={(id) => { setTab(id as Tab); setPreviewOpen(false); }} onSignOut={logout} onAdd={addEvent} />
       <ConfirmHost />
       <aside className="d-preview" aria-label="Live preview">
         <iframe ref={frame} src={`/${info.slug}?preview=1`} title="Preview of your invitation" />

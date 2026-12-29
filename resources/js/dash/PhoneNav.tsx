@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Plus } from "lucide-react";
 import { MIcon, type MIconName } from "./icons";
 
 type Item = { id: string; label: string };
@@ -15,8 +16,8 @@ const REST = ["visits", "photos", "basics", "sections", "payment", "settings", "
 const SHORT: Record<string, string> = { home: "Home", photos: "Photos", chat: "Chat", couples: "Customers", messages: "Messages" };
 
 /** Phones and tablets: an app-style bar at the bottom, with a sheet for the rest. Hidden on a laptop or PC (dash.css). */
-export default function PhoneNav({ tabs, current, badges, owner, onGo, onSignOut }: {
-  tabs: Item[]; current: string; badges: Partial<Record<string, number>>; owner: boolean; onGo: (id: string) => void; onSignOut: () => void;
+export default function PhoneNav({ tabs, current, badges, owner, onGo, onSignOut, onAdd }: {
+  tabs: Item[]; current: string; badges: Partial<Record<string, number>>; owner: boolean; onGo: (id: string) => void; onSignOut: () => void; onAdd?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const sheet = useRef<HTMLDialogElement>(null);
@@ -56,6 +57,7 @@ export default function PhoneNav({ tabs, current, badges, owner, onGo, onSignOut
       <div className="d-sheet-box">
         <span className="d-sheet-grip" aria-hidden="true" />
         <div className="d-sheet-head"><h3>More</h3><button type="button" className="d-icon-button" onClick={() => setOpen(false)} aria-label="Close"><MIcon name="close" size={22} /></button></div>
+        {onAdd && <button type="button" className="d-button primary d-sheet-add" onClick={() => { setOpen(false); onAdd(); }}><Plus size={18} /> Add another event</button>}
         <ul>
           {rest.map((t) => (
             <li key={t.id}>

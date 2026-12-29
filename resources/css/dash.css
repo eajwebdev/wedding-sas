@@ -684,3 +684,23 @@ p.d-warning.d-warning.d-warning,p.d-notice.d-notice.d-notice{padding:11px 14px}
 .gp-grid i:nth-child(5){top:33px;height:32px}
 @keyframes gp-grid{0%{opacity:0;transform:translateY(8px)}14%,100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.gp *{animation-play-state:paused!important}}
+
+/* Your events: in the side menu, and on Overview where there is no side menu */
+.d-my-events{display:flex;flex-direction:column;gap:6px}
+.d-tabs .d-my-events{margin-top:14px;padding-top:16px;border-top:1px solid var(--d-line)}
+.d-my-events h3{margin:0 0 4px}
+.d-tabs .d-my-events h3{padding:0 6px;font-size:13px;color:var(--d-soft)}
+.d-my-events button{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:50px;padding:5px 10px 5px 6px;border:1px solid transparent;border-radius:10px;background:none;color:var(--d-ink);font-size:14px;font-weight:600;text-align:left}
+.d-my-events button:hover{background:var(--d-page)}
+.d-my-events .d-my-event[aria-current]{background:var(--d-tint);border-color:var(--d-main)}
+.d-my-event img{flex:none;width:40px;height:36px;border-radius:7px;object-fit:cover}
+.d-my-event span{flex:1;min-width:0}
+.d-my-event strong,.d-my-event small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d-my-event small{white-space:normal;font-size:12px;line-height:1.3;font-weight:500;color:var(--d-soft)}
+.d-my-event svg{flex:none;color:var(--d-main)}
+.d-my-events .d-add-event{justify-content:center;min-height:44px;margin-top:4px;padding:0 8px;gap:7px;border:1.5px dashed var(--d-main);color:var(--d-main)}
+.d-my-events .d-add-event:hover{background:var(--d-tint)}
+.d-overview-events .d-my-event{border-color:var(--d-line)}
+@media (min-width:1080px){.d-overview-events{display:none}}
+.d-sheet-add{width:100%;margin:4px 0 10px}
+.auth p.d-error{padding:10px 14px!important}
