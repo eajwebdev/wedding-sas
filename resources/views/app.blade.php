@@ -13,7 +13,7 @@
         <meta name="description" content="{{ $description }}">
         <link rel="canonical" href="{{ $url }}">
         <meta property="og:type" content="website">
-        <meta property="og:site_name" content="Event Invitations">
+        <meta property="og:site_name" content="EventDay PH">
         <meta property="og:title" content="{{ $title }}">
         <meta property="og:description" content="{{ $description }}">
         <meta property="og:url" content="{{ $url }}">
@@ -29,6 +29,7 @@
         <meta name="robots" content="noindex,nofollow">
     @endif
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     {{-- Meta Pixel: the home page, the samples and the sign-up pages only, never a customer's invitation. --}}

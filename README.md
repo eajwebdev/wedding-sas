@@ -1,4 +1,4 @@
-# Event invitations
+# EventDay PH
 
 People choose an event (wedding, debut, birthday, kiddie party, christening, anniversary, graduation, baby shower, or any other), create an account and get their own
 invitation at an address like `yourdomain.com/chela-and-maria` or `yourdomain.com/sofia-debut`. Laravel 12, React and MySQL.

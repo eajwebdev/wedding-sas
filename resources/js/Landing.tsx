@@ -1,7 +1,8 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import {
-  ArrowRight, CalendarHeart, CalendarPlus, ChevronDown, ClipboardList, Gift, Images, Link2, ListMusic, MapPin, MessageSquareHeart, Palette, Shirt, SlidersHorizontal, UsersRound,
+  ArrowRight, CalendarPlus, ChevronDown, ClipboardList, Gift, Images, Link2, ListMusic, MapPin, MessageSquareHeart, Palette, Shirt, SlidersHorizontal, UsersRound,
 } from "lucide-react";
+import Brand from "@/components/Brand";
 import type { Theme } from "@/lib/content";
 import { fullName } from "@/lib/events";
 import { loadFonts, themeVars } from "@/lib/theme";
@@ -70,7 +71,7 @@ export default function Landing() {
     <div className="landing">
       <div className="l-hero" style={vars(event)}>
         <header className="l-top">
-          <a className="l-brand" href="/"><CalendarHeart size={20} strokeWidth={1.6} /> Event Invitations</a>
+          <a className="l-brand" href="/"><Brand /></a>
           <nav><a href="#events">Samples</a><a href="/login">Sign in</a></nav>
         </header>
         <main className="l-hero-grid">
@@ -147,6 +148,7 @@ export default function Landing() {
       </section>
 
       <footer className="l-foot">
+        <Brand size={40} />
         <h2>Who are we celebrating?</h2>
         <a className="l-button" href="/create">Create yours free <ArrowRight size={17} /></a>
         <p>Already have an invitation? <a href="/login">Sign in</a></p>

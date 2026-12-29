@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { BadgeCheck, BarChart3, Check, ChevronDown, Copy, CreditCard, ExternalLink, Eye, House, Images, Inbox, LayoutList, LogOut, MessageCircle, Palette, PenLine, Power, RefreshCw, Search, Settings as Cog, Store, Trash2, Undo2, Users, X } from "lucide-react";
+import { BrandMark } from "@/components/Brand";
 import { buildInvitation, type Content, type ContentPhoto, type SectionId } from "@/lib/content";
 import { contrast, loadFonts, LOOKS, PALETTES } from "@/lib/theme";
 import { monogramText } from "@/lib/emblem";
@@ -264,6 +265,7 @@ export default function Dashboard() {
   return (
     <div className={`dash d-shell ${wide ? "wide" : ""} ${tab === "couples" || tab === "pricing" || tab === "messages" || tab === "visits" ? "admin" : ""} ${tab === "chat" || tab === "messages" ? "chatting" : ""} ${previewOpen && !wide ? "previewing" : ""}`}>
       <header className="d-top">
+        <a className="d-brand" href="/" aria-label="EventDay PH home page"><BrandMark size={30} /></a>
         <div className="d-who">{user.isOwner ? <strong>{fullName(content.names)}</strong>
           : <EventSwitcher events={mine} current={info.id} unread={elsewhere} onOpen={refreshEvents} onAdd={addEvent!} onPick={openOther} />}<ShareLink slug={info.slug} /></div>
         <div className="d-top-actions">

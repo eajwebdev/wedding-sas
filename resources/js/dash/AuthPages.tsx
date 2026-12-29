@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { api, type MyEvent } from "./api";
+import Brand from "@/components/Brand";
 import { loadFonts } from "@/lib/theme";
 import { peso, saleEnds, type Offer } from "@/lib/trial";
 import { trackThenGo } from "@/lib/pixel";
@@ -201,6 +202,7 @@ export default function AuthPages({ page }: { page: string }) {
     <div className="dash auth">
       <a className="auth-photo" href="/" aria-label="Back to the home page"><img src={(page === "create" && spec ? spec : EVENTS.debut).image} alt="" /></a>
       <main>
+        <a className="auth-brand" href="/"><Brand size={32} /></a>
         {adding ? <a className="auth-back" href="/dashboard">Back to my {session!.events.length > 1 ? "events" : "dashboard"}</a> : <a className="auth-back" href={page === "create" && spec ? `/samples/${event}` : "/"}>{page === "create" && spec ? "See the sample" : "Home"}</a>}
         <h1>{title}</h1>
         <p className="auth-intro">{intro}</p>

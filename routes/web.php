@@ -19,9 +19,9 @@ Route::get('/robots.txt', [SearchController::class, 'robots']);
 Route::get('/sitemap.xml', [SearchController::class, 'sitemap']);
 Route::get('/samples/{event}', [InvitationController::class, 'sample'])->name('samples');
 foreach (['create' => 'Create your invitation', 'login' => 'Sign in', 'forgot-password' => 'Reset your password', 'dashboard' => 'Your invitation'] as $page => $title) {
-    Route::view("/{$page}", 'app', ['page' => $page, 'title' => $title])->name($page);
+    Route::view("/{$page}", 'app', ['page' => $page, 'title' => "{$title} | EventDay PH"])->name($page);
 }
-Route::view('/reset-password/{token}', 'app', ['page' => 'reset-password', 'title' => 'Choose a new password'])->name('password.reset');
+Route::view('/reset-password/{token}', 'app', ['page' => 'reset-password', 'title' => 'Choose a new password | EventDay PH'])->name('password.reset');
 
 Route::get('/auth/google', [GoogleController::class, 'redirect']);
 Route::get('/auth/google/callback', [GoogleController::class, 'callback']);

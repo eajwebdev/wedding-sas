@@ -32,7 +32,7 @@ class InvitationController extends Controller
 
         return view('app', [
             'page' => 'landing',
-            'title' => 'Online invitations for weddings, debuts, birthdays and christenings',
+            'title' => 'EventDay PH | Online invitations for weddings, debuts and birthdays',
             'description' => 'Make an invitation website for any celebration. Guests get the map, the program and a reply button in one link. Free to try.',
             'image' => url('/images/events/og.jpg'), 'url' => url('/'), 'background' => '#ffffff', 'index' => true,
             'data' => ['events' => $events, 'days' => Billing::mode() !== '' ? Billing::trialDays() : null],
@@ -120,7 +120,7 @@ class InvitationController extends Controller
         $lines = [
             'BEGIN:VCALENDAR',
             'VERSION:2.0',
-            'PRODID:-//Event Invitations//EN',
+            'PRODID:-//EventDay PH//EN',
             'CALSCALE:GREGORIAN',
             'METHOD:PUBLISH',
             'BEGIN:VEVENT',

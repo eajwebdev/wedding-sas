@@ -598,3 +598,8 @@ img{max-width:100%;display:block}
 /* Rounded display fonts are too thin at the weight the serif titles use */
 [data-event=kids] :is(.display-title,.hero-names,.gate-names,.closing-forever,.rsvp-title,.calligraphic,.closing-names){font-weight:500;letter-spacing:-.01em}
 [data-event=kids] .display-title i{font-weight:500;font-style:normal}
+
+/* The EventDay PH logo (components/Brand.tsx) */
+.brand{display:inline-flex;align-items:center;gap:.45em;font:800 20px/1 'Manrope',system-ui,sans-serif;letter-spacing:-.045em;white-space:nowrap}
+.brand svg,.d-brand svg{flex:none;display:block}
+.brand b{font-weight:inherit;color:#ff5a45}

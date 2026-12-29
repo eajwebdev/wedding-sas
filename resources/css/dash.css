@@ -704,3 +704,7 @@ p.d-warning.d-warning.d-warning,p.d-notice.d-notice.d-notice{padding:11px 14px}
 @media (min-width:1080px){.d-overview-events{display:none}}
 .d-sheet-add{width:100%;margin:4px 0 10px}
 .auth p.d-error{padding:10px 14px!important}
+
+.dash .auth-brand{display:table;margin-bottom:26px;color:#14262d;text-decoration:none}
+.auth-brand .brand{font-size:23px}
+.d-brand{flex:none}.d-brand+.d-who{margin-right:auto}

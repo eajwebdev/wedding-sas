@@ -73,8 +73,9 @@
 .l-faq summary svg{flex:none;transition:transform .2s}
 .l-faq [open] summary svg{transform:rotate(180deg)}
 .l-faq details p{max-width:62ch;padding:0 0 20px;color:var(--l-soft)}
-.l-foot{display:flex;flex-direction:column;align-items:center;gap:20px;padding:72px 20px calc(48px + env(safe-area-inset-bottom,0px));background:#3d1722;color:#fff;text-align:center}
-.l-foot .l-button{background:#fff;color:#3d1722}
+.l-foot{display:flex;flex-direction:column;align-items:center;gap:20px;padding:72px 20px calc(48px + env(safe-area-inset-bottom,0px));background:#14262d;color:#faf6ee;text-align:center}
+.l-foot .l-button{background:#ff5a45;color:#14262d}
+.l-foot .brand{font-size:26px}
 .l-foot p a{text-decoration:underline;text-underline-offset:3px}
 
 @media (max-width:639px){
