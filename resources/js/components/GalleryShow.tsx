@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type FC, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ChevronLeft, ChevronRight, Expand, Pause, Play } from "lucide-react";
 import PhotoViewer, { type Photo } from "@/components/PhotoViewer";
+import { useInvitation } from "@/lib/content";
 import "../../css/galleries.css";
 
 /**
@@ -9,8 +11,10 @@ import "../../css/galleries.css";
  * the same way: `mod` finds the photo.
  */
 type Stage = { photos: readonly Photo[]; at: number; near: boolean; open: (i: number) => void; jump: (at: number) => void };
-/** `every`: milliseconds between steps. `steps`: how many there are before it starts over, when that isn't one per photo. */
-type Kind = { View: FC<Stage>; every?: number; steps?: (photos: number) => number; arrows?: boolean };
+/** `every`: milliseconds between steps. `steps`: how many there are before it starts over, when that isn't one per photo.
+ *  `long`: draws every photo at once, so it starts with the first few and a button for the rest. */
+type Kind = { View: FC<Stage>; every?: number; steps?: (photos: number) => number; arrows?: boolean; long?: boolean };
+const FEW = 12;
 
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 /** How far item `i` of `n` is from the current one, the short way around. */
@@ -185,15 +189,16 @@ const KINDS: Record<string, Kind> = {
   slides: { View: Slides, every: 5200, arrows: true },
   book: { View: Book, every: 4200, arrows: true, steps: (n) => leaves(n) + 1 },
   toss: { View: Toss, every: 3000, arrows: true },
-  bubbles: { View: Bubbles },
-  line: { View: Line },
+  bubbles: { View: Bubbles, long: true },
+  line: { View: Line, long: true },
   cube: { View: Cube, every: 3600, arrows: true },
   flip: { View: Flip, every: 1700 },
 };
 export const isGalleryShow = (kind: string) => kind in KINDS;
 
 export default function GalleryShow({ kind, photos }: { kind: string; photos: readonly Photo[] }) {
-  const { View, every, arrows, steps } = KINDS[kind];
+  const { View, every, arrows, steps, long } = KINDS[kind];
+  const { text } = useInvitation().content;
   const root = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
   const [near, setNear] = useState(false); // about to be seen: load the photos
@@ -201,10 +206,13 @@ export default function GalleryShow({ kind, photos }: { kind: string; photos: re
   const [live, setLive] = useState(false); // on screen now
   const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [viewer, setViewer] = useState<number | null>(null);
+  const [all, setAll] = useState(false);
   const start = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
   const playing = live && !paused && viewer === null;
   const n = photos.length;
+  const few = long && !all && n > FEW;
+  useEffect(() => { if (all) ScrollTrigger.refresh(); }, [all]); // the sections below moved down
 
   useEffect(() => {
     const el = root.current!;
@@ -241,8 +249,9 @@ export default function GalleryShow({ kind, photos }: { kind: string; photos: re
 
   return (
     <div className={`gx gx-${kind} ${seen ? "seen" : ""} ${playing ? "" : "still"}`} ref={root}>
-      <div className="gx-stage" {...swipe}><View photos={photos} at={at} near={near} open={setViewer} jump={setAt} /></div>
+      <div className="gx-stage" {...swipe}><View photos={few ? photos.slice(0, FEW) : photos} at={at} near={near} open={setViewer} jump={setAt} /></div>
       <div className="gx-bar">
+        {few && <button type="button" className="outline-button light" onClick={() => setAll(true)}>{text.galleryMore} ({n})</button>}
         {arrows && n > 1 && <button type="button" className="round-button" onClick={() => setAt(at - 1)} aria-label="Previous photo"><ChevronLeft size={20} /></button>}
         {arrows && !steps && <button type="button" className="g360-label glass" onClick={() => setViewer(now)} aria-label={`Open photo: ${photos[now].alt}`}>
           <em>{String(now + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</em>{photos[now].label && <span>{photos[now].label}</span>}<Expand size={15} strokeWidth={1.6} />

@@ -70,17 +70,33 @@ export default function Home() {
 
   useEffect(() => {
     if (!preview) return;
+    // Scenes and photos above the section may still be loading and push it down, so stay on it a moment, or until the host scrolls.
+    let hold = 0;
+    const release = () => cancelAnimationFrame(hold);
+    const jump = (id: string) => {
+      release();
+      const until = performance.now() + 2500;
+      const step = () => {
+        const top = document.getElementById(id)?.getBoundingClientRect().top ?? 0;
+        if (Math.abs(top) > 1) window.scrollTo({ top: top + window.scrollY, behavior: "instant" });
+        if (performance.now() < until) hold = requestAnimationFrame(step);
+      };
+      step();
+    };
+    const byHand = ["wheel", "touchstart", "pointerdown", "keydown"];
+    byHand.forEach((type) => window.addEventListener(type, release, { passive: true }));
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin || e.source !== window.parent) return;
       if (e.data?.type === "content") setData((d) => ({ ...d, content: e.data.content as Content }));
-      if (e.data?.type === "show") {
-        const el = document.getElementById(e.data.id);
-        if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: "instant" });
-      }
+      if (e.data?.type === "show") jump(e.data.id);
     };
     window.addEventListener("message", onMessage);
     window.parent.postMessage({ type: "preview-ready" }, window.location.origin);
-    return () => window.removeEventListener("message", onMessage);
+    return () => {
+      release();
+      byHand.forEach((type) => window.removeEventListener(type, release));
+      window.removeEventListener("message", onMessage);
+    };
   }, [preview]);
 
   const invitation = useMemo(() => buildInvitation(data, preview), [data, preview]);

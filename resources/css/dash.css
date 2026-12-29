@@ -170,9 +170,14 @@
 }
 
 /* ---------- Trial and payment ---------- */
-.d-trial{position:sticky;top:126px;z-index:15;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px;border-radius:12px;background:#b3261e;color:#fff;font-size:14px}
+.d-trial{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px;border-radius:12px;background:#b3261e;color:#fff;font-size:14px}
 .d-trial p{flex:1 1 260px}
-.d-main>.d-trial+*{margin-top:16px}
+/* No height of its own, so nothing jumps when the one-line version appears */
+.d-trial-mini{position:sticky;top:-14px;z-index:15;height:0}
+.d-main>.d-trial-mini{margin-top:0}
+.d-main>.d-trial-mini+*{margin-top:16px}
+.d-trial-mini .d-trial{flex-wrap:nowrap;justify-content:space-between;padding:6px 6px 6px 16px;box-shadow:0 8px 20px -8px rgba(22,38,45,.5)}
+.d-trial-mini .d-button{min-height:36px}
 .d-price{font-size:38px;font-weight:700;line-height:1.1}
 .d-price small{font-size:15px;font-weight:500;color:var(--d-soft)}
 .d-qr{width:min(100%,320px);padding:12px;border:1px solid var(--d-line);border-radius:12px;background:#fff}
@@ -185,7 +190,6 @@
 .auth-promise{display:flex;flex-direction:column;gap:6px;margin:-4px 0 0;padding:0;list-style:none;color:var(--d-soft);font-size:14px}
 .auth-promise li::before{content:"\2713";margin-right:8px;color:var(--d-main-dark);font-weight:700}
 .auth main>.d-inapp{margin:22px 0 0}
-@media (min-width:1080px){.d-trial{top:-14px}}
 @media (max-width:639px){.d-rows li{flex-wrap:wrap}.d-rows li>div{flex-basis:60%}}
 p.d-warning.d-warning.d-warning,p.d-notice.d-notice.d-notice{padding:11px 14px}
 
@@ -385,7 +389,7 @@ p.d-warning.d-warning.d-warning,p.d-notice.d-notice.d-notice{padding:11px 14px}
   .d-card-head{flex-wrap:wrap}
   .d-card-head h3{flex:1 1 auto}
   .previewing .d-preview{height:calc(100dvh - 68px - 72px - env(safe-area-inset-bottom,0px))}
-  .d-trial{position:static}
+  .d-trial-mini{display:none}
   .d-top .d-icon-button[aria-label="Sign out"]{display:none}
 }
 @media (min-width:1080px){.d-bottom-nav,.d-sheet{display:none}}
@@ -436,7 +440,7 @@ p.d-warning.d-warning.d-warning,p.d-notice.d-notice.d-notice{padding:11px 14px}
 }
 @media (max-width:1079px){
   /* Phones: the conversation fills the screen between the top bar and the menu */
-  .chatting .d-main>h2,.chatting .d-trial{display:none}
+  .chatting .d-main>h2,.chatting .d-trial,.chatting .d-main>.d-trial-mini{display:none}
   .chatting .d-main{padding:8px 8px calc(84px + env(safe-area-inset-bottom,0px))}
   .d-chat{height:calc(100dvh - 68px - 84px - 16px - 88px - env(safe-area-inset-bottom,0px));min-height:300px}
   .d-chat-form{padding-bottom:10px}

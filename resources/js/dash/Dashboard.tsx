@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { BadgeCheck, BarChart3, Check, ChevronDown, Copy, CreditCard, ExternalLink, Eye, House, Images, Inbox, LayoutList, LogOut, MessageCircle, Palette, PenLine, Power, RefreshCw, Search, Settings as Cog, Store, Trash2, Undo2, Users, X } from "lucide-react";
 import { buildInvitation, type Content, type ContentPhoto, type SectionId } from "@/lib/content";
 import { contrast, loadFonts, LOOKS, PALETTES } from "@/lib/theme";
@@ -121,10 +122,21 @@ export default function Dashboard() {
   }, [dirty]);
 
   const post = useCallback((message: object) => frame.current?.contentWindow?.postMessage(message, window.location.origin), []);
-  const show = useCallback((id: string) => post({ type: "show", id }), [post]);
+  const previewReady = useRef(false);
+  const wanted = useRef(""); // the section to jump to once the preview has loaded
+  const show = useCallback((id: string) => { if (previewReady.current) post({ type: "show", id }); else wanted.current = id; }, [post]);
+  const editorAt = useRef(0);
+  const openPreview = () => { editorAt.current = window.scrollY; flushSync(() => setPreviewOpen(true)); };
+  const closePreview = () => { flushSync(() => setPreviewOpen(false)); window.scrollTo({ top: editorAt.current, behavior: "instant" }); };
+  /** Like show, but also opens the preview where it is hidden behind its button (phones and tablets). */
+  const reveal = (id: string) => { if (!frame.current?.offsetWidth) openPreview(); show(id); };
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
-      if (e.origin === window.location.origin && e.source === frame.current?.contentWindow && e.data?.type === "preview-ready") post({ type: "content", content: latest.current });
+      if (e.origin === window.location.origin && e.source === frame.current?.contentWindow && e.data?.type === "preview-ready") {
+        post({ type: "content", content: latest.current });
+        previewReady.current = true;
+        if (wanted.current) { post({ type: "show", id: wanted.current }); wanted.current = ""; }
+      }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
@@ -256,7 +268,7 @@ export default function Dashboard() {
             {saving ? "Saving…" : !dirty ? <><Check size={14} /> Saved</> : failed.current ? "Not saved" : "Saving soon…"}
           </span>
           {/* Phones: the preview opens from here, so nothing floats over the forms */}
-          {!wide && <button type="button" className={`d-button d-preview-toggle ${previewOpen ? "on" : ""}`} onClick={() => setPreviewOpen((v) => !v)} aria-pressed={previewOpen}>
+          {!wide && <button type="button" className={`d-button d-preview-toggle ${previewOpen ? "on" : ""}`} onClick={previewOpen ? closePreview : openPreview} aria-pressed={previewOpen}>
             {previewOpen ? <><X size={16} /> Close</> : <><Eye size={16} /> Preview</>}
           </button>}
           <button type="button" className="d-button primary" onClick={() => save()} disabled={!dirty || saving}>{failed.current && dirty ? "Try again" : "Save"}</button>
@@ -277,7 +289,7 @@ export default function Dashboard() {
         {tab !== "home" && <h2>{tabs.find((x) => x.id === tab)?.label}</h2>}
         {tab === "home" && <Overview info={info} content={content} onChange={(next) => setInfo({ ...info, ...next })} go={(to) => { setTab(to as Tab); setPreviewOpen(false); }} onAdd={user.isOwner ? undefined : () => leaveTo("/create")} />}
         {tab === "basics" && <Basics edit={edit} timezones={info.timezones} />}
-        {tab === "design" && <Design edit={edit} fonts={info.fonts} show={show} />}
+        {tab === "design" && <Design edit={edit} fonts={info.fonts} show={reveal} />}
         {tab === "photos" && <Photos edit={edit} />}
         {tab === "sections" && <Sections edit={edit} show={show} />}
         {tab === "guests" && <Guests slug={info.slug} question={content.text.rsvpExtra} onPay={info.trial ? () => { setTab("payment"); setPreviewOpen(false); } : undefined} />}
@@ -405,7 +417,7 @@ function Design({ edit, fonts, show }: { edit: Edit; fonts: Fonts; show: (id: st
     </section>
     <section className="d-card">
       <h3>Photo gallery</h3>
-      <p className="d-hint">How your photos move. Tap one and the preview jumps to it. Guests can tap any photo to see it full screen.</p>
+      <p className="d-hint">How your photos move. Tap one to see it in the preview. Guests can tap any photo to see it full screen.</p>
       {!c.sections.some((s) => s.id === "gallery" && s.on) && <p className="d-warning">Your photo gallery is switched off. Turn it on under Text & sections.</p>}
       {window.matchMedia("(prefers-reduced-motion: reduce)").matches && <p className="d-notice">Animations are turned off on this device, so these stay still here. Press play under the gallery to see it move. Guests see it moving by itself.</p>}
       <GalleryField edit={edit} onPick={() => show("gallery")} />
@@ -540,6 +552,9 @@ function Sections({ edit, show }: { edit: Edit; show: (id: string) => void }) {
   const head = (g: Group) => (
     <button type="button" className="d-section-name" aria-expanded={open === g.id} onClick={() => toggle(g.id)}><ChevronDown size={18} /><span>{g.name}<small>{g.about}</small></span></button>
   );
+  /** The rarely changed wording. In the gallery, only what the chosen style shows: the 3D camera's labels, or the button of the long ones. */
+  const more = (g: Group) => (g.main === undefined ? [] : g.fields.slice(g.main)).filter((f) => g.id !== "gallery"
+    || (f.path === "text.galleryMore" ? ["bubbles", "line"].includes(c.style.gallery) : c.style.gallery === "ring"));
   const body = (g: Group) => open === g.id && (
     <div className="d-section-body">
       <Fields specs={g.fields.slice(0, g.main ?? g.fields.length)} edit={edit} />
@@ -548,10 +563,10 @@ function Sections({ edit, show }: { edit: Edit; show: (id: string) => void }) {
         <NumberField label="Most guests per reply (without a personal link)" value={c.rsvp.openMaxGuests} min={1} max={20} onChange={(v) => set("rsvp.openMaxGuests", v)} />
       </>}
       {g.lists?.map((l) => <ListEditor key={l.path} spec={l} edit={edit} />)}
-      {g.main !== undefined && g.fields.length > g.main && (g.id !== "gallery" || c.style.gallery === "ring") && ( // the rest of its words are the 3D camera's
+      {more(g).length > 0 && (
         <details className="d-more">
           <summary>More wording <small>labels, buttons and rarely seen messages</small></summary>
-          <Fields specs={g.fields.slice(g.main)} edit={edit} />
+          <Fields specs={more(g)} edit={edit} />
         </details>
       )}
     </div>

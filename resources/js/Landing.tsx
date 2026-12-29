@@ -23,7 +23,7 @@ const GUESTS = [
   [MapPin, "The map and directions", "One tap opens the way to your venue."],
   [CalendarPlus, "Your date in their calendar", "With a live countdown until the day."],
   [ListMusic, "The program", "What happens, and at what time."],
-  [Images, "Your photos and music", "A gallery they can swipe or fly through."],
+  [Images, "Your photos and music", "Thirteen moving galleries, from film strips to a Ferris wheel."],
   [Shirt, "What to wear, what to bring", "Dress code, colors, gift ideas and questions answered."],
   [MessageSquareHeart, "A reply button", "Coming or not, how many, and a message for you."],
 ] as const;

@@ -67,7 +67,7 @@ export const SECTION_GROUPS: Record<SectionId, Group> = {
   },
   gallery: {
     id: "gallery", name: "Photo gallery", about: "Add the photos under Photos & music, and pick how they move under Design.", main: 2,
-    fields: [t("galleryEyebrow", "Small line"), title("galleryTitle"), t("galleryMove1", "Camera move 1"), t("galleryMove2", "Camera move 2"), t("galleryMove3", "Camera move 3"), t("galleryScrollHint", "Hint while scrolling"), t("galleryDragHint", "Hint at the end")],
+    fields: [t("galleryEyebrow", "Small line"), title("galleryTitle"), t("galleryMove1", "Camera move 1"), t("galleryMove2", "Camera move 2"), t("galleryMove3", "Camera move 3"), t("galleryScrollHint", "Hint while scrolling"), t("galleryDragHint", "Hint at the end"), t("galleryMore", "Button when there are more than 12 photos")],
   },
   gifts: {
     id: "gifts", name: "Gift guide", about: "Ideas and account details",

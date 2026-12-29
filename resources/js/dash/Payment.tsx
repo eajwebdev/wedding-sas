@@ -1,12 +1,34 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Download, QrCode } from "lucide-react";
 import { deleteDate, peso, saleEnds, saleNote, timeLeft, type Trial } from "@/lib/trial";
 import Price from "@/components/Price";
 import { api, type Receipt } from "./api";
 import MayaPayment from "./MayaPayment";
 
-/** On every dashboard tab until the invitation is paid. */
-export function TrialBanner({ trial, receipt, onPay }: { trial: Trial; receipt: Receipt | null; onPay?: () => void }) {
+type BannerProps = { trial: Trial; receipt: Receipt | null; onPay?: () => void };
+/** On every dashboard tab until the invitation is paid. Once it has scrolled away, one line of it stays at the top. */
+export function TrialBanner(props: BannerProps) {
+  const { trial, receipt, onPay } = props;
+  const full = useRef<HTMLDivElement>(null);
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver((entries) => setAway(!entries[entries.length - 1].isIntersecting), { rootMargin: "-126px 0px 0px" });
+    io.observe(full.current!);
+    return () => io.disconnect();
+  }, []);
+  const waiting = receipt?.status === "review";
+  return <>
+    <div ref={full}><FullBanner {...props} /></div>
+    <div className="d-trial-mini">{away && onPay && (
+      <div className={`d-trial ${waiting ? "waiting" : ""}`}>
+        <strong>{waiting ? "Waiting for approval" : trial.endsAt ? `Trial: ${timeLeft(trial.endsAt)}` : "Not paid yet"}</strong>
+        <button type="button" className="d-button" onClick={onPay}>{waiting ? "See payment" : <>Pay <Price offer={trial} /></>}</button>
+      </div>
+    )}</div>
+  </>;
+}
+
+function FullBanner({ trial, receipt, onPay }: BannerProps) {
   if (receipt?.status === "review") return (
     <div className="d-trial waiting" role="note">
       <p><strong>Receipt sent. Waiting for approval.</strong> Until then guests still see "not paid" messages.</p>
