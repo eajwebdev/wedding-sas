@@ -1,10 +1,20 @@
 /** Calls Laravel's /api routes with the session cookie; every request echoes the XSRF-TOKEN cookie back. */
 export type Result<T> = { ok: boolean; status: number; data: T; message: string };
 
+/** One of the account's events: its number, address, kind, who it is for, and whether it still has to be paid. */
+export type MyEvent = { id: number; slug: string; event: string; names: string; paid: boolean; unpaid: boolean };
+
+/** The event this page has open. Every request says so, so two tabs with two events never mix them up. */
+let openEvent: number | null = null;
+export const setOpenEvent = (id: number) => { openEvent = id; };
+/** For plain links, which can't send the header. */
+export const eventQuery = () => (openEvent === null ? "" : `?event=${openEvent}`);
+
 export async function api<T = Record<string, never>>(path: string, method = "GET", body?: unknown, retried = false): Promise<Result<T>> {
   const xsrf = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/)?.[1];
   const headers: Record<string, string> = { Accept: "application/json" };
   if (xsrf) headers["X-XSRF-TOKEN"] = decodeURIComponent(xsrf);
+  if (openEvent !== null) headers["X-Event"] = String(openEvent);
   const isForm = body instanceof FormData;
   if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
   let res: Response;
@@ -29,7 +39,7 @@ export async function api<T = Record<string, never>>(path: string, method = "GET
   return { ok: res.ok, status: res.status, data, message };
 }
 
-export type Reply = { attendance: "yes" | "no"; guestCount: number; phone: string; message: string };
+export type Reply = { attendance: "yes" | "no"; guestCount: number; phone: string; message: string; answer: string };
 export type Rsvp = Reply & { id: number; inviteId: number | null; guestName: string; createdAt: string };
 export type Invite = { id: number; code: string; name: string; seats: number; createdAt: string; reply: Reply | null };
 /** `hiddenReplies`: until the invitation is paid, only how many replies came in (null once paid, or when free). */

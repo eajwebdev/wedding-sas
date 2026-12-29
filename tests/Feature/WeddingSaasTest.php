@@ -172,7 +172,7 @@ class WeddingSaasTest extends TestCase
         $this->assertCount(40, $saved['program']);
         $this->assertSame(400, strlen($saved['program'][0]['title']));
         $this->assertSame('rsvp', $saved['sections'][0]['id']);
-        $this->assertCount(10, $saved['sections']);
+        $this->assertCount(12, $saved['sections']);
         $this->assertSame('', $saved['date']['local']);
         $this->get('/chela-and-maria')->assertOk()->assertDontSee('<script>alert(1)', false);
         $this->get('/chela-and-maria/calendar.ics')->assertNotFound(); // no date yet
@@ -260,11 +260,11 @@ class WeddingSaasTest extends TestCase
         $this->assertFalse($user->wedding->fresh()->is_sample);
     }
 
-    public function test_the_sample_is_on_the_home_page_and_keeps_no_replies(): void
+    public function test_the_wedding_sample_has_its_own_page_and_keeps_no_replies(): void
     {
-        $this->get('/')->assertOk()->assertSee('Edwin &amp; Jochel | Our Wedding', false); // works before seeding too
+        $this->get('/samples/wedding')->assertOk()->assertSee('Edwin &amp; Jochel | Our Wedding', false); // works before seeding too
         $this->seed(DatabaseSeeder::class);
-        $this->get('/')->assertOk()->assertSee('"sample":true', false);
+        $this->get('/samples/wedding')->assertOk()->assertSee('"sample":true', false)->assertSee('"slug":"sample"', false);
         $demo = DB::table('rsvps')->count(); // the demo guests
         $this->postJson('/api/w/sample/rsvp', ['guestName' => 'Visitor', 'attendance' => 'yes', 'guests' => 1])->assertOk();
         $this->assertDatabaseCount('rsvps', $demo);
@@ -320,7 +320,7 @@ class WeddingSaasTest extends TestCase
 
     public function test_the_sample_wedding_is_on_december_26_2027(): void
     {
-        $this->get('/')->assertOk()->assertSee('Sunday, December 26, 2027');
+        $this->get('/samples/wedding')->assertOk()->assertSee('Sunday, December 26, 2027');
 
         // A sample seeded with the old date moves; one the owner changed by hand stays.
         $this->seed(DatabaseSeeder::class);

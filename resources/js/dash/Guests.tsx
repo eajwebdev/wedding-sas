@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Check, Download, Link2, Lock, Plus, Search, Share2, Trash2 } from "lucide-react";
-import { api, type GuestData } from "./api";
+import { api, eventQuery, type GuestData } from "./api";
 import { confirmAction } from "./confirm";
 
 const when = new Intl.DateTimeFormat("en-PH", { dateStyle: "medium", timeStyle: "short" });
@@ -22,7 +22,7 @@ export function HiddenReplies({ count, onPay }: { count: number; onPay?: () => v
   );
 }
 
-export default function Guests({ slug, onPay }: { slug: string; onPay?: () => void }) {
+export default function Guests({ slug, question, onPay }: { slug: string; question: string; onPay?: () => void }) {
   const [data, setData] = useState<GuestData | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -75,6 +75,8 @@ export default function Guests({ slug, onPay }: { slug: string; onPay?: () => vo
     ["Guests attending", coming.reduce((sum, r) => sum + r.guestCount, 0)], ["Replies", data.rsvps.length],
     ["Declined", data.rsvps.length - coming.length], ["Awaiting reply", data.invites.filter((i) => !i.reply).length],
   ];
+  // The host's own RSVP question: how many guests gave each answer.
+  const answers = Object.entries(coming.reduce<Record<string, number>>((sum, r) => { if (r.answer) sum[r.answer] = (sum[r.answer] ?? 0) + r.guestCount; return sum; }, {})).sort((a, b) => b[1] - a[1]);
   const q = fold(query.trim());
   const found = (name: string) => !q || fold(name).includes(q);
   const invites = data.invites.filter((i) => found(i.name) && (showing === "all" || (showing === "waiting" ? !i.reply : i.reply?.attendance === showing)));
@@ -94,6 +96,14 @@ export default function Guests({ slug, onPay }: { slug: string; onPay?: () => vo
             {SHOW.map(([id, label]) => <button key={id} type="button" aria-pressed={showing === id} onClick={() => setShowing(id)}>{label}</button>)}
           </div>
         </div>
+      )}
+
+      {question && answers.length > 0 && data.hiddenReplies === null && (
+        <section className="d-card">
+          <h3>{question}</h3>
+          <p className="d-hint">Answers from guests who are coming, counted by head.</p>
+          <ul className="d-answers">{answers.slice(0, 12).map(([text, n]) => <li key={text}><span>{text}</span><strong>{n}</strong></li>)}</ul>
+        </section>
       )}
 
       <section className="d-card">
@@ -121,7 +131,7 @@ export default function Guests({ slug, onPay }: { slug: string; onPay?: () => vo
       </section>
 
       <section className="d-card">
-        <div className="d-card-head"><h3>Replies</h3>{data.hiddenReplies === null && (data.rsvps.length > 0 || data.invites.length > 0) && <a className="d-button" href="/api/my/export" download><Download size={15} /> Download list</a>}</div>
+        <div className="d-card-head"><h3>Replies</h3>{data.hiddenReplies === null && (data.rsvps.length > 0 || data.invites.length > 0) && <a className="d-button" href={`/api/my/export${eventQuery()}`} download><Download size={15} /> Download list</a>}</div>
         {data.hiddenReplies !== null ? <p className="d-hint">Replies appear here once your invitation is paid.</p>
           : data.rsvps.length === 0 ? <p className="d-hint">No replies yet. They will appear here as your guests respond.</p>
           : rsvps.length === 0 ? <p className="d-hint">{showing === "waiting" ? "Guests who have not replied are listed under Personal links." : "No replies match."}</p> : (
@@ -131,6 +141,7 @@ export default function Guests({ slug, onPay }: { slug: string; onPay?: () => vo
                 <div>
                   <strong>{r.guestName}</strong>
                   <small>{r.attendance === "yes" ? `Attending, ${r.guestCount}` : "Declined"} · {when.format(new Date(r.createdAt))}{r.phone && <> · <a href={`tel:${r.phone.replace(/[^0-9+]/g, "")}`}>{r.phone}</a></>}</small>
+                  {r.answer && <p className="d-answer">{question || "Answer"} <strong>{r.answer}</strong></p>}
                   {r.message && <p>{r.message}</p>}
                 </div>
                 <button type="button" className="d-icon-button danger" aria-label={`Delete reply from ${r.guestName}`}

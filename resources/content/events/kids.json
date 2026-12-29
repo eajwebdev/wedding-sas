@@ -1,0 +1,106 @@
+{
+  "starter": {
+    "monogram": "1",
+    "dressCode": "Play clothes · Bright and happy colors",
+    "date": { "arrivalMinutes": 30, "durationMinutes": 180 },
+    "text": {
+      "gateEyebrow": "Guess who's having a party?",
+      "gateSub": "is having a birthday party",
+      "gateButton": "Pop it open",
+      "heroEyebrow": "Balloons, cake and lots of giggles",
+      "heroLabel": "The birthday party of",
+      "heroQuote": "Come and play with me!",
+      "promiseEyebrow": "Ready, set",
+      "promiseTitle": "Let's\n*party!*",
+      "detailsTitle": "Come for games, balloons and a very big cake",
+      "countdownTitle": "How many\n*more sleeps?*",
+      "countdownFoot": "The balloons are almost ready.",
+      "programTitle": "The fun\n*starts here.*",
+      "factsEyebrow": "Meet the birthday kid",
+      "factsTitle": "All\n*about me!*",
+      "peopleEyebrow": "My favorite grown-ups",
+      "peopleTitle": "Ninongs\n*& ninangs.*",
+      "motifTitle": "Come as\n*colorful as you can.*",
+      "galleryTitle": "Look how\n*I've grown!*",
+      "giftsTitle": "Things\n*I love.*",
+      "rsvpTitle": "Can you\n*come play?*",
+      "rsvpExtra": "Any food allergies we should know about?",
+      "closingTitle": "See you\n*at my party!*"
+    },
+    "chapters": [
+      { "eyebrow": "It all started", "title": "One tiny hand,\n*one big hello.*", "body": "Our house has been louder, messier and happier ever since." },
+      { "eyebrow": "And now", "title": "Time to blow\n*a candle!*", "body": "Bring your kids, your camera and your best birthday song." }
+    ],
+    "facts": [
+      { "value": "Milk", "label": "favorite drink" },
+      { "value": "Yellow", "label": "favorite color" },
+      { "value": "Peekaboo", "label": "favorite game" }
+    ],
+    "people": [
+      { "title": "Ninongs", "note": "Best at piggyback rides", "icon": "star", "names": "Add a name\nAdd a name" },
+      { "title": "Ninangs", "note": "Best at cuddles", "icon": "heart", "names": "Add a name\nAdd a name" }
+    ],
+    "photos": [
+      { "src": "/images/events/kids/party.jpg", "label": "Party time", "width": 1344, "height": 896, "x": 0.46, "y": 0.45, "backdrop": true, "gallery": true },
+      { "src": "/images/events/kids/cake.jpg", "label": "The big cake", "width": 896, "height": 1344, "x": 0.5, "y": 0.45, "backdrop": true, "gallery": true },
+      { "src": "/images/events/kids/animals.jpg", "label": "My party friends", "width": 896, "height": 1344, "x": 0.5, "y": 0.45, "backdrop": true, "gallery": true },
+      { "src": "/images/events/kids/topper.jpg", "label": "Guess who is on top", "width": 896, "height": 1344, "x": 0.5, "y": 0.4, "backdrop": true, "gallery": true },
+      { "src": "/images/events/kids/elephant.jpg", "label": "First in line for cake", "width": 896, "height": 1344, "x": 0.4, "y": 0.4, "backdrop": true, "gallery": true }
+    ],
+    "program": [
+      { "time": "2:00 PM", "title": "Face painting & balloons", "icon": "party" },
+      { "time": "2:30 PM", "title": "Magic show", "icon": "wand" },
+      { "time": "", "title": "Games and prizes", "icon": "puzzle" },
+      { "time": "", "title": "Happy birthday song & cake", "icon": "cake" },
+      { "time": "", "title": "Snack time", "icon": "utensils" },
+      { "time": "", "title": "Pabitin!", "icon": "gift" },
+      { "time": "5:00 PM", "title": "Loot bags & goodbyes", "icon": "star" }
+    ],
+    "motif": {
+      "intro": "Bright colors, comfy shoes and socks for the play area.",
+      "palette": [
+        { "name": "Sky Blue", "hex": "#7cc7f2", "note": "Like a sunny day" },
+        { "name": "Sunshine", "hex": "#ffcf4a", "note": "The happiest color" },
+        { "name": "Watermelon", "hex": "#ff7a7a", "note": "Sweet and loud" },
+        { "name": "Mint", "hex": "#8fdcc0", "note": "Cool and fresh" }
+      ],
+      "attire": [
+        { "role": "Kids", "detail": "Anything you can run, jump and get messy in." },
+        { "role": "Grown-ups", "detail": "Casual. You will be asked to join the games." }
+      ],
+      "avoid": ""
+    },
+    "gifts": {
+      "intro": "Your hugs are plenty. If you ask us, these always get a smile.",
+      "items": [
+        { "title": "Story books", "detail": "For bedtime, again and again.", "icon": "book" },
+        { "title": "Building toys", "detail": "The louder the crash, the better.", "icon": "toy" },
+        { "title": "Savings for school", "detail": "It goes straight to the piggy bank.", "icon": "envelope" }
+      ]
+    },
+    "faq": [
+      { "q": "Can parents stay?", "a": "Please do. There is coffee and food for grown-ups too." },
+      { "q": "Can I bring siblings?", "a": "Of course. Add them to your guest count so there are enough loot bags." },
+      { "q": "Will there be food for kids with allergies?", "a": "Tell us in the reply form below and we will prepare something safe." },
+      { "q": "How do we get there?", "a": "Tap Directions above for turn-by-turn navigation to the venue." }
+    ],
+    "rsvp": { "openMaxGuests": 6 }
+  },
+  "sample": {
+    "names": { "first": "Liam", "second": "" },
+    "date": { "local": "2027-04-10T14:00", "timeDisplay": "Two in the afternoon" },
+    "venue": { "ceremony": "Happy Hills Play Garden", "reception": "Happy Hills Play Garden", "name": "Happy Hills Play Garden", "address": "Quezon City, Metro Manila" },
+    "hashtag": "#LiamTurnsOne",
+    "text": { "heroLabel": "The first birthday of", "rsvpDeadline": "Please reply by April 1, 2027", "footerLeft": "Sample invitation" },
+    "facts": [
+      { "value": "Bola!", "label": "my first word" },
+      { "value": "Banana", "label": "favorite snack" },
+      { "value": "Yellow", "label": "favorite color" },
+      { "value": "6", "label": "teeth so far" }
+    ],
+    "people": [
+      { "title": "Ninongs", "note": "Best at piggyback rides", "icon": "star", "names": "Ninong Kiko\nNinong Ramil\nNinong Jeff\nNinong Bryan" },
+      { "title": "Ninangs", "note": "Best at cuddles", "icon": "heart", "names": "Ninang Carla\nNinang Bing\nNinang Rowena\nNinang Tet" }
+    ]
+  }
+}

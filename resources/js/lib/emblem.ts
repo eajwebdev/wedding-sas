@@ -3,7 +3,7 @@ import type { Content } from "./content";
 import { isLight, loadFonts, mix } from "./theme";
 
 const initial = (name: string) => [...name.trim()][0]?.toUpperCase() ?? "";
-export const monogramText = (c: Content) => c.monogram || `${initial(c.names.first)} & ${initial(c.names.second)}`;
+export const monogramText = (c: Content) => c.monogram || (c.names.second ? `${initial(c.names.first)} & ${initial(c.names.second)}` : initial(c.names.first));
 
 const FRAME = "/images/starter/monogram-frame.png";
 const LETTERS = "Elsie Swash Caps";
@@ -40,7 +40,7 @@ function arrange(text: string, ctx: CanvasRenderingContext2D, font: Font): Glyph
     return { text: t, px, x: cx + ((m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2) * (px / 100), y: cy + ((m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2) * (px / 100) };
   };
   const pair = text.match(/^\s*(\S{1,2})\s*&\s*(\S{1,2})\s*$/u);
-  if (!pair) return [place(text, 512, 512, 560, 260)];
+  if (!pair) return [place(text, 512, 512, 560, text.trim().length <= 2 ? 340 : 260)]; // an age or one initial can stand taller
   return [place(pair[1], 404, 362, 270, 254), place("&", 512, 512, 136, 120), place(pair[2], 620, 662, 270, 254)];
 }
 /** One letter as polished gold: a dark rim, a bright bevel on the upper left, and a banded metal face. */
@@ -77,20 +77,62 @@ function drawGlyph(out: CanvasRenderingContext2D, g: Glyph, font: Font) {
   out.drawImage(canvas, 0, 0);
 }
 
-/** A plain double ring, or one that opens at the bottom into two laurel branches. */
-function drawRing(ctx: CanvasRenderingContext2D, laurel: boolean) {
+/** A plain double ring, or one dressed up: laurel branches, a crown on top, a circle of stars, or a garland of balloons. */
+function drawRing(ctx: CanvasRenderingContext2D, frame: string) {
+  const laurel = frame === "laurel";
   const gold = ctx.createLinearGradient(180, 120, 840, 900);
   METAL.forEach(([at, color]) => gold.addColorStop(at, color));
   ctx.save();
   ctx.fillStyle = ctx.strokeStyle = gold;
   ctx.translate(SIZE / 2, SIZE / 2);
   const gap = laurel ? 0.3 : 0;
-  ([[456, 10], [430, 4]] as const).forEach(([radius, width]) => {
+  const star = (x: number, y: number, r: number) => {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = (i * Math.PI) / 5 - Math.PI / 2, d = i % 2 ? r * 0.42 : r;
+      ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
+    }
+    ctx.closePath();
+    ctx.fill();
+  };
+  const rings = { crown: [[404, 10], [380, 4]], stars: [[372, 6]], beads: [[372, 6]] }[frame] ?? [[456, 10], [430, 4]];
+  rings.forEach(([radius, width]) => {
     ctx.lineWidth = width;
     ctx.beginPath();
     ctx.arc(0, 0, radius, Math.PI / 2 + gap, Math.PI / 2 - gap + Math.PI * 2);
     ctx.stroke();
   });
+  if (frame === "crown") {
+    ctx.save();
+    ctx.translate(0, -392);
+    ctx.globalCompositeOperation = "destination-out"; // the ring stops where the crown sits
+    ctx.fillRect(-150, -34, 300, 62);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.beginPath();
+    ctx.moveTo(-138, 26);
+    [[-164, -66], [-84, -14], [0, -100], [84, -14], [164, -66], [138, 26]].forEach(([x, y]) => ctx.lineTo(x, y));
+    ctx.closePath();
+    ctx.fill();
+    [[-164, -76, 13], [0, -108, 11], [164, -76, 13]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); });
+    ctx.restore();
+  }
+  for (let i = 0; frame === "stars" && i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2 - Math.PI / 2;
+    star(Math.cos(a) * 436, Math.sin(a) * 436, i % 2 ? 26 : 50);
+  }
+  for (let i = 0; frame === "beads" && i < 22; i++) {
+    const a = (i / 22) * Math.PI * 2 - Math.PI / 2, r = [54, 34, 44][i % 3];
+    const x = Math.cos(a) * 438, y = Math.sin(a) * 438;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.save(); // the shine that makes a circle read as a balloon
+    ctx.fillStyle = "rgba(255,250,225,.75)";
+    ctx.beginPath();
+    ctx.ellipse(x - r * 0.32, y - r * 0.36, r * 0.24, r * 0.14, -0.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
   for (const side of laurel ? [-1, 1] : []) {
     for (let i = 0; i < 11; i++) {
       const angle = Math.PI / 2 + side * (0.1 + i * 0.125);
@@ -128,7 +170,7 @@ async function drawEmblem(text: string, theme: Content["theme"], style: Content[
   ctx.drawImage(letters.canvas, 0, 0);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (frame) ctx.drawImage(frame, 0, 0, SIZE, SIZE);
-  else if (style.frame !== "none") drawRing(ctx, style.frame === "laurel");
+  else if (style.frame !== "none") drawRing(ctx, style.frame);
 
   if (theme.accent.toLowerCase() !== GOLD_ACCENT) {
     const shape = layer();

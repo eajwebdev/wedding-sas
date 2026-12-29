@@ -5,20 +5,22 @@ namespace App\Support;
 use Carbon\CarbonImmutable;
 
 /**
- * Everything a couple can edit. resources/content/starter.json is both the starting content of a new invitation and
+ * Everything a customer can edit. resources/content/starter.json is both the starting content of a new wedding and
  * the list of what exists: clean() copies only those fields, so unknown or malformed input can never be stored.
+ * Other events start from it too, with their own words, pictures and design on top (see Events).
  */
 class WeddingContent
 {
     public const FONTS = [
-        'serif' => ['Cormorant Garamond', 'Playfair Display', 'EB Garamond', 'Cinzel', 'Lora', 'Bodoni Moda', 'Marcellus', 'Italiana', 'Cinzel Decorative', 'Prata', 'Gilda Display', 'Cormorant Upright'],
+        'serif' => ['Cormorant Garamond', 'Playfair Display', 'EB Garamond', 'Cinzel', 'Lora', 'Bodoni Moda', 'Marcellus', 'Italiana', 'Cinzel Decorative', 'Prata', 'Gilda Display', 'Cormorant Upright', 'Fredoka'],
         'sans' => ['Manrope', 'Montserrat', 'Jost', 'Raleway', 'Nunito Sans', 'Josefin Sans', 'Poppins', 'Quicksand', 'DM Sans', 'Outfit'],
-        'script' => ['Great Vibes', 'Parisienne', 'Alex Brush', 'Allura', 'Pinyon Script', 'Sacramento', 'Dancing Script', 'Tangerine', 'Italianno', 'Petit Formal Script', 'Monsieur La Doulaise', 'Rouge Script'],
+        'script' => ['Great Vibes', 'Parisienne', 'Alex Brush', 'Allura', 'Pinyon Script', 'Sacramento', 'Dancing Script', 'Tangerine', 'Italianno', 'Petit Formal Script', 'Monsieur La Doulaise', 'Rouge Script', 'Pacifico'],
     ];
 
-    public const PROGRAM_ICONS = ['rings', 'car', 'mic', 'heart', 'utensils', 'cake', 'music', 'puzzle', 'message', 'trophy', 'camera', 'wine'];
+    public const PROGRAM_ICONS = ['rings', 'car', 'mic', 'heart', 'utensils', 'cake', 'music', 'puzzle', 'message', 'trophy', 'camera', 'wine',
+        'crown', 'flower', 'candle', 'gift', 'church', 'party', 'baby', 'cap', 'book', 'star', 'wand'];
 
-    public const GIFT_ICONS = ['envelope', 'plane', 'home', 'heart'];
+    public const GIFT_ICONS = ['envelope', 'plane', 'home', 'heart', 'gift', 'book', 'baby', 'toy'];
 
     // Lists: how many items they may hold, and one blank item with every field an item has.
     private const LISTS = [
@@ -30,6 +32,8 @@ class WeddingContent
         'gifts.items' => [12, ['title' => '', 'detail' => '', 'icon' => 'heart']],
         'gifts.accounts' => [10, ['label' => '', 'name' => '', 'number' => '']],
         'faq' => [30, ['q' => '', 'a' => '']],
+        'people' => [12, ['title' => '', 'note' => '', 'icon' => 'heart', 'names' => '']],
+        'facts' => [12, ['value' => '', 'label' => '']],
     ];
 
     private const RANGES = [
@@ -44,9 +48,18 @@ class WeddingContent
         return $cache[$file] ??= json_decode(file_get_contents(resource_path("content/{$file}.json")), true, 512, JSON_THROW_ON_ERROR);
     }
 
-    public static function starter(): array
+    /** The starting content for one kind of event. */
+    public static function starter(string $event = Events::DEFAULT): array
     {
-        return self::read('starter');
+        static $cache = [];
+        $event = Events::valid($event);
+
+        return $cache[$event] ??= $event === Events::DEFAULT ? self::read('starter') : array_replace(
+            self::merge(self::merge(self::read('starter'), self::read('events/_shared')), self::read("events/{$event}")['starter'] + [
+                'theme' => Events::get($event)['theme'], 'style' => Events::get($event)['style'],
+            ]),
+            ['event' => $event],
+        );
     }
 
     /** The design choices and what each may be set to; the dashboard builds its buttons from the same file. */
@@ -55,22 +68,98 @@ class WeddingContent
         return array_map(fn (array $s) => array_keys($s['options']), self::read('styles'));
     }
 
-    /** The home-page example: the starter with the sample couple's own content on top. */
-    public static function sample(): array
+    /** The example of one kind of event: its starter with a made-up host's own content on top. */
+    public static function sample(string $event = Events::DEFAULT): array
     {
-        return self::merge(self::starter(), self::read('sample'));
+        $event = Events::valid($event);
+
+        return self::merge(self::starter($event), $event === Events::DEFAULT ? self::read('sample') : self::read("events/{$event}")['sample']);
     }
 
-    /** A new couple's first version: starter text with their names and date filled in. */
     public static function forCouple(string $first, string $second, ?string $date): array
     {
-        $content = self::starter();
+        return self::forEvent(Events::DEFAULT, $first, $second, $date);
+    }
+
+    /** A new customer's first version: starter text with their names, date and (birthdays, anniversaries) number filled in. */
+    public static function forEvent(string $event, string $first, string $second, ?string $date, ?int $age = null): array
+    {
+        $content = self::starter($event);
         $content['names'] = ['first' => $first, 'second' => $second];
         $content['date']['local'] = $date ? "{$date}T15:00" : '';
-        $tag = preg_replace('/[^\pL\pN]+/u', '', $first).'And'.preg_replace('/[^\pL\pN]+/u', '', $second);
-        $content['hashtag'] = "#{$tag}";
+        $bare = fn (string $name) => preg_replace('/[^\pL\pN]+/u', '', $name);
+        $content['hashtag'] = '#'.$bare($first).($second === '' ? '' : 'And'.$bare($second));
 
-        return self::clean($content);
+        return self::clean(self::withAge($content, $event, $age));
+    }
+
+    /** The number a birthday or anniversary is about becomes the logo and the line above the name; without one the logo is their initial. */
+    private static function withAge(array $content, string $event, ?int $age): array
+    {
+        $spec = Events::get($event)['age'];
+        if ($spec) {
+            $content['monogram'] = $age ? (string) $age : '';
+            if ($age) {
+                $content['text']['heroLabel'] = str_replace('{ordinal}', Events::ordinal($age), $spec['hero']);
+            }
+        }
+
+        return $content;
+    }
+
+    /** Moves content to another kind of event: fields nobody changed take the new event's starting value. */
+    public static function switchEvent(array $content, string $event): array
+    {
+        $swap = function (array $now, array $from, array $to) use (&$swap): array {
+            foreach ($to as $key => $value) {
+                $same = ($now[$key] ?? null) == ($from[$key] ?? null);
+                if (is_array($value) && ! array_is_list($value)) {
+                    $now[$key] = $swap($now[$key] ?? [], $from[$key] ?? [], $value);
+                } elseif ($same) {
+                    $now[$key] = $value;
+                }
+            }
+
+            return $now;
+        };
+        $names = $content['names']; // always typed by them
+        $from = self::starter($content['event']);
+        $to = self::starter($event);
+        if (ctype_digit($content['monogram']) && Events::get($content['event'])['age']) { // "The 40th birthday of" is not their own wording
+            $from = self::withAge($from, $content['event'], (int) $content['monogram']);
+            $to = self::withAge($to, $event, (int) $content['monogram']);
+        }
+        $content = $swap($content, $from, $to);
+
+        return ['event' => $event, 'names' => $names] + $content;
+    }
+
+    /** Stored content completed with every field and section added to the site since it was saved. */
+    public static function complete(array $stored): array
+    {
+        $starter = self::starter(Events::valid($stored['event'] ?? null));
+        $content = self::merge($starter, $stored);
+        $content['sections'] = self::sections($content['sections'], $starter);
+
+        return $content;
+    }
+
+    /** The saved order first, then any section it doesn't have yet; each once. */
+    private static function sections(mixed $sent, array $starter): array
+    {
+        $sections = [];
+        $known = array_column($starter['sections'], 'on', 'id');
+        foreach (is_array($sent) ? $sent : [] as $s) {
+            $id = is_array($s) && is_string($s['id'] ?? null) ? $s['id'] : '';
+            if (isset($known[$id]) && ! isset($sections[$id])) {
+                $sections[$id] = ['id' => $id, 'on' => (bool) ($s['on'] ?? true)];
+            }
+        }
+        foreach ($known as $id => $on) {
+            $sections[$id] ??= ['id' => $id, 'on' => $on];
+        }
+
+        return array_values($sections);
     }
 
     /** Stored content plus any fields added to the starter since it was saved. Lists are replaced, never mixed. */
@@ -87,21 +176,9 @@ class WeddingContent
     /** Keeps only known fields with the right type, length and format. `$weddingId` limits uploads to the couple's own folder. */
     public static function clean(array $input, ?int $weddingId = null): array
     {
-        $out = self::walk(self::starter(), $input, '', $weddingId);
-
-        // Sections: the couple's order first, then any they didn't send; each once.
-        $sections = [];
-        $known = array_column(self::starter()['sections'], 'on', 'id');
-        foreach (is_array($input['sections'] ?? null) ? $input['sections'] : [] as $s) {
-            $id = is_array($s) && is_string($s['id'] ?? null) ? $s['id'] : '';
-            if (isset($known[$id]) && ! isset($sections[$id])) {
-                $sections[$id] = ['id' => $id, 'on' => (bool) ($s['on'] ?? true)];
-            }
-        }
-        foreach ($known as $id => $on) {
-            $sections[$id] ??= ['id' => $id, 'on' => $on];
-        }
-        $out['sections'] = array_values($sections);
+        $starter = self::starter(Events::valid($input['event'] ?? null));
+        $out = self::walk($starter, $input, '', $weddingId);
+        $out['sections'] = self::sections($input['sections'] ?? null, $starter);
 
         return $out;
     }
@@ -112,6 +189,9 @@ class WeddingContent
         foreach ($template as $key => $default) {
             $at = $path === '' ? $key : "{$path}.{$key}";
             $value = $input[$key] ?? null;
+            if ($value === null && is_string($default) && array_key_exists($key, $input)) {
+                $value = ''; // Laravel turns an emptied box into null: it was cleared on purpose, not left out
+            }
             if ($at === 'sections') {
                 continue;
             }
@@ -159,10 +239,11 @@ class WeddingContent
         [$group, $field] = array_pad(explode('.', $at, 2), 2, '');
 
         return match (true) {
+            $at === 'event' => $default, // the starter was already picked by it
             $group === 'theme' && isset(self::FONTS[$field]) => in_array($value, self::FONTS[$field], true) ? $value : $default,
             $group === 'style' => in_array($value, self::styles()[$field], true) ? $value : $default,
             $group === 'theme', $at === 'motif.palette.hex' => preg_match('/^#[0-9a-f]{6}$/i', $value) ? strtolower($value) : $default,
-            $at === 'program.icon' => in_array($value, self::PROGRAM_ICONS, true) ? $value : $default,
+            $at === 'program.icon', $at === 'people.icon' => in_array($value, self::PROGRAM_ICONS, true) ? $value : $default,
             $at === 'gifts.items.icon' => in_array($value, self::GIFT_ICONS, true) ? $value : $default,
             $at === 'date.local' => self::isLocalDate($value) ? $value : '',
             $at === 'date.timezone' => in_array($value, timezone_identifiers_list(), true) ? $value : $default,
@@ -177,7 +258,7 @@ class WeddingContent
     {
         return match (true) {
             $at === 'monogram' => 12,
-            in_array($at, ['faq.a', 'chapters.body', 'motif.intro', 'gifts.intro'], true) => 1500,
+            in_array($at, ['faq.a', 'chapters.body', 'motif.intro', 'gifts.intro', 'people.names'], true) => 1500,
             default => 400,
         };
     }
@@ -192,7 +273,7 @@ class WeddingContent
     /** Built-in artwork, or a file in this wedding's own upload folder. */
     private static function isOwnFile(string $path, ?int $weddingId): bool
     {
-        if (preg_match('~^/(images/(starter/)?[a-z0-9-]+\.(jpg|png)|opengraph-image\.jpg)$~', $path)) {
+        if (preg_match('~^/(images/(starter/|events/[a-z]+/)?[a-z0-9-]+\.(jpg|png)|opengraph-image\.jpg)$~', $path)) {
             return true;
         }
 
@@ -209,7 +290,13 @@ class WeddingContent
 
     public static function title(array $content): string
     {
-        return $content['names']['first'].' & '.$content['names']['second'];
+        return Events::names($content['names']['first'], $content['names']['second']);
+    }
+
+    /** What the event is called: `$kind` is "title" (link previews) or "calendar". */
+    public static function heading(array $content, string $kind): string
+    {
+        return str_replace('{names}', self::title($content), Events::get($content['event'] ?? null)[$kind]);
     }
 
     public static function dateDisplay(array $content): string

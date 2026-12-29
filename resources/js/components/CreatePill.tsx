@@ -6,7 +6,7 @@ import type { Offer } from "@/lib/trial";
  * "Create your own" on the sample. It slides in once the visitor has started scrolling, waits in the corner, and steps
  * aside for the 3D gallery and the RSVP form, which have buttons of their own down there.
  */
-export default function CreatePill({ opened }: { opened: boolean; offer?: Offer | null }) {
+export default function CreatePill({ opened, event }: { opened: boolean; event: string; offer?: Offer | null }) {
   const [shown, setShown] = useState(false);
   const [closed, setClosed] = useState(() => { try { return sessionStorage.getItem("create-pill-closed") === "1"; } catch { return false; } });
 
@@ -35,7 +35,7 @@ export default function CreatePill({ opened }: { opened: boolean; offer?: Offer 
   }
   return (
     <aside className={`create-pill ${shown ? "shown" : ""}`} inert={!shown} aria-label="Create your own invitation">
-      <a href="/create"><Sparkles size={16} strokeWidth={1.7} /> <span>Create yours free · 60 sec</span></a>
+      <a href={`/create?event=${event}`}><Sparkles size={16} strokeWidth={1.7} /> <span>Create yours free · 60 sec</span></a>
       <button type="button" onClick={close} aria-label="Hide this"><X size={15} /></button>
     </aside>
   );

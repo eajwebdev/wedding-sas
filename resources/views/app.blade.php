@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>{{ $title }}</title>
-    @if ($page === 'home')
+    @if (in_array($page, ['home', 'landing'], true))
         <meta name="theme-color" content="{{ $background }}">
         <style>:root{--bg:{{ $background }}}</style>
         @unless ($index)
@@ -29,9 +29,9 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    {{-- Meta Pixel: the sample (where ads land) and the sign-up pages only, never a couple's invitation. --}}
+    {{-- Meta Pixel: the home page, the samples and the sign-up pages only, never a customer's invitation. --}}
     @php($pixel = \App\Support\MetaPixel::id())
-    @if ($pixel && (in_array($page, ['create', 'login'], true) || ($page === 'home' && ($data['sample'] ?? false))))
+    @if ($pixel && (in_array($page, ['landing', 'create', 'login'], true) || ($page === 'home' && ($data['sample'] ?? false))))
         <script>
             !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
             fbq('init', @json($pixel));

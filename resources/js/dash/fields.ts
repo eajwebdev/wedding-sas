@@ -1,4 +1,5 @@
 import type { SectionId } from "@/lib/content";
+import { eventOf } from "@/lib/events";
 
 /** One editable value. `path` is where it lives in the content, e.g. "text.heroLabel". */
 export type FieldSpec = { path: string; label: string; area?: boolean; hint?: string };
@@ -29,13 +30,13 @@ export const SECTION_GROUPS: Record<SectionId, Group> = {
     ],
   },
   countdown: {
-    id: "countdown", name: "Countdown", about: "Days until the wedding", main: 3,
+    id: "countdown", name: "Countdown", about: "Days until the event", main: 3,
     fields: [
       t("countdownEyebrow", "Small line"), title("countdownTitle"), t("countdownFoot", "Line below"),
       t("countdownDays", "Days"), t("countdownHours", "Hours"), t("countdownMinutes", "Minutes"), t("countdownSeconds", "Seconds"),
       t("countdownPendingTitle", "No date yet: title"), t("countdownPendingText", "No date yet: text"),
-      t("countdownTodayTitle", "Wedding day: title"), t("countdownTodayText", "Wedding day: text"),
-      t("countdownDoneTitle", "After the wedding: title"), t("countdownDoneText", "After the wedding: text"),
+      t("countdownTodayTitle", "On the day: title"), t("countdownTodayText", "On the day: text"),
+      t("countdownDoneTitle", "After the event: title"), t("countdownDoneText", "After the event: text"),
     ],
   },
   program: {
@@ -53,8 +54,19 @@ export const SECTION_GROUPS: Record<SectionId, Group> = {
       { path: "motif.attire", title: "Attire by role", add: "Add a role", max: 12, blank: { role: "Guests", detail: "" }, fields: [{ key: "role", label: "Who" }, { key: "detail", label: "What to wear", kind: "area" }] },
     ],
   },
+  people: {
+    id: "people", name: "People", about: "Named guests of honor, in groups", fields: [t("peopleEyebrow", "Small line"), title("peopleTitle")],
+    lists: [{
+      path: "people", title: "Groups", add: "Add a group", max: 12, blank: { title: "New group", note: "", icon: "heart", names: "" },
+      fields: [{ key: "title", label: "Group name" }, { key: "names", label: "Names, one per line", kind: "area" }, { key: "note", label: "Note (optional)" }, { key: "icon", label: "Icon", kind: "programIcon" }],
+    }],
+  },
+  facts: {
+    id: "facts", name: "Quick facts", about: "Short answers in big letters", fields: [t("factsEyebrow", "Small line"), title("factsTitle")],
+    lists: [{ path: "facts", title: "Facts", add: "Add a fact", max: 12, blank: { value: "", label: "" }, fields: [{ key: "value", label: "Big word or number" }, { key: "label", label: "Small label" }] }],
+  },
   gallery: {
-    id: "gallery", name: "Photo gallery", about: "Your photos in a 360° ring. Add them under Photos & music.", main: 2,
+    id: "gallery", name: "Photo gallery", about: "Add the photos under Photos & music, and pick how they move under Design.", main: 2,
     fields: [t("galleryEyebrow", "Small line"), title("galleryTitle"), t("galleryMove1", "Camera move 1"), t("galleryMove2", "Camera move 2"), t("galleryMove3", "Camera move 3"), t("galleryScrollHint", "Hint while scrolling"), t("galleryDragHint", "Hint at the end")],
   },
   gifts: {
@@ -70,9 +82,11 @@ export const SECTION_GROUPS: Record<SectionId, Group> = {
     lists: [{ path: "faq", title: "Questions", add: "Add a question", max: 30, blank: { q: "New question?", a: "" }, fields: [{ key: "q", label: "Question" }, { key: "a", label: "Answer", kind: "area" }] }],
   },
   rsvp: {
-    id: "rsvp", name: "RSVP", about: "The reply form", main: 4,
+    id: "rsvp", name: "RSVP", about: "The reply form", main: 6,
     fields: [
       t("rsvpEyebrow", "Small line"), title("rsvpTitle"), t("rsvpIntro", "Introduction", true), t("rsvpDeadline", "Deadline line", false, "For example: Kindly reply by December 1"),
+      t("rsvpExtra", "Your own question (optional)", false, "For example: Any food allergies? You see each answer under Guests. Leave it blank to ask nothing."),
+      t("rsvpChoices", "Choices for that question, one per line (optional)", true, "Leave it blank to let guests type their answer."),
       t("rsvpName", "Label: name"), t("rsvpQuestion", "Label: attending"), t("rsvpYes", "Answer: yes"), t("rsvpNo", "Answer: no"),
       t("rsvpGuests", "Label: number of guests"), t("rsvpPhone", "Label: mobile number"), t("rsvpMessage", "Label: message"), t("rsvpMessageHint", "Hint inside the message box"),
       t("rsvpFor", "Personal link: replying for"), t("rsvpSeats", "Personal link: seats"), t("rsvpButton", "Button: send"), t("rsvpUpdateButton", "Button: update"),
@@ -82,6 +96,12 @@ export const SECTION_GROUPS: Record<SectionId, Group> = {
     ],
   },
 };
+
+/** The section's name in the words of this event: "18 Roses & Candles", "Ninongs & ninangs". */
+export function sectionGroup(id: SectionId, event: string): Group {
+  const g = SECTION_GROUPS[id], e = eventOf(event);
+  return id === "people" ? { ...g, name: e.people } : id === "facts" ? { ...g, name: e.facts } : id === "motif" ? { ...g, name: e.motif } : g;
+}
 
 export const OPENING: Group = {
   id: "home", name: "Opening & first screen", about: "What guests see before they scroll", main: 4,

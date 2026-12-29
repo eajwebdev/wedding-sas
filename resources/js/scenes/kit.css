@@ -1,0 +1,34 @@
+/* Shared by every drawn scene. The wedding's cinematic page never loads these files.
+   --p runs from 0 to 1 as people scroll (see kit.tsx); --q is the part of it the chapters use. */
+.world{position:fixed;inset:0;z-index:-3;overflow:hidden;pointer-events:none;background:var(--bg);--p:0;--h:0}
+.world>*,.stage-view>*{position:absolute}
+.stage{position:relative;--p:0}
+.stage-view{position:sticky;top:0;height:100svh;overflow:hidden;--q:var(--p)}
+.shot{display:block;width:100%;height:100%;object-fit:cover;filter:var(--look,none)}
+
+.beats{display:grid}
+.beat{grid-area:1/1;--t:calc(var(--q)*var(--n) - var(--i));--in:calc(var(--t)*12);--out:calc((1 - var(--t))*12);
+  --on:clamp(0,min(var(--in),var(--out)),1);opacity:var(--on);transform:translateY(calc((1 - var(--on))*26px))}
+.beat:first-child{--in:1}
+.beat:last-child{--out:1}
+.say-title{font:400 clamp(34px,9.6vw,76px)/1.06 var(--serif);letter-spacing:-.015em;margin:10px 0 12px;color:var(--text);text-wrap:balance}
+.say-title i{color:var(--gold-hi)}
+.say-body{font:400 17px/1.6 var(--sans);color:var(--text-soft);max-width:36ch;margin:0;text-wrap:pretty}
+:is([data-size=large],[data-size=larger]) :is(.say-body,.stage .eyebrow){zoom:var(--zoom)}
+
+/* First screens: each scene lays this out itself */
+.scene-hero{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;width:100%;text-align:center}
+.scene-hero .hero-names{margin:0}
+.scene-hero .hero-names .foil{font-size:min(1em,calc(var(--fit,136vw)/var(--letters)));text-align:center}
+.scene-emblem{display:block;object-fit:contain;filter:drop-shadow(0 4px 14px rgba(var(--deep-rgb),.35))}
+.wedding-site:not([data-scene=cinema]) .hero-panel{overflow:hidden;align-items:center;justify-content:center;padding-bottom:calc(56px + var(--safe-b))}
+.wedding-site:not([data-scene=cinema]) .hero-panel:before{content:none}
+.wedding-site:not([data-scene=cinema]) :is(.guide-panel,.countdown-panel,.promise-panel){text-shadow:none}
+.wedding-site:not([data-scene=cinema]) .promise-panel{min-height:80svh}
+
+@media (min-width:900px){
+  .say-body{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){
+  .world *,.stage *,.scene-hero *{animation:none!important}
+}

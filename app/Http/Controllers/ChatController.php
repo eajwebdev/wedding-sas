@@ -3,8 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Message;
-use App\Support\Billing;
 use App\Models\Wedding;
+use App\Support\Billing;
+use App\Support\Events;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
@@ -50,7 +51,8 @@ class ChatController extends Controller
 
         return response()->json(['chats' => $rows->filter(fn ($r) => isset($weddings[$r->wedding_id]))->map(fn ($r) => [
             'weddingId' => $r->wedding_id,
-            'names' => $weddings[$r->wedding_id]->user->name,
+            'names' => $weddings[$r->wedding_id]->names(),
+            'event' => Events::valid($weddings[$r->wedding_id]->content['event'] ?? null),
             'slug' => $weddings[$r->wedding_id]->slug,
             'paid' => (bool) $weddings[$r->wedding_id]->paid_at,
             'last' => mb_strimwidth($r->body, 0, 90, '…'),
@@ -66,7 +68,7 @@ class ChatController extends Controller
 
         return response()->json([
             ...$this->thread($wedding, true, (int) $request->query('after', 0), (int) $request->query('before', 0)),
-            'names' => $wedding->user->name, 'slug' => $wedding->slug, 'email' => $wedding->user->email, 'phone' => $wedding->user->phone,
+            'names' => $wedding->names(), 'slug' => $wedding->slug, 'email' => $wedding->user->email, 'phone' => $wedding->user->phone,
         ]);
     }
 
@@ -84,10 +86,10 @@ class ChatController extends Controller
         if ($user->is_owner) {
             return response()->json(['unread' => Message::where('from_owner', false)->whereNull('read_at')->count()]);
         }
-        $wedding = $user->wedding;
-        if (! $wedding) {
-            return response()->json(['unread' => 0, 'status' => '']);
+        if (! $user->wedding) {
+            return response()->json(['unread' => 0, 'status' => '', 'elsewhere' => 0]);
         }
+        $wedding = $this->ownEvent($request);
 
         // A short fingerprint of what the owner can change (paid, switched off, receipt): when it changes, the
         // couple's dashboard reloads its details, so "Mark as paid" shows up for them within seconds.
@@ -96,6 +98,9 @@ class ChatController extends Controller
         return response()->json([
             'unread' => $wedding->messages()->where('from_owner', true)->whereNull('read_at')->count(),
             'status' => $status,
+            // Unread in their other events' chats, so a reply there is noticed from here.
+            'elsewhere' => Message::whereIn('wedding_id', $user->weddings()->whereKeyNot($wedding->id)->reorder()->select('id'))
+                ->where('from_owner', true)->whereNull('read_at')->count(),
         ]);
     }
 
@@ -155,7 +160,7 @@ class ChatController extends Controller
     {
         abort_if($request->user()->is_owner, 422, 'You are the site owner: read your messages under Messages.');
 
-        return $request->user()->wedding ?? abort(404, 'This account has no invitation.');
+        return $this->ownEvent($request);
     }
 
     private function owner(Request $request): void

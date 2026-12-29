@@ -1,0 +1,100 @@
+{
+  "starter": {
+    "monogram": "18",
+    "dressCode": "Formal · Rose gold, blush or black",
+    "text": {
+      "gateEyebrow": "You are invited to a debut",
+      "gateSub": "requests the honor of your presence",
+      "heroEyebrow": "A night of roses and candlelight",
+      "heroLabel": "The debut of",
+      "heroQuote": "Eighteen years in the making, one night to remember.",
+      "promiseEyebrow": "From little girl to lady",
+      "promiseTitle": "Tonight she\n*turns eighteen.*",
+      "detailsTitle": "Join us for an evening of dinner, dancing and eighteen wishes",
+      "countdownTitle": "Until the\n*first waltz.*",
+      "programTitle": "The evening\n*unfolds.*",
+      "factsEyebrow": "The debutante",
+      "factsTitle": "A little\n*about her.*",
+      "peopleEyebrow": "Her eighteens",
+      "peopleTitle": "Roses, candles\n*& treasures.*",
+      "motifTitle": "Dressed in\n*rose gold.*",
+      "galleryTitle": "Eighteen years\n*of her.*",
+      "rsvpTitle": "Will you be\n*there tonight?*",
+      "closingTitle": "Here's to\n*eighteen.*"
+    },
+    "chapters": [
+      { "eyebrow": "Then", "title": "She used to dance\non *his shoes.*", "body": "Small feet, big dreams, and a song she asked for again and again." },
+      { "eyebrow": "Now", "title": "Tonight she leads\nthe *waltz.*", "body": "Eighteen years of love, lessons and laughter brought her here. Come and see her shine." }
+    ],
+    "facts": [
+      { "value": "18", "label": "candles to light" },
+      { "value": "18", "label": "roses to dance with" },
+      { "value": "1", "label": "waltz with Dad" }
+    ],
+    "people": [
+      { "title": "18 Roses", "note": "The gentlemen who will dance with her", "icon": "flower", "names": "Dad\nAdd a name\nAdd a name" },
+      { "title": "18 Candles", "note": "The ladies who will light her way with a wish", "icon": "candle", "names": "Mom\nAdd a name\nAdd a name" },
+      { "title": "18 Treasures", "note": "Gifts with a story behind them", "icon": "gift", "names": "Add a name\nAdd a name" }
+    ],
+    "photos": [
+      { "src": "/images/events/debut/staircase.jpg", "label": "Grand entrance", "width": 1344, "height": 896, "x": 0.4, "y": 0.45, "backdrop": true, "gallery": true },
+      { "src": "/images/events/debut/roses.jpg", "label": "Eighteen roses", "width": 896, "height": 1344, "x": 0.5, "y": 0.5, "backdrop": true, "gallery": true },
+      { "src": "/images/events/debut/waltz.jpg", "label": "Father and daughter", "width": 896, "height": 1344, "x": 0.5, "y": 0.35, "backdrop": true, "gallery": true },
+      { "src": "/images/events/debut/candles.jpg", "label": "Candlelight", "width": 896, "height": 1344, "x": 0.5, "y": 0.5, "backdrop": true, "gallery": true },
+      { "src": "/images/events/debut/cake.jpg", "label": "The cake", "width": 896, "height": 1344, "x": 0.5, "y": 0.45, "backdrop": true, "gallery": true }
+    ],
+    "program": [
+      { "time": "5:00 PM", "title": "Guest arrival & photo booth", "icon": "camera" },
+      { "time": "6:00 PM", "title": "Grand entrance", "icon": "crown" },
+      { "time": "", "title": "Cotillion", "icon": "music" },
+      { "time": "", "title": "Prayer & dinner", "icon": "utensils" },
+      { "time": "", "title": "18 Roses", "icon": "flower" },
+      { "time": "", "title": "18 Candles", "icon": "candle" },
+      { "time": "", "title": "18 Treasures", "icon": "gift" },
+      { "time": "", "title": "Father and daughter dance", "icon": "heart" },
+      { "time": "", "title": "Message from the debutante", "icon": "mic" },
+      { "time": "9:00 PM", "title": "Party until late", "icon": "party" }
+    ],
+    "motif": {
+      "intro": "The hall will glow in rose gold and candlelight. Come in something that loves the camera.",
+      "palette": [
+        { "name": "Rose Gold", "hex": "#dca08f", "note": "The main color" },
+        { "name": "Blush", "hex": "#f6d5cb", "note": "Soft and light" },
+        { "name": "Wine", "hex": "#5c1f30", "note": "For a deeper look" },
+        { "name": "Black", "hex": "#1a1416", "note": "Always right" }
+      ],
+      "attire": [
+        { "role": "Ladies", "detail": "Long gown or cocktail dress." },
+        { "role": "Gentlemen", "detail": "Suit, or long sleeves with a tie." },
+        { "role": "18 Roses", "detail": "Black suit, please." }
+      ],
+      "avoid": "Please leave the ball gown and tiara to the debutante."
+    },
+    "gifts": {
+      "intro": "Your presence is enough. If you wish to give something, these would make her smile.",
+      "items": [
+        { "title": "College fund", "detail": "A head start for the next chapter.", "icon": "book" },
+        { "title": "Travel fund", "detail": "For her first trip as an adult.", "icon": "plane" },
+        { "title": "A handwritten letter", "detail": "Advice she can open on a hard day.", "icon": "envelope" }
+      ]
+    }
+  },
+  "sample": {
+    "names": { "first": "Sofia", "second": "" },
+    "date": { "local": "2027-05-15T18:00", "timeDisplay": "Six o'clock in the evening" },
+    "venue": { "ceremony": "The Grand Pavilion", "reception": "The Grand Pavilion", "name": "The Grand Pavilion", "address": "Dumaguete City, Negros Oriental" },
+    "hashtag": "#SofiaAtEighteen",
+    "text": { "rsvpDeadline": "Kindly reply by April 30, 2027", "footerLeft": "Sample invitation" },
+    "facts": [
+      { "value": "18", "label": "on May 15" },
+      { "value": "Piano", "label": "since she was six" },
+      { "value": "Ube", "label": "always the answer" },
+      { "value": "Architect", "label": "in the making" }
+    ],
+    "people": [
+      { "title": "18 Roses", "note": "The gentlemen who will dance with her", "icon": "flower", "names": "Daddy Rafael\nLolo Ernesto\nTito Noel\nTito Dan\nKuya Marco\nGabriel\nPaolo\nMiguel\nAndrei\nJoshua\nNathan\nLuis\nEnzo\nCarlo\nIvan\nRafa\nDiego\nEscort: Lorenzo" },
+      { "title": "18 Candles", "note": "The ladies who will light her way with a wish", "icon": "candle", "names": "Mommy Clarisse\nLola Fe\nTita Weng\nTita Joy\nAte Bianca\nHannah\nTrisha\nMikaela\nAndrea\nJasmine\nPatricia\nCamille\nNicole\nElla\nZia\nDanica\nKyla\nBest friend: Bea" },
+      { "title": "18 Treasures", "note": "Gifts with a story behind them", "icon": "gift", "names": "Ninang Liza\nNinong Bert\nTita Marivic\nTito Jun\nThe Reyes family\nThe Lim family\nPiano class of 2026\nBarkada" }
+    ]
+  }
+}

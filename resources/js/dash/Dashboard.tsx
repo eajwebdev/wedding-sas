@@ -3,24 +3,27 @@ import { BadgeCheck, BarChart3, Check, ChevronDown, Copy, CreditCard, ExternalLi
 import { buildInvitation, type Content, type ContentPhoto, type SectionId } from "@/lib/content";
 import { contrast, loadFonts, LOOKS, PALETTES } from "@/lib/theme";
 import { monogramText } from "@/lib/emblem";
+import { eventHeading, eventOf, EVENTS, fullName, isSamplePhoto } from "@/lib/events";
 import starter from "../../content/starter.json";
-import { api, type Receipt } from "./api";
-import { ColorField, Fields, ListEditor, MoveButtons, moved, NumberField, SelectField, setAt, StyleField, TextField, Toggle, UploadButton, type Edit } from "./controls";
-import { CLOSING, OPENING, SECTION_GROUPS, type Group } from "./fields";
+import { api, setOpenEvent, type MyEvent, type Receipt } from "./api";
+import { ColorField, Fields, GalleryField, ListEditor, MoveButtons, moved, NumberField, SelectField, setAt, StyleField, TextField, Toggle, UploadButton, type Edit } from "./controls";
+import { CLOSING, OPENING, sectionGroup, type Group } from "./fields";
+import EventSwitcher from "./EventSwitcher";
 import Guests from "./Guests";
 import Overview, { dayCount, daysUntil } from "./Overview";
 import { ReceiptReview, type ToReview } from "./MayaPayment";
 import { confirmAction, ConfirmHost } from "./confirm";
 import PhoneNav from "./PhoneNav";
 import { CoupleChat, OwnerInbox } from "./Chat";
-import Payment, { PricingSettings, TrialBanner } from "./Payment";
+import Payment, { TrialBanner } from "./Payment";
+import PricingSettings from "./PricingSettings";
 import Visitors from "./Visitors";
 import { deleteDate, peso, type Trial } from "@/lib/trial";
 import "../../css/dash.css";
 
 type User = { name: string; email: string; isOwner: boolean; hasPassword: boolean };
 type Fonts = { serif: string[]; sans: string[]; script: string[] };
-export type WeddingData = { slug: string; published: boolean; suspended: boolean; isSample: boolean; trial: Trial | null; paid: boolean; receipt: Receipt | null; toReview: number; content: Content; fonts: Fonts; timezones: string[] };
+export type WeddingData = { id: number; slug: string; published: boolean; suspended: boolean; isSample: boolean; trial: Trial | null; paid: boolean; receipt: Receipt | null; toReview: number; content: Content; fonts: Fonts; timezones: string[] };
 type Tab = "home" | "basics" | "design" | "photos" | "sections" | "guests" | "settings" | "payment" | "pricing" | "couples" | "chat" | "messages" | "visits";
 
 const TABS: { id: Tab; label: string; Icon: typeof Cog }[] = [
@@ -30,12 +33,27 @@ const TABS: { id: Tab; label: string; Icon: typeof Cog }[] = [
   { id: "guests", label: "Guests", Icon: Users }, { id: "settings", label: "Settings", Icon: Cog },
 ];
 
+const RESUME = "dash-open";
+/** Someone who had to sign in first (from "Pay" on an unpaid invitation) lands on the event and tab they asked for. */
+function resume() {
+  try {
+    const asked = sessionStorage.getItem(RESUME);
+    sessionStorage.removeItem(RESUME);
+    if (asked && !window.location.search) window.history.replaceState(null, "", `/dashboard${asked}`);
+  } catch {}
+}
+const LAST = "dash-event"; // the event open last time, for coming back without one in the address
+
 export default function Dashboard() {
   const [user, setUser] = useState<User | null>(null);
   const [info, setInfo] = useState<WeddingData | null>(null);
   const [content, setContent] = useState<Content | null>(null);
   const [saved, setSaved] = useState("");
+  const [events, setEvents] = useState<MyEvent[]>([]); // every event of this account
+  const [elsewhere, setElsewhere] = useState(0); // unread messages in their other events
+  const [notice, setNotice] = useState("");
   const [tab, setTab] = useState<Tab>(() => {
+    resume();
     const asked = new URLSearchParams(window.location.search).get("tab");
     return ["payment", "couples", "chat", "messages", "pricing", "visits"].includes(asked ?? "") || TABS.some((t) => t.id === asked) ? (asked as Tab) : "home";
   });
@@ -54,13 +72,27 @@ export default function Dashboard() {
   const frame = useRef<HTMLIFrameElement>(null);
   const latest = useRef<Content | null>(null);
   latest.current = content;
+  const savedNow = useRef("");
+  savedNow.current = saved;
 
   useEffect(() => {
     loadFonts(["Manrope", "Cormorant Garamond"]);
     (async () => {
-      const session = await api<{ user: User | null }>("session");
+      const session = await api<{ user: User | null; events: MyEvent[] }>("session");
       if (!session.ok) { setError(session.message); return; }
-      if (!session.data.user) { window.location.replace("/login"); return; }
+      if (!session.data.user) {
+        try { sessionStorage.setItem(RESUME, window.location.search); } catch {}
+        window.location.replace("/login");
+        return;
+      }
+      const mine = session.data.events;
+      const asked = new URLSearchParams(window.location.search).get("event");
+      let last = 0;
+      try { last = Number(localStorage.getItem(LAST)); } catch {}
+      const chosen = mine.find((e) => e.slug === asked) ?? mine.find((e) => e.id === last) ?? mine[0];
+      if (asked && chosen && chosen.slug !== asked) setNotice(`The invitation /${asked} is not in this account (${session.data.user.email}). This is ${chosen.names}.`);
+      if (chosen) setOpenEvent(chosen.id);
+      setEvents(mine);
       setUser(session.data.user);
       const res = await api<WeddingData>("my/wedding");
       if (!res.ok) { setError(res.message); return; }
@@ -69,6 +101,16 @@ export default function Dashboard() {
       setSaved(JSON.stringify(res.data.content));
     })();
   }, []);
+
+  // Keep the open event in the address too (?event=sofia-debut), once there is more than one to tell apart.
+  const { id: openId, slug: openSlug } = info ?? {};
+  useEffect(() => {
+    if (!openId || !openSlug) return;
+    try { localStorage.setItem(LAST, String(openId)); } catch {}
+    const url = new URL(window.location.href);
+    if (events.length > 1) url.searchParams.set("event", openSlug); else url.searchParams.delete("event");
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+  }, [openId, openSlug, events.length]);
 
   const dirty = content !== null && JSON.stringify(content) !== saved;
   useEffect(() => {
@@ -136,9 +178,11 @@ export default function Dashboard() {
   // them off), the details reload so the "Not paid yet" banner goes away without reloading the page.
   const status = useRef<string | null>(null);
   const checkUnread = useCallback(async () => {
-    const r = await api<{ unread: number; status?: string }>("messages/unread");
+    const r = await api<{ unread: number; status?: string; elsewhere?: number }>("messages/unread");
+    if (r.status === 404) setError(r.message); // this event was deleted meanwhile
     if (!r.ok) return;
     setUnread(r.data.unread);
+    setElsewhere(r.data.elsewhere ?? 0);
     const next = r.data.status;
     if (next === undefined) return;
     if (status.current !== null && status.current !== next) {
@@ -158,7 +202,32 @@ export default function Dashboard() {
 
   // "(2) Your invitation" in the browser tab, so a new message is noticed from another tab.
   const baseTitle = useRef(document.title);
-  useEffect(() => { document.title = unread > 0 ? `(${unread}) ${baseTitle.current}` : baseTitle.current; }, [unread]);
+  const news = unread + elsewhere;
+  useEffect(() => { document.title = news > 0 ? `(${news}) ${baseTitle.current}` : baseTitle.current; }, [news]);
+
+  const refreshEvents = useCallback(async () => {
+    const r = await api<{ events: MyEvent[] }>("session");
+    if (r.ok && r.data.events.length) setEvents(r.data.events);
+  }, []);
+  /** Opens another event, or the page to add one. Saves first, then loads a fresh page, so nothing of one event can end up in another. */
+  async function leaveTo(url: string) {
+    while (busy.current) await new Promise((r) => window.setTimeout(r, 100));
+    if (JSON.stringify(latest.current) !== savedNow.current && !(await save())
+      && !(await confirmAction({ title: "Leave without saving?", body: "Your latest changes could not be saved. They will be lost.", ok: "Leave", danger: true }))) return;
+    setSaved(JSON.stringify(latest.current));
+    window.setTimeout(() => window.location.assign(url));
+  }
+
+  /** Another kind of event: unsaved typing is saved first, then the server swaps everything not yet changed. */
+  async function changeEvent(event: string) {
+    if (dirty && !(await save())) return "Your latest changes could not be saved, so nothing was switched. Try again.";
+    const res = await api<{ content: Content; trial: Trial | null }>("my/event", "PUT", { event });
+    if (!res.ok) return res.message;
+    setSaved(JSON.stringify(res.data.content));
+    setContent(res.data.content);
+    setInfo((i) => i && { ...i, trial: res.data.trial });
+    return "";
+  }
 
   async function logout() {
     if (dirty && !(await save()) && !(await confirmAction({ title: "Sign out without saving?", body: "Your latest changes could not be saved. They will be lost.", ok: "Sign out", danger: true }))) return;
@@ -169,8 +238,10 @@ export default function Dashboard() {
 
   if (!user || !info || !content) return <div className="dash d-loading"><p className={error ? "d-error" : ""} role="status">{error || "Opening your invitation…"}</p></div>;
   const edit: Edit = { content, set };
+  // The open event as it is on screen now, not as it was when the list was loaded.
+  const mine = events.map((e) => (e.id === info.id ? { ...e, slug: info.slug, event: content.event, names: fullName(content.names), paid: info.paid, unpaid: !!info.trial } : e));
   const tabs = user.isOwner
-    ? [...TABS, { id: "couples" as const, label: "All couples", Icon: Store }, { id: "messages" as const, label: "Messages", Icon: Inbox }, { id: "visits" as const, label: "Visitors", Icon: BarChart3 }, { id: "pricing" as const, label: "Price & payments", Icon: CreditCard }]
+    ? [...TABS, { id: "couples" as const, label: "All customers", Icon: Store }, { id: "messages" as const, label: "Messages", Icon: Inbox }, { id: "visits" as const, label: "Visitors", Icon: BarChart3 }, { id: "pricing" as const, label: "Price & payments", Icon: CreditCard }]
     : [...TABS, { id: "chat" as const, label: "Chat with us", Icon: MessageCircle }, ...(info.trial || info.paid || tab === "payment" ? [{ id: "payment" as const, label: "Payment", Icon: CreditCard }] : [])];
   const wide = ["home", "guests", "settings", "payment", "pricing", "couples", "chat", "messages", "visits"].includes(tab);
   const badges: Partial<Record<Tab, number>> = { couples: user.isOwner ? info.toReview : 0, chat: unread, messages: unread };
@@ -178,7 +249,8 @@ export default function Dashboard() {
   return (
     <div className={`dash d-shell ${wide ? "wide" : ""} ${tab === "couples" || tab === "pricing" || tab === "messages" || tab === "visits" ? "admin" : ""} ${tab === "chat" || tab === "messages" ? "chatting" : ""} ${previewOpen && !wide ? "previewing" : ""}`}>
       <header className="d-top">
-        <div className="d-who"><strong>{content.names.first} & {content.names.second}</strong><ShareLink slug={info.slug} /></div>
+        <div className="d-who">{user.isOwner ? <strong>{fullName(content.names)}</strong>
+          : <EventSwitcher events={mine} current={info.id} unread={elsewhere} onOpen={refreshEvents} onAdd={() => leaveTo("/create")} onPick={(e) => leaveTo(`/dashboard?event=${e.slug}`)} />}<ShareLink slug={info.slug} /></div>
         <div className="d-top-actions">
           <span className={`d-save-state ${failed.current && dirty ? "bad" : ""}`} role="status">
             {saving ? "Saving…" : !dirty ? <><Check size={14} /> Saved</> : failed.current ? "Not saved" : "Saving soon…"}
@@ -198,17 +270,19 @@ export default function Dashboard() {
       </nav>
       <main className="d-main">
         {error && <p className="d-error" role="alert">{error}</p>}
+        {notice && <p className="d-warning" role="status">{notice} <button type="button" className="d-link" onClick={() => setNotice("")}>OK</button></p>}
         {info.trial && <TrialBanner trial={info.trial} receipt={info.receipt} onPay={tab === "payment" ? undefined : () => { setTab("payment"); setPreviewOpen(false); }} />}
         {user.isOwner && info.toReview > 0 && tab !== "couples" && <p className="d-notice">{info.toReview === 1 ? "1 payment receipt is" : `${info.toReview} payment receipts are`} waiting for your approval. <button type="button" className="d-link" onClick={() => { setTab("couples"); setPreviewOpen(false); }}>Check now</button></p>}
         {info.suspended && <p className="d-error">Your invitation is switched off for guests. Please contact us.</p>}
         {tab !== "home" && <h2>{tabs.find((x) => x.id === tab)?.label}</h2>}
-        {tab === "home" && <Overview info={info} content={content} onChange={(next) => setInfo({ ...info, ...next })} go={(to) => { setTab(to as Tab); setPreviewOpen(false); }} />}
+        {tab === "home" && <Overview info={info} content={content} onChange={(next) => setInfo({ ...info, ...next })} go={(to) => { setTab(to as Tab); setPreviewOpen(false); }} onAdd={user.isOwner ? undefined : () => leaveTo("/create")} />}
         {tab === "basics" && <Basics edit={edit} timezones={info.timezones} />}
-        {tab === "design" && <Design edit={edit} fonts={info.fonts} />}
+        {tab === "design" && <Design edit={edit} fonts={info.fonts} show={show} />}
         {tab === "photos" && <Photos edit={edit} />}
         {tab === "sections" && <Sections edit={edit} show={show} />}
-        {tab === "guests" && <Guests slug={info.slug} onPay={info.trial ? () => { setTab("payment"); setPreviewOpen(false); } : undefined} />}
-        {tab === "settings" && <Settings info={info} hasPassword={user.hasPassword} onChange={(next) => setInfo({ ...info, ...next })} />}
+        {tab === "guests" && <Guests slug={info.slug} question={content.text.rsvpExtra} onPay={info.trial ? () => { setTab("payment"); setPreviewOpen(false); } : undefined} />}
+        {tab === "settings" && <Settings info={info} event={content.event} onEvent={changeEvent} hasPassword={user.hasPassword} onChange={(next) => setInfo({ ...info, ...next })} />}
+        {tab === "payment" && mine.length > 1 && <p className="d-notice">This payment is for <strong>{fullName(content.names)}</strong> ({eventOf(content.event).label}). Each of your events is paid separately.</p>}
         {tab === "payment" && !user.isOwner && <Payment trial={info.trial} paid={info.paid} receipt={info.receipt} onReceipt={(receipt) => setInfo((i) => i && { ...i, receipt })} onPaid={() => setInfo((i) => i && { ...i, trial: null, paid: true, receipt: null })} />}
         {tab === "pricing" && user.isOwner && <PricingSettings />}
         {tab === "visits" && user.isOwner && <Visitors />}
@@ -243,18 +317,21 @@ function Basics({ edit, timezones }: { edit: Edit; timezones: string[] }) {
   // What guests see when the wording boxes are empty.
   const auto = buildInvitation({ content: { ...c, date: { ...c.date, display: "", timeDisplay: "" } }, slug: "", sample: false }, true);
   const sameVenue = c.venue.ceremony === c.venue.reception;
+  const spec = eventOf(c.event);
+  const [firstPlace, secondPlace] = spec.venues ?? ["First", "Second"];
   return <>
     <section className="d-card">
-      <h3>Your names</h3>
+      <h3>{spec.second === "required" ? "Your names" : "Name"}</h3>
       <div className="d-pair">
-        <TextField label="First name" value={c.names.first} maxLength={60} onChange={(v) => set("names.first", v)} />
-        <TextField label="Partner's name" value={c.names.second} maxLength={60} onChange={(v) => set("names.second", v)} />
+        <TextField label={spec.names[0]} value={c.names.first} maxLength={60} onChange={(v) => set("names.first", v)} />
+        <TextField label={spec.names[1] ?? "Second name (optional)"} value={c.names.second} maxLength={60} onChange={(v) => set("names.second", v)}
+          hint={spec.second === "none" ? "For twins or a shared celebration." : undefined} />
       </div>
       <TextField label="Hashtag" value={c.hashtag} onChange={(v) => set("hashtag", v)} hint="Leave it blank to hide it." />
     </section>
     <section className="d-card">
       <h3>Date and time</h3>
-      <TextField label="Ceremony starts" type="datetime-local" value={c.date.local} onChange={(v) => set("date.local", v.slice(0, 16))}
+      <TextField label={spec.venues ? `${firstPlace} starts` : "Starts"} type="datetime-local" value={c.date.local} onChange={(v) => set("date.local", v.slice(0, 16))}
         hint={auto.startsAt === null ? "Not decided yet? Leave it empty: guests see “to be announced”." : <>
           <strong>{auto.dateText}, {auto.timeText}</strong> · {dayCount(daysUntil(auto.startsAt, c.date.timezone))}<br />The countdown and calendar button follow this. Replies close one day after.
         </>} />
@@ -268,11 +345,11 @@ function Basics({ edit, timezones }: { edit: Edit; timezones: string[] }) {
     </section>
     <section className="d-card">
       <h3>Venue</h3>
-      <Toggle label="Ceremony and reception are in the same place" checked={sameVenue}
-        onChange={(on) => set("venue", { ...c.venue, reception: on ? c.venue.ceremony : "Reception venue" })} />
-      <TextField label={sameVenue ? "Venue name" : "Ceremony venue"} value={c.venue.ceremony}
+      {(spec.venues || !sameVenue) && <Toggle label={`${firstPlace} and ${secondPlace.toLowerCase()} are in the same place`} checked={sameVenue}
+        onChange={(on) => set("venue", { ...c.venue, reception: on ? c.venue.ceremony : `${secondPlace} venue` })} />}
+      <TextField label={sameVenue ? "Venue name" : `${firstPlace} venue`} value={c.venue.ceremony}
         onChange={(v) => set("venue", { ...c.venue, ceremony: v, reception: sameVenue ? v : c.venue.reception, name: sameVenue || c.venue.name === c.venue.ceremony ? v : c.venue.name })} />
-      {!sameVenue && <TextField label="Reception venue" value={c.venue.reception} onChange={(v) => set("venue.reception", v)} />}
+      {!sameVenue && <TextField label={`${secondPlace} venue`} value={c.venue.reception} onChange={(v) => set("venue.reception", v)} />}
       {!sameVenue && <TextField label="Place shown on the map" value={c.venue.name} onChange={(v) => set("venue.name", v)} />}
       <TextField label="Address" value={c.venue.address} onChange={(v) => set("venue.address", v)} hint="Adds the map and the directions button." />
       <TextField label="Dress code" value={c.dressCode} onChange={(v) => set("dressCode", v)} />
@@ -292,9 +369,10 @@ function Fold({ title, open = false, children }: { title: string; open?: boolean
   );
 }
 
-function Design({ edit, fonts }: { edit: Edit; fonts: Fonts }) {
+function Design({ edit, fonts, show }: { edit: Edit; fonts: Fonts; show: (id: string) => void }) {
   const { content: c, set } = edit;
   const t = c.theme;
+  const drawn = c.style.scene !== "cinema"; // these lay out their own first screen, story and background
   const tooFaint = [
     [contrast(t.text, t.background), "Text on your background"], [contrast(t.accentLight, t.background), "Highlights on your background"], [contrast(t.ink, t.paper), "Text on the card"],
   ].filter(([ratio]) => (ratio as number) < 4.5).map(([, name]) => name);
@@ -309,17 +387,28 @@ function Design({ edit, fonts }: { edit: Edit; fonts: Fonts }) {
       <h3>Complete looks</h3>
       <p className="d-hint">One tap sets the colors, fonts, logo and style together. Your words, photos and own logo stay. You can still change anything below.</p>
       <div className="d-looks">
-        {LOOKS.map((l) => {
+        {/* The design made for this event first */}
+        {[...LOOKS].sort((a, b) => Number(b.event === c.event) - Number(a.event === c.event)).map((l) => {
           const { colors } = PALETTES.find((p) => p.name === l.palette)!;
           return (
             <button key={l.name} type="button" style={{ background: colors.background, color: colors.text }}
-              onClick={() => { setBefore((b) => b ?? { theme: c.theme, style: c.style }); apply({ theme: { ...colors, ...l.fonts }, style: { ...starter.style, ...l.style } }); }}>
+              onClick={() => { setBefore((b) => b ?? { theme: c.theme, style: c.style }); apply({ theme: { ...colors, ...l.fonts }, style: { ...starter.style, scene: c.style.scene, ...l.style } }); }}>
               <strong style={{ color: colors.accentLight, fontFamily: `'${l.fonts.script}', cursive` }}>{monogramText({ ...c, monogram: "" })}</strong><small>{l.name}</small>
             </button>
           );
         })}
       </div>
       {before && <button type="button" className="d-button" onClick={() => { apply(before); setBefore(null); }}><Undo2 size={15} /> Go back to my design</button>}
+    </section>
+    <section className="d-card">
+      <StyleField name="scene" edit={edit} hint="What guests travel through as they scroll. Your words, photos and colors stay the same." />
+    </section>
+    <section className="d-card">
+      <h3>Photo gallery</h3>
+      <p className="d-hint">How your photos move. Tap one and the preview jumps to it. Guests can tap any photo to see it full screen.</p>
+      {!c.sections.some((s) => s.id === "gallery" && s.on) && <p className="d-warning">Your photo gallery is switched off. Turn it on under Text & sections.</p>}
+      {window.matchMedia("(prefers-reduced-motion: reduce)").matches && <p className="d-notice">Animations are turned off on this device, so these stay still here. Press play under the gallery to see it move. Guests see it moving by itself.</p>}
+      <GalleryField edit={edit} onPick={() => show("gallery")} />
     </section>
     <Fold title="Ready-made palettes">
       <div className="d-palettes">
@@ -358,14 +447,14 @@ function Design({ edit, fonts }: { edit: Edit; fonts: Fonts }) {
       <p className="d-hint">A PNG with a transparent background looks best.</p>
     </Fold>
     <Fold title="Text style">
+      {drawn || <StyleField name="hero" edit={edit} />}
       <StyleField name="names" edit={edit} />
       <StyleField name="size" edit={edit} />
-      <StyleField name="align" edit={edit} />
+      {drawn || <StyleField name="align" edit={edit} />}
     </Fold>
     <Fold title="Photo style">
       <StyleField name="look" edit={edit} />
-      <StyleField name="shade" edit={edit} />
-      <StyleField name="gallery" edit={edit} />
+      {drawn || <StyleField name="shade" edit={edit} />}
     </Fold>
     <Fold title="Shapes">
       <StyleField name="corners" edit={edit} />
@@ -377,7 +466,7 @@ function Design({ edit, fonts }: { edit: Edit; fonts: Fonts }) {
       <StyleField name="falling" edit={edit} />
       <StyleField name="motion" edit={edit} hint="Open your invitation link to see this one. The preview shows everything at once." />
       <Toggle label="Opening screen" hint="Guests tap a button to open the invitation" checked={c.effects.gate} onChange={(v) => set("effects.gate", v)} />
-      <Toggle label="Floating gold dust" checked={c.effects.dust} onChange={(v) => set("effects.dust", v)} />
+      {drawn || <Toggle label="Floating gold dust" checked={c.effects.dust} onChange={(v) => set("effects.dust", v)} />}
       <Toggle label="Move with the phone or mouse" checked={c.effects.tilt} onChange={(v) => set("effects.tilt", v)} />
     </Fold>
   </>;
@@ -389,14 +478,14 @@ function Photos({ edit }: { edit: Edit }) {
   list.current = c.photos;
   const save = (photos: ContentPhoto[]) => { list.current = photos; set("photos", photos); };
   const change = (i: number, next: Partial<ContentPhoto>) => save(c.photos.map((p, j) => (j === i ? { ...p, ...next } : p)));
-  const starters = c.photos.some((p) => p.src.startsWith("/images/starter/"));
+  const starters = c.photos.some((p) => isSamplePhoto(p.src));
   return <>
     <section className="d-card">
       <h3>Photos</h3>
       <p className="d-hint">Tap a photo where your faces are, so phones never crop you out. Up to 40 photos; 6 to 12 look best.</p>
       <UploadButton kind="photo" label="Add photos" multiple onDone={(f) => {
-        // The first real photo replaces the sample couple.
-        const keep = list.current.filter((p) => !p.src.startsWith("/images/starter/"));
+        // The first real photo replaces the sample pictures.
+        const keep = list.current.filter((p) => !isSamplePhoto(p.src));
         if (keep.length < 40) save([...keep, { src: f.src, label: "", width: f.width ?? 1600, height: f.height ?? 1067, x: 0.5, y: 0.4, backdrop: true, gallery: true }]);
       }} />
       {starters && <p className="d-hint">These are AI-made sample photos. They disappear when you add your first photo.</p>}
@@ -431,7 +520,7 @@ function Photos({ edit }: { edit: Edit }) {
     </Fold>
     <Fold title="Link preview">
       <p className="d-hint">What people see when you send your link on Messenger or Facebook.</p>
-      <TextField label="Title" value={c.text.shareTitle} placeholder={`${c.names.first} & ${c.names.second} | Our Wedding`} onChange={(v) => set("text.shareTitle", v)} />
+      <TextField label="Title" value={c.text.shareTitle} placeholder={eventHeading(c, "title")} onChange={(v) => set("text.shareTitle", v)} />
       <TextField label="Description" area value={c.text.shareDescription} placeholder="You're invited to celebrate with us" maxLength={300} onChange={(v) => set("text.shareDescription", v)} />
       {c.media.shareImage && <div className="d-logo"><img src={c.media.shareImage} alt="Link preview" /><button type="button" className="d-button" onClick={() => set("media.shareImage", "")}><Trash2 size={15} /> Use my first photo</button></div>}
       <UploadButton kind="photo" label="Choose a picture" onDone={(f) => set("media.shareImage", f.src)} />
@@ -459,7 +548,7 @@ function Sections({ edit, show }: { edit: Edit; show: (id: string) => void }) {
         <NumberField label="Most guests per reply (without a personal link)" value={c.rsvp.openMaxGuests} min={1} max={20} onChange={(v) => set("rsvp.openMaxGuests", v)} />
       </>}
       {g.lists?.map((l) => <ListEditor key={l.path} spec={l} edit={edit} />)}
-      {g.main !== undefined && g.fields.length > g.main && (
+      {g.main !== undefined && g.fields.length > g.main && (g.id !== "gallery" || c.style.gallery === "ring") && ( // the rest of its words are the 3D camera's
         <details className="d-more">
           <summary>More wording <small>labels, buttons and rarely seen messages</small></summary>
           <Fields specs={g.fields.slice(g.main)} edit={edit} />
@@ -471,7 +560,7 @@ function Sections({ edit, show }: { edit: Edit; show: (id: string) => void }) {
     <p className="d-hint">Open a section to change its words; the preview jumps to it. Use the arrows to reorder, and the switch to hide one.</p>
     <div className="d-section">{<div className="d-section-head">{head(OPENING)}</div>}{body(OPENING)}</div>
     {c.sections.map((s, i) => {
-      const g = SECTION_GROUPS[s.id as SectionId];
+      const g = sectionGroup(s.id as SectionId, c.event);
       return (
         <div key={s.id} className={`d-section ${s.on ? "" : "off"}`}>
           <div className="d-section-head">
@@ -487,9 +576,16 @@ function Sections({ edit, show }: { edit: Edit; show: (id: string) => void }) {
   </>;
 }
 
-function Settings({ info, hasPassword, onChange }: { info: WeddingData; hasPassword: boolean; onChange: (next: Partial<WeddingData>) => void }) {
+function Settings({ info, event, onEvent, hasPassword, onChange }: { info: WeddingData; event: string; onEvent: (event: string) => Promise<string>; hasPassword: boolean; onChange: (next: Partial<WeddingData>) => void }) {
   const [slug, setSlug] = useState(info.slug);
   const [note, setNote] = useState({ ok: true, text: "" });
+  const [eventNote, setEventNote] = useState({ ok: true, text: "" });
+  async function switchEvent(to: string) {
+    if (to === event || !(await confirmAction({ title: `Change this to a ${EVENTS[to].noun} invitation?`, ok: "Change event",
+      body: "Sample words, sample photos and design you have not touched switch to the new event. Names, date, venue and everything you typed stay." + (info.trial ? " If the new event has another price, that one applies." : "") }))) return;
+    const problem = await onEvent(to);
+    setEventNote({ ok: !problem, text: problem || `This is now a ${EVENTS[to].noun} invitation.` });
+  }
   const [passwordNote, setPasswordNote] = useState({ ok: true, text: "" });
   async function update(body: object, done: string) {
     const res = await api<{ slug: string; published: boolean }>("my/settings", "PUT", body);
@@ -516,6 +612,12 @@ function Settings({ info, hasPassword, onChange }: { info: WeddingData; hasPassw
       <Toggle label="Guests can open the invitation" hint="Off: only you can see it" checked={info.published} onChange={(published) => update({ published }, published ? "Your invitation is online." : "Your invitation is hidden from guests.")} />
       {note.text && <p className={note.ok ? "d-notice" : "d-error"} role="status">{note.text}</p>}
     </section>
+    {!info.isSample && <section className="d-card">
+      <h3>Kind of event</h3>
+      <p className="d-hint">Picked the wrong one? Change it here.</p>
+      <div className="d-choice"><div>{Object.entries(EVENTS).map(([id, e]) => <button key={id} type="button" aria-pressed={id === event} onClick={() => switchEvent(id)}>{e.label}</button>)}</div></div>
+      {eventNote.text && <p className={eventNote.ok ? "d-notice" : "d-error"} role="status">{eventNote.text}</p>}
+    </section>}
     {hasPassword && <section className="d-card">
       <h3>Password</h3>
       <form onSubmit={password}>
@@ -528,13 +630,13 @@ function Settings({ info, hasPassword, onChange }: { info: WeddingData; hasPassw
   </>;
 }
 
-type Couple = { id: number; slug: string; names: string; email: string; date: string; replies: number; published: boolean; suspended: boolean; isSample: boolean; plan: string; createdAt: string; updatedAt: string; phone: string; address: string; paid: boolean; trial: Trial | null; receipt: ToReview | null; payment: { id: number; amount: number; paidAt: string; hasReceipt: boolean; reference: string | null } | null; interest: { percent: number; done: string[]; missing: string[] } };
+type Couple = { id: number; account: string; accountEvents: number; event: string; slug: string; names: string; email: string; date: string; replies: number; published: boolean; suspended: boolean; isSample: boolean; plan: string; createdAt: string; updatedAt: string; phone: string; address: string; paid: boolean; trial: Trial | null; receipt: ToReview | null; payment: { id: number; amount: number; paidAt: string; hasReceipt: boolean; reference: string | null } | null; interest: { percent: number; done: string[]; missing: string[] } };
 type CoupleShow = "all" | "receipt" | "unpaid" | "interested" | "paid" | "off";
 /** Unpaid, but already made at least half of the invitation their own: the couples worth a message. */
 const INTERESTED = 50;
 const COUPLE_SHOW: [CoupleShow, string][] = [["all", "All"], ["receipt", "Receipts to approve"], ["unpaid", "Not paid"], ["interested", "Interested, not paid"], ["paid", "Paid"], ["off", "Switched off"]];
 type CoupleSort = "attention" | "interest" | "recent" | "newest" | "oldest" | "wedding" | "name";
-const COUPLE_SORT: [CoupleSort, string][] = [["attention", "Needs you first"], ["interest", "Most interested"], ["recent", "Last changed"], ["newest", "Newest sign-ups"], ["oldest", "Oldest sign-ups"], ["wedding", "Wedding date, soonest"], ["name", "Name, A to Z"]];
+const COUPLE_SORT: [CoupleSort, string][] = [["attention", "Needs you first"], ["interest", "Most interested"], ["recent", "Last changed"], ["newest", "Newest sign-ups"], ["oldest", "Oldest sign-ups"], ["wedding", "Event date, soonest"], ["name", "Name, A to Z"]];
 const PER_PAGE = 20;
 const RECEIPTS_SHOWN = 5;
 const joined = new Intl.DateTimeFormat("en-PH", { month: "short", day: "numeric", year: "numeric" });
@@ -634,8 +736,9 @@ function Couples({ onCount }: { onCount: (toReview: number) => void }) {
     run(c, `owner/weddings/${c.id}`, "PUT", { suspended: !c.suspended });
   }
   async function remove(c: Couple) {
+    const others = c.accountEvents - 1;
     if (!(await confirmAction({ title: `Delete ${c.names} for good?`, danger: true, ok: "Delete everything", type: c.slug,
-      body: `This removes their account, the invitation at /${c.slug}, every guest link and reply, payments and receipts, chat messages, and all uploaded photos, music and logos. It cannot be undone.` }))) return;
+      body: `${others ? `Their account and ${others === 1 ? "other event stay" : `${others} other events stay`}. This removes` : "This removes their account,"} the invitation at /${c.slug}, every guest link and reply, payments and receipts, chat messages, and all uploaded photos, music and logos. It cannot be undone.` }))) return;
     run(c, `owner/weddings/${c.id}`, "DELETE");
   }
   async function markPaid(c: Couple) {
@@ -647,15 +750,15 @@ function Couples({ onCount }: { onCount: (toReview: number) => void }) {
     top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  if (list === null) return <p className={error ? "d-error" : "d-hint"} role="status">{error || "Loading couples…"}</p>;
+  if (list === null) return <p className={error ? "d-error" : "d-hint"} role="status">{error || "Loading customers…"}</p>;
   const couples = list.filter((c) => !c.isSample);
   const waiting = list.filter((c) => c.receipt).sort((a, b) => a.receipt!.id - b.receipt!.id);
   const stats: [string, number][] = [
-    ["Couples", couples.length], ["Paid", couples.filter((c) => c.paid).length],
+    ["Customers", new Set(couples.map((c) => c.email)).size], ["Paid", couples.filter((c) => c.paid).length],
     ["Not paid", couples.filter((c) => c.trial && !c.receipt).length], ["Receipts to approve", waiting.length],
   ];
   const q = foldText(query.trim());
-  const searched = list.filter((c) => !q || foldText([c.names, c.slug, c.email, c.phone, c.address].join(" ")).includes(q));
+  const searched = list.filter((c) => !q || foldText([c.names, c.account, c.slug, eventOf(c.event).label, c.email, c.phone, c.address].join(" ")).includes(q));
   const shown = searched.filter((c) => inGroup(c, showing)).sort((a, b) => Number(a.isSample) - Number(b.isSample) || SORTERS[sort](a, b)); // the sample always last
   const pages = Math.max(1, Math.ceil(shown.length / PER_PAGE));
   const at = Math.min(page, pages - 1);
@@ -680,7 +783,7 @@ function Couples({ onCount }: { onCount: (toReview: number) => void }) {
     )}
     <div className="d-card d-filter" ref={top}>
       <div className="d-couple-tools">
-        <div className="d-search"><Search size={17} aria-hidden="true" /><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, email or phone" aria-label="Find a couple" /></div>
+        <div className="d-search"><Search size={17} aria-hidden="true" /><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, event, email or phone" aria-label="Find a customer" /></div>
         <label className="d-sort"><span>Order</span>
           <select value={sort} onChange={(e) => setSort(e.target.value as CoupleSort)}>{COUPLE_SORT.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select>
         </label>
@@ -691,25 +794,26 @@ function Couples({ onCount }: { onCount: (toReview: number) => void }) {
     </div>
     <section className="d-card">
       {error && <p className="d-error" role="alert">{error}</p>}
-      {shown.length === 0 ? <p className="d-hint">{list.length ? "No couples match." : "No couples yet."}</p> : <>
+      {shown.length === 0 ? <p className="d-hint">{list.length ? "No customers match." : "No customers yet."}</p> : <>
         <p className="d-hint" role="status">{shown.length > PER_PAGE ? `Showing ${at * PER_PAGE + 1} to ${at * PER_PAGE + onPage.length} of ${shown.length}` : `${shown.length} ${shown.length === 1 ? "invitation" : "invitations"}`}</p>
         <ul className="d-rows d-couples">
           {/* On a laptop or PC this is a table: one column per kind of detail. On a phone each couple is a stacked card. */}
-          <li className="d-couples-head" aria-hidden="true"><span>Couple</span><span>Contact</span><span>Made their own</span><span>Dates</span><span>Replies</span><span /></li>
+          <li className="d-couples-head" aria-hidden="true"><span>Customer</span><span>Contact</span><span>Made their own</span><span>Dates</span><span>Replies</span><span /></li>
           {onPage.map((c) => (
             <li key={c.id}>
               <div className="d-c-who">
                 <div className="d-couple-head"><strong>{c.names}</strong><CoupleStatus c={c} /></div>
-                <small><a href={`/${c.slug}`} target="_blank" rel="noopener">/{c.slug} <ExternalLink size={12} aria-hidden="true" /></a>{!c.suspended && !c.published && " · Hidden by the couple"}</small>
+                <small><a href={`/${c.slug}`} target="_blank" rel="noopener">/{c.slug} <ExternalLink size={12} aria-hidden="true" /></a>{!c.suspended && !c.published && " · Hidden by the customer"}</small>
               </div>
               <div className="d-c-contact">
+                {c.accountEvents > 1 && <small>{c.account}: {c.accountEvents} events</small>}
                 <small><a href={`mailto:${c.email}`}>{c.email}</a></small>
                 {c.phone && <small><a href={`tel:${c.phone.replace(/[^0-9+]/g, "")}`}>{c.phone}</a></small>}
                 {c.address && <small>{c.address}</small>}
               </div>
               <div className="d-c-interest">{c.isSample ? <small>Sample</small> : <InterestBar c={c} />}</div>
               <div className="d-c-dates">
-                <small>{c.date ? `Wedding ${c.date.slice(0, 10)}` : "No wedding date yet"}</small>
+                <small>{c.date ? `${eventOf(c.event).label} ${c.date.slice(0, 10)}` : `${eventOf(c.event).label}, no date yet`}</small>
                 <small>Signed up {joined.format(new Date(c.createdAt))}</small>
                 {!c.isSample && <small>Last change {joined.format(new Date(c.updatedAt))}</small>}
                 {c.trial?.endsAt && !c.receipt && <small className="d-bad-text">Deleted {deleteDate(c.trial.endsAt)} if not paid</small>}

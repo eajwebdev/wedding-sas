@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { Check, Minus, Pencil, Plus, Send } from "lucide-react";
 import { useInvitation } from "@/lib/content";
 
-type Reply = { attendance: "yes" | "no"; guestCount: number; phone: string; message: string };
+type Reply = { attendance: "yes" | "no"; guestCount: number; phone: string; message: string; answer: string };
 /** A personal invite (/<slug>?invite=CODE): the name and seats come from the dashboard, and `reply` is the guest's last answer. */
 export type InviteInfo = { code: string; name: string; seats: number; reply: Reply | null };
 type RsvpResult = { state: "idle" | "loading" | "saved" | "error"; message: string };
@@ -18,6 +18,9 @@ export default function RsvpForm({ invite }: { invite: InviteInfo | null }) {
   const [attendance, setAttendance] = useState<"yes" | "no">(reply?.attendance ?? "yes");
   const [guests, setGuests] = useState(Math.min(maxGuests, Math.max(1, reply?.guestCount ?? 1)));
   const [result, setResult] = useState<RsvpResult>({ state: reply ? "saved" : "idle", message: "" });
+  // The host's own question (allergies, shirt size, boy or girl): choices one per line, or a text box when there are none.
+  const choices = t.rsvpChoices.split("\n").map((c) => c.trim()).filter(Boolean);
+  const [answer, setAnswer] = useState(reply?.answer ?? "");
   const [closed, setClosed] = useState(false);
   useEffect(() => setClosed(endsAt !== null && Date.now() > endsAt), [endsAt]);
 
@@ -32,6 +35,7 @@ export default function RsvpForm({ invite }: { invite: InviteInfo | null }) {
       guests: attendance === "yes" ? guests : 0,
       phone: String(data.get("phone") ?? "").trim(),
       message: String(data.get("message") ?? "").trim(),
+      answer: t.rsvpExtra && attendance === "yes" ? answer.trim() : "",
       website: String(data.get("website") ?? ""),
     };
     if (payload.guestName.length < 2) {
@@ -52,9 +56,9 @@ export default function RsvpForm({ invite }: { invite: InviteInfo | null }) {
         method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload),
       });
       if (response.ok) {
-        setReply({ attendance, guestCount: payload.guests, phone: payload.phone, message: payload.message });
+        setReply({ attendance, guestCount: payload.guests, phone: payload.phone, message: payload.message, answer: payload.answer });
         setResult({ state: "saved", message: sample ? "This is a sample, so nothing was sent." : attendance === "yes" ? t.rsvpYesMessage : t.rsvpNoMessage });
-        if (!invite) form.reset();
+        if (!invite) { form.reset(); setAnswer(""); }
       } else if (response.status === 403) {
         setClosed(true);
       } else {
@@ -122,6 +126,25 @@ export default function RsvpForm({ invite }: { invite: InviteInfo | null }) {
           </div>
         </div>
       )}
+
+      {attendance === "yes" && t.rsvpExtra && (choices.length > 0 ? (
+        <fieldset className="field">
+          <legend className="form-label">{t.rsvpExtra}</legend>
+          <div className="segmented compact">
+            {choices.map((c) => (
+              <label key={c} className={answer === c ? "segment selected" : "segment"}>
+                <input type="radio" name="answer" value={c} checked={answer === c} onChange={() => setAnswer(c)} />
+                <span className="segment-dot" aria-hidden="true" />{c}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : (
+        <div className="field">
+          <label className="form-label" htmlFor="answer">{t.rsvpExtra}</label>
+          <input id="answer" type="text" maxLength={200} value={answer} onChange={(e) => setAnswer(e.target.value)} />
+        </div>
+      ))}
 
       <div className="field">
         <label className="form-label" htmlFor="phone">{t.rsvpPhone}</label>

@@ -1,4 +1,5 @@
 {
+  "event": "wedding",
   "names": { "first": "Your Name", "second": "Partner" },
   "logo": "",
   "monogram": "",
@@ -20,7 +21,7 @@
     "script": "Great Vibes"
   },
   "style": {
-    "frame": "ornate", "letters": "swash", "names": "classic", "size": "normal", "align": "sides",
+    "scene": "cinema", "hero": "centered", "frame": "ornate", "letters": "swash", "names": "classic", "size": "normal", "align": "sides",
     "look": "original", "shade": "balanced", "gallery": "ring",
     "corners": "round", "cards": "glass", "paper": "classic", "countdown": "boxes",
     "falling": "none", "motion": "rise"
@@ -37,7 +38,9 @@
     { "id": "gallery", "on": true },
     { "id": "gifts", "on": true },
     { "id": "notes", "on": true },
-    { "id": "rsvp", "on": true }
+    { "id": "rsvp", "on": true },
+    { "id": "people", "on": false },
+    { "id": "facts", "on": false }
   ],
   "text": {
     "gateEyebrow": "You are cordially invited",
@@ -85,6 +88,12 @@
     "programEyebrow": "Program of events",
     "programTitle": "The order\nof *our day.*",
 
+    "peopleEyebrow": "Standing with us",
+    "peopleTitle": "Our\n*entourage.*",
+
+    "factsEyebrow": "Us, in short",
+    "factsTitle": "A few\n*little facts.*",
+
     "motifEyebrow": "Color motif & attire",
     "motifTitle": "Gold &\n*royal blue.*",
 
@@ -116,6 +125,8 @@
     "rsvpPhone": "Mobile number (optional)",
     "rsvpMessage": "A note for us (optional)",
     "rsvpMessageHint": "Leave a little message of love…",
+    "rsvpExtra": "",
+    "rsvpChoices": "",
     "rsvpButton": "Send my response",
     "rsvpUpdateButton": "Update my response",
     "rsvpChange": "Change my response",
@@ -182,6 +193,16 @@
     "attire": [ { "role": "Principal sponsors / Guests", "detail": "Formal to semi-formal attire in any shade of blue." } ],
     "avoid": "Kindly avoid white. We'd love to save it for the bride."
   },
+  "people": [
+    { "title": "Principal sponsors", "note": "Our second parents", "icon": "rings", "names": "Add a name\nAdd a name" },
+    { "title": "Best man & maid of honor", "note": "", "icon": "heart", "names": "Add a name\nAdd a name" },
+    { "title": "Bridesmaids & groomsmen", "note": "", "icon": "flower", "names": "Add a name\nAdd a name" }
+  ],
+  "facts": [
+    { "value": "2019", "label": "the year we met" },
+    { "value": "3", "label": "cities we called home" },
+    { "value": "1", "label": "yes" }
+  ],
   "gifts": {
     "intro": "Your presence on our wedding day is the greatest gift of all. Should you wish to bless us further, here are a few ideas.",
     "items": [

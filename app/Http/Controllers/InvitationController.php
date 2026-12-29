@@ -4,22 +4,53 @@ namespace App\Http\Controllers;
 
 use App\Models\Wedding;
 use App\Support\Billing;
+use App\Support\Events;
 use App\Support\WeddingContent;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
 
-/** The pages guests open: the sample at / and each couple's invitation at /<slug>. */
+/** The home page, a sample of every kind of event at /samples/<event>, and each customer's invitation at /<slug>. */
 class InvitationController extends Controller
 {
-    /** The sample the site owner edits, or the built-in one before `php artisan db:seed` has run. */
-    public function sample(): View
+    /** Every kind of event, each shown in the colors, fonts and words of its own sample. */
+    public function home(): View
     {
         Billing::purgeSoon();
-        $wedding = Wedding::sample();
+        $events = [];
+        foreach (Events::all() as $id => $spec) {
+            $sample = $this->sampleContent($id);
+            $events[] = [
+                'id' => $id, 'label' => $spec['label'], 'noun' => $spec['noun'], 'pitch' => $spec['pitch'], 'features' => $spec['features'],
+                'theme' => $sample['theme'], 'hero' => $sample['style']['hero'], 'names' => $sample['names'], 'heroLabel' => $sample['text']['heroLabel'],
+                'date' => WeddingContent::dateDisplay($sample), 'place' => $sample['venue']['name'],
+                'offer' => Billing::offer($id),
+                'photo' => array_intersect_key($sample['photos'][0] ?? ['src' => $spec['image'], 'x' => 0.5, 'y' => 0.5], ['src' => 1, 'x' => 1, 'y' => 1]),
+            ];
+        }
 
-        return $this->page($wedding?->fullContent() ?? WeddingContent::sample(), $wedding->slug ?? '', true, url('/'), offer: Billing::offer());
+        return view('app', [
+            'page' => 'landing',
+            'title' => 'Online invitations for weddings, debuts, birthdays and christenings',
+            'description' => 'Make an invitation website for any celebration. Guests get the map, the program and a reply button in one link. Free to try.',
+            'image' => url('/images/events/og.jpg'), 'url' => url('/'), 'background' => '#ffffff', 'index' => true,
+            'data' => ['events' => $events, 'days' => Billing::mode() !== '' ? Billing::trialDays() : null],
+        ]);
+    }
+
+    public function sample(string $event): View
+    {
+        abort_unless(in_array($event, Events::ids(), true), 404);
+        $wedding = $event === Events::DEFAULT ? Wedding::sample() : null;
+
+        return $this->page($this->sampleContent($event), $wedding->slug ?? '', true, url("/samples/{$event}"), offer: Billing::offer($event));
+    }
+
+    /** The site owner edits the wedding sample in their dashboard; the others, and a site not seeded yet, use the built-in ones. */
+    private function sampleContent(string $event): array
+    {
+        return ($event === Events::DEFAULT ? Wedding::sample()?->fullContent() : null) ?? WeddingContent::sample($event);
     }
 
     public function show(Request $request, string $slug): View
@@ -46,14 +77,13 @@ class InvitationController extends Controller
     /** `$offer`: the price and any sale, shown to visitors of the sample so they know what their own will cost. */
     private function page(array $content, string $slug, bool $sample, string $url, ?array $trial = null, ?array $offer = null): View
     {
-        $title = WeddingContent::title($content);
         $when = WeddingContent::dateDisplay($content);
         $place = $content['venue']['name'] ?: $content['venue']['ceremony'];
-        $image = $content['media']['shareImage'] ?: ($content['photos'][0]['src'] ?? '/images/starter/hand-in-hand.jpg');
+        $image = $content['media']['shareImage'] ?: ($content['photos'][0]['src'] ?? Events::get($content['event'])['image']);
 
         return view('app', [
             'page' => 'home',
-            'title' => $content['text']['shareTitle'] ?: "{$title} | Our Wedding",
+            'title' => $content['text']['shareTitle'] ?: WeddingContent::heading($content, 'title'),
             'description' => $content['text']['shareDescription']
                 ?: "You're invited to celebrate with us".($when ? " on {$when}" : '').($place ? " at {$place}" : '').'.',
             'image' => url($image),
@@ -78,12 +108,12 @@ class InvitationController extends Controller
             $value,
         );
         $place = implode(', ', array_filter([$content['venue']['name'] ?: $content['venue']['ceremony'], $content['venue']['address']]));
-        $names = WeddingContent::title($content);
+        $name = WeddingContent::heading($content, 'calendar');
 
         $lines = [
             'BEGIN:VCALENDAR',
             'VERSION:2.0',
-            'PRODID:-//Wedding Invitations//EN',
+            'PRODID:-//Event Invitations//EN',
             'CALSCALE:GREGORIAN',
             'METHOD:PUBLISH',
             'BEGIN:VEVENT',
@@ -91,8 +121,8 @@ class InvitationController extends Controller
             'DTSTAMP:'.$stamp(CarbonImmutable::now('UTC')),
             'DTSTART:'.$stamp($start),
             'DTEND:'.$stamp($end),
-            'SUMMARY:'.$escape("{$names}'s Wedding"),
-            'DESCRIPTION:'.$escape("Celebrate {$names}'s wedding with us. ".url($slug)),
+            'SUMMARY:'.$escape($name),
+            'DESCRIPTION:'.$escape("You're invited: {$name}. ".url($slug)),
             'LOCATION:'.$escape($place),
             'STATUS:CONFIRMED',
             'END:VEVENT',
@@ -104,7 +134,7 @@ class InvitationController extends Controller
 
         return response(implode("\r\n", $lines)."\r\n", 200, [
             'Content-Type' => 'text/calendar; charset=utf-8',
-            'Content-Disposition' => "{$disposition}; filename=\"{$slug}-wedding.ics\"",
+            'Content-Disposition' => "{$disposition}; filename=\"{$slug}.ics\"",
             'Cache-Control' => 'no-cache',
             'Vary' => 'User-Agent',
         ]);

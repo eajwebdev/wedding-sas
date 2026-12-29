@@ -1,4 +1,5 @@
 import type { Content, Theme } from "./content";
+import { EVENTS } from "./events";
 
 const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const toHex = (rgb: number[]) => `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
@@ -63,7 +64,7 @@ const FONT_SPECS: Record<string, string> = {
   "Elsie Swash Caps": "wght@400;900", // the initials in the logo
 };
 const SANS_SPEC = "wght@300;400;500;600;700";
-const singleWeight = ["Marcellus", "Italiana", "Great Vibes", "Parisienne", "Alex Brush", "Allura", "Pinyon Script", "Sacramento", "Prata", "Gilda Display", "Italianno", "Petit Formal Script", "Monsieur La Doulaise", "Rouge Script"];
+const singleWeight = ["Marcellus", "Italiana", "Great Vibes", "Parisienne", "Alex Brush", "Allura", "Pinyon Script", "Sacramento", "Prata", "Gilda Display", "Italianno", "Petit Formal Script", "Monsieur La Doulaise", "Rouge Script", "Pacifico"];
 
 const fontSheets = new Map<string, Promise<void>>();
 /** Loads Google fonts once each. One link per font, so a problem with one can't take the others down. Resolves when the browser knows them. */
@@ -113,16 +114,28 @@ export const PALETTES: { name: string; colors: Colors }[] = [
 ];
 
 type Fonts = Pick<Theme, "serif" | "sans" | "script">;
+/** The design every kind of event starts with, offered to all of them. */
+const EVENT_DESIGNS = Object.entries(EVENTS).filter(([id]) => id !== "wedding");
+const DESIGN_NAMES: Record<string, string> = {
+  debut: "Rose gold ballroom", birthday: "Garden lights", kids: "Balloon sky", christening: "White dove", anniversary: "Golden years",
+  graduation: "Caps & gold", babyshower: "Pastel clouds", party: "Lantern night",
+};
+PALETTES.push(...EVENT_DESIGNS.map(([id, e]) => {
+  const { serif: _serif, sans: _sans, script: _script, ...colors } = e.theme;
+  return { name: DESIGN_NAMES[id], colors };
+}));
+
 /** One-tap designs: a palette, fonts and only the style choices that differ from the starter's. */
-export const LOOKS: { name: string; palette: string; fonts: Fonts; style: Partial<Content["style"]> }[] = [
+export const LOOKS: { name: string; palette: string; fonts: Fonts; style: Partial<Content["style"]>; event?: string }[] = [
+  ...EVENT_DESIGNS.map(([id, e]) => ({ name: DESIGN_NAMES[id], palette: DESIGN_NAMES[id], fonts: { serif: e.theme.serif, sans: e.theme.sans, script: e.theme.script }, style: e.style, event: id })),
   { name: "Golden night", palette: "Champagne night", fonts: { serif: "Cormorant Garamond", sans: "Manrope", script: "Great Vibes" }, style: {} },
-  { name: "Garden romance", palette: "Sage garden", fonts: { serif: "Playfair Display", sans: "Jost", script: "Parisienne" }, style: { frame: "laurel", letters: "title", falling: "petals", paper: "arch", cards: "solid", motion: "fade", gallery: "swipe" } },
+  { name: "Garden romance", palette: "Sage garden", fonts: { serif: "Playfair Display", sans: "Jost", script: "Parisienne" }, style: { frame: "laurel", letters: "title", falling: "petals", paper: "arch", cards: "solid", motion: "fade", gallery: "line" } },
   { name: "Black tie", palette: "Black & white", fonts: { serif: "Bodoni Moda", sans: "Montserrat", script: "Pinyon Script" }, style: { frame: "ring", letters: "title", names: "capitals", look: "mono", corners: "square", cards: "outline", paper: "plain", countdown: "plain", motion: "fade", gallery: "grid" } },
-  { name: "Royal ballroom", palette: "Royal blue", fonts: { serif: "Cinzel", sans: "Raleway", script: "Great Vibes" }, style: { names: "capitals", falling: "stars", paper: "notched", corners: "soft", countdown: "circles" } },
+  { name: "Royal ballroom", palette: "Royal blue", fonts: { serif: "Cinzel", sans: "Raleway", script: "Great Vibes" }, style: { names: "capitals", falling: "stars", paper: "notched", corners: "soft", countdown: "circles", gallery: "cube" } },
   { name: "Cherry blossom", palette: "Blush", fonts: { serif: "Cormorant Upright", sans: "Quicksand", script: "Allura" }, style: { frame: "laurel", letters: "script", names: "script", falling: "sakura", paper: "arch", countdown: "circles", gallery: "swipe", align: "center" } },
-  { name: "Beach sunset", palette: "Ocean teal", fonts: { serif: "Marcellus", sans: "Outfit", script: "Sacramento" }, style: { frame: "ring", letters: "script", names: "script", look: "warm", shade: "bright", countdown: "plain", motion: "slide" } },
-  { name: "Rustic autumn", palette: "Forest & copper", fonts: { serif: "Lora", sans: "Nunito Sans", script: "Dancing Script" }, style: { frame: "laurel", letters: "title", falling: "leaves", look: "warm", corners: "soft", cards: "solid", paper: "plain", gallery: "grid" } },
-  { name: "Vintage film", palette: "Mocha", fonts: { serif: "Prata", sans: "Josefin Sans", script: "Rouge Script" }, style: { frame: "none", letters: "script", look: "film", shade: "bright", corners: "square", paper: "notched", cards: "outline", align: "center", gallery: "grid", motion: "fade" } },
-  { name: "Winter white", palette: "Dusty blue", fonts: { serif: "Gilda Display", sans: "Raleway", script: "Alex Brush" }, style: { frame: "ring", letters: "title", falling: "snow", look: "cool", countdown: "circles", align: "center", motion: "fade" } },
-  { name: "Grand celebration", palette: "Wine & gold", fonts: { serif: "Cinzel Decorative", sans: "Poppins", script: "Monsieur La Doulaise" }, style: { falling: "confetti", paper: "notched", cards: "solid", motion: "zoom" } },
+  { name: "Beach sunset", palette: "Ocean teal", fonts: { serif: "Marcellus", sans: "Outfit", script: "Sacramento" }, style: { frame: "ring", letters: "script", names: "script", look: "warm", shade: "bright", countdown: "plain", motion: "slide", gallery: "slides" } },
+  { name: "Rustic autumn", palette: "Forest & copper", fonts: { serif: "Lora", sans: "Nunito Sans", script: "Dancing Script" }, style: { frame: "laurel", letters: "title", falling: "leaves", look: "warm", corners: "soft", cards: "solid", paper: "plain", gallery: "toss" } },
+  { name: "Vintage film", palette: "Mocha", fonts: { serif: "Prata", sans: "Josefin Sans", script: "Rouge Script" }, style: { frame: "none", letters: "script", look: "film", shade: "bright", corners: "square", paper: "notched", cards: "outline", align: "center", gallery: "film", motion: "fade" } },
+  { name: "Winter white", palette: "Dusty blue", fonts: { serif: "Gilda Display", sans: "Raleway", script: "Alex Brush" }, style: { frame: "ring", letters: "title", falling: "snow", look: "cool", countdown: "circles", align: "center", motion: "fade", gallery: "flip" } },
+  { name: "Grand celebration", palette: "Wine & gold", fonts: { serif: "Cinzel Decorative", sans: "Poppins", script: "Monsieur La Doulaise" }, style: { falling: "confetti", paper: "notched", cards: "solid", motion: "zoom", gallery: "fan" } },
 ];

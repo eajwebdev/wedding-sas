@@ -1,0 +1,90 @@
+{
+  "starter": {
+    "dressCode": "Garden smart · Teal, amber or white",
+    "text": {
+      "gateEyebrow": "You're invited to a birthday",
+      "gateSub": "is throwing a party, and you're on the list",
+      "heroEyebrow": "Good food, good people, one more candle",
+      "heroLabel": "The birthday of",
+      "heroQuote": "Come hungry. Stay for the dancing.",
+      "promiseEyebrow": "No speeches longer than a song",
+      "promiseTitle": "Let's make it\n*a good one.*",
+      "detailsTitle": "Dinner, music and cake with the people who matter most",
+      "countdownTitle": "Until we\n*light the candles.*",
+      "programTitle": "The plan\nfor *the night.*",
+      "factsEyebrow": "So far",
+      "factsTitle": "Life in\n*numbers.*",
+      "peopleEyebrow": "Making it happen",
+      "peopleTitle": "Your hosts\n*for the night.*",
+      "motifTitle": "Under the\n*string lights.*",
+      "galleryTitle": "The best\n*parts so far.*",
+      "rsvpTitle": "Are you\n*coming?*",
+      "rsvpExtra": "One song you want to hear?",
+      "closingTitle": "See you on\n*the dance floor.*"
+    },
+    "chapters": [
+      { "eyebrow": "The reason", "title": "Another year,\n*better stories.*", "body": "There is a lot to be thankful for, and most of it is sitting on this guest list." },
+      { "eyebrow": "The plan", "title": "One long table,\n*everyone on it.*", "body": "No stiff program. Just dinner under the lights, old songs and people who know all the words." }
+    ],
+    "facts": [
+      { "value": "100%", "label": "thankful" },
+      { "value": "1", "label": "wish to make" },
+      { "value": "0", "label": "plans to go home early" }
+    ],
+    "people": [
+      { "title": "Hosts", "note": "Look for them when you arrive", "icon": "mic", "names": "Add a name\nAdd a name" },
+      { "title": "Music", "note": "They take requests", "icon": "music", "names": "Add a name" }
+    ],
+    "photos": [
+      { "src": "/images/events/birthday/toast.jpg", "label": "To many more", "width": 1344, "height": 896, "x": 0.5, "y": 0.42, "backdrop": true, "gallery": true },
+      { "src": "/images/events/birthday/dance.jpg", "label": "Same song, louder", "width": 896, "height": 1344, "x": 0.5, "y": 0.4, "backdrop": true, "gallery": true },
+      { "src": "/images/events/birthday/table.jpg", "label": "Dinner is served", "width": 896, "height": 1344, "x": 0.5, "y": 0.5, "backdrop": true, "gallery": true },
+      { "src": "/images/events/birthday/balloons.jpg", "label": "Up we go", "width": 896, "height": 1344, "x": 0.5, "y": 0.4, "backdrop": true, "gallery": true }
+    ],
+    "program": [
+      { "time": "6:00 PM", "title": "Doors open, drinks out", "icon": "wine" },
+      { "time": "7:00 PM", "title": "Dinner", "icon": "utensils" },
+      { "time": "", "title": "Messages from friends", "icon": "message" },
+      { "time": "", "title": "Cake and candles", "icon": "cake" },
+      { "time": "", "title": "Games and prizes", "icon": "trophy" },
+      { "time": "9:00 PM", "title": "Dance floor opens", "icon": "music" }
+    ],
+    "motif": {
+      "intro": "Think garden dinner: easy to sit in, easy to dance in.",
+      "palette": [
+        { "name": "Deep Teal", "hex": "#0f4c52", "note": "The main color" },
+        { "name": "Amber", "hex": "#f0a24a", "note": "Like the lights" },
+        { "name": "Apricot", "hex": "#ffd9a0", "note": "Soft and warm" },
+        { "name": "White", "hex": "#fbfaf5", "note": "Easy and fresh" }
+      ],
+      "attire": [ { "role": "Everyone", "detail": "Smart casual. Bring a light jacket, it gets breezy after dark." } ],
+      "avoid": ""
+    },
+    "gifts": {
+      "intro": "Just come. But if your mother raised you never to arrive empty-handed, here are some ideas.",
+      "items": [
+        { "title": "A bottle to share", "detail": "We will open it together that night.", "icon": "gift" },
+        { "title": "A photo of us", "detail": "The older and funnier, the better.", "icon": "heart" },
+        { "title": "Travel fund", "detail": "For the trip that keeps getting postponed.", "icon": "plane" }
+      ]
+    }
+  },
+  "sample": {
+    "names": { "first": "Marco", "second": "" },
+    "monogram": "40",
+    "date": { "local": "2027-08-21T18:00", "timeDisplay": "Six in the evening, until we run out of songs" },
+    "venue": { "ceremony": "Casa Verde Garden", "reception": "Casa Verde Garden", "name": "Casa Verde Garden", "address": "Tagaytay City, Cavite" },
+    "hashtag": "#MarcoAt40",
+    "text": { "heroLabel": "The 40th birthday of", "rsvpDeadline": "Kindly reply by August 7, 2027", "footerLeft": "Sample invitation" },
+    "facts": [
+      { "value": "40", "label": "years old, feels 25" },
+      { "value": "2", "label": "kids who run the house" },
+      { "value": "17", "label": "years with the same barkada" },
+      { "value": "1", "label": "karaoke song on repeat" }
+    ],
+    "people": [
+      { "title": "Hosts", "note": "Look for them when you arrive", "icon": "mic", "names": "Ana, the wife\nKuya Dindo" },
+      { "title": "Music", "note": "They take requests", "icon": "music", "names": "The Sunday Barkada Band\nDJ Paeng" }
+    ]
+  }
+}

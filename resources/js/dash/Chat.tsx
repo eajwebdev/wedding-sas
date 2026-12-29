@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { ArrowLeft, MessageCircle, Search, SendHorizontal } from "lucide-react";
+import { eventOf } from "@/lib/events";
 import { api } from "./api";
 
 export type ChatMessage = { id: number; clientId: string | null; body: string; mine: boolean; at: string; read: boolean };
 type Thread = { messages: ChatMessage[]; more: boolean; seenUpTo: number };
-export type ChatSummary = { weddingId: number; names: string; slug: string; paid: boolean; last: string; lastFromOwner: boolean; at: string; unread: number };
+export type ChatSummary = { weddingId: number; names: string; event: string; slug: string; paid: boolean; last: string; lastFromOwner: boolean; at: string; unread: number };
 
 const POLL_MS = 3000;
 const time = new Intl.DateTimeFormat("en-PH", { hour: "numeric", minute: "2-digit" });
@@ -268,9 +269,9 @@ export function OwnerInbox({ onRead }: { onRead: () => void }) {
   return (
     <div className={`d-inbox ${open ? "reading" : ""}`}>
       <section className="d-card d-inbox-list">
-        <div className="d-search"><Search size={17} aria-hidden="true" /><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a couple" aria-label="Find a conversation" /></div>
+        <div className="d-search"><Search size={17} aria-hidden="true" /><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a customer" aria-label="Find a conversation" /></div>
         {error && <p className="d-error" role="alert">{error}</p>}
-        {chats === null ? <p className="d-hint">Loading…</p> : shown.length === 0 ? <p className="d-hint">{chats.length ? "No conversations match." : "No messages yet. When a couple writes to you, it shows here."}</p> : (
+        {chats === null ? <p className="d-hint">Loading…</p> : shown.length === 0 ? <p className="d-hint">{chats.length ? "No conversations match." : "No messages yet. When a customer writes to you, it shows here."}</p> : (
           <ul>
             {shown.map((c) => (
               <li key={c.weddingId}>
@@ -292,7 +293,7 @@ export function OwnerInbox({ onRead }: { onRead: () => void }) {
           <div className="d-chat-head">
             <button type="button" className="d-icon-button d-inbox-back" onClick={() => setOpen(null)} aria-label="Back to all messages"><ArrowLeft size={20} /></button>
             <span className="d-chat-avatar" aria-hidden="true">{open.names.trim().charAt(0).toUpperCase()}</span>
-            <div><strong>{open.names}</strong><small><a href={`/${open.slug}`} target="_blank" rel="noopener">/{open.slug}</a> · {open.paid ? "Paid" : "Not paid"}</small></div>
+            <div><strong>{open.names}</strong><small><a href={`/${open.slug}`} target="_blank" rel="noopener">/{open.slug}</a> · {eventOf(open.event).label} · {open.paid ? "Paid" : "Not paid"}</small></div>
           </div>
           <ChatThread key={open.weddingId} path={`owner/chats/${open.weddingId}`} empty="No messages yet." onRead={() => { onRead(); load(); }} />
         </> : <div className="d-chat-empty"><MessageCircle size={34} aria-hidden="true" /><p>Pick a conversation.</p></div>}

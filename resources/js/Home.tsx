@@ -2,22 +2,25 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
-  ArrowDown, CalendarDays, CalendarPlus, Check, Church, Copy, Heart, MailOpen, MapPin,
+  ArrowDown, CalendarDays, LayoutGrid, CalendarPlus, Check, Church, Copy, Heart, MailOpen, MapPin,
   Shirt, Sparkles, Volume2, VolumeX, Wine,
 } from "lucide-react";
 import { backdropPhotos, buildInvitation, galleryPhotos, InvitationProvider, mapPlace, useInvitation, type Content, type Invitation, type PageData, type SectionId } from "@/lib/content";
 import { applyTheme } from "@/lib/theme";
+import { eventHeading, eventOf, fullName } from "@/lib/events";
 import { useEmblem } from "@/lib/emblem";
+import { useSceneKit } from "@/scenes";
 import type { SceneState } from "@/components/CinematicCanvas";
 import SplitTitle from "@/components/SplitTitle";
 import RsvpForm, { type InviteInfo } from "@/components/RsvpForm";
-import { ColorMotif, Countdown, GiftGuide, GuestNotes, Heading, ProgramTimeline, Rich } from "@/components/Sections";
+import { ColorMotif, Countdown, Facts, GiftGuide, GuestNotes, Heading, PeopleGroups, ProgramTimeline, Rich } from "@/components/Sections";
 import InAppNotice, { chromeIntent, isInAppBrowser } from "@/components/InAppNotice";
 import { TrialBar, UnpaidPopup } from "@/components/TrialNotice";
 import CreatePill from "@/components/CreatePill";
 import OfferBar, { offerBarShown } from "@/components/OfferBar";
 import Falling from "@/components/Falling";
 import Gallery from "@/components/Gallery";
+import GalleryShow, { isGalleryShow } from "@/components/GalleryShow";
 import PhotoWall from "@/components/PhotoWall";
 const CinematicCanvas = lazy(() => import("@/components/CinematicCanvas"));
 const Gallery360 = lazy(() => import("@/components/Gallery360"));
@@ -29,7 +32,7 @@ const ENTRANCES: Record<string, gsap.TweenVars> = {
 
 const clamp = (v: number, min = -1, max = 1) => Math.min(max, Math.max(min, v));
 
-/** Opens the guest's calendar with the wedding filled in; returns a tip to show when this browser can't. */
+/** Opens the guest's calendar with the event filled in; returns a tip to show when this browser can't. */
 function addToCalendar({ startsAt, slug, content, ...rest }: Invitation): string | null {
   if (startsAt === null) return null;
   const start = new Date(startsAt - content.date.arrivalMinutes * 60000);
@@ -48,9 +51,9 @@ function addToCalendar({ startsAt, slug, content, ...rest }: Invitation): string
   const stamp = (date: Date) => date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const params = new URLSearchParams({
     action: "TEMPLATE",
-    text: `${content.names.first} & ${content.names.second}'s Wedding`,
+    text: eventHeading(content, "calendar"),
     dates: `${stamp(start)}/${stamp(end)}`,
-    details: `Celebrate with us. Wedding invitation: ${window.location.origin}/${slug}`,
+    details: `You're invited: ${window.location.origin}/${slug}`,
     location: mapPlace({ startsAt, slug, content, ...rest }),
     ctz: content.date.timezone,
   });
@@ -60,7 +63,7 @@ function addToCalendar({ startsAt, slug, content, ...rest }: Invitation): string
   return null;
 }
 
-/** Reads the couple's content from the page. Inside the dashboard it also follows unsaved edits as they are typed. */
+/** Reads the host's content from the page. Inside the dashboard it also follows unsaved edits as they are typed. */
 export default function Home() {
   const [data, setData] = useState<PageData>(() => JSON.parse(document.getElementById("wedding-data")?.textContent ?? "null"));
   const preview = useMemo(() => window.parent !== window && new URLSearchParams(window.location.search).has("preview"), []);
@@ -88,8 +91,8 @@ function InvitationPage() {
   const invitation = useInvitation();
   const { content, slug, sample, trial, offer, preview, dateText, timeText } = invitation;
   const { names, text: t, theme, media, effects, venue, style } = content;
-  const couple = `${names.first} & ${names.second}`;
-  const openedKey = `opened:${slug}`;
+  const couple = fullName(names);
+  const openedKey = `opened:${slug || content.event}`;
 
   const scene = useRef<SceneState>({ progress: 0, heroFade: 0, opened: false, openedAt: 0, pointer: { x: 0, y: 0 }, covered: false });
   const progressBar = useRef<HTMLDivElement>(null);
@@ -106,11 +109,12 @@ function InvitationPage() {
   const onReady = useCallback(() => setReady(true), []);
 
   const emblem = useEmblem(content);
-  const backdrop = useMemo(() => backdropPhotos(content.photos), [content.photos]);
+  const kit = useSceneKit(style.scene); // undefined: the moving photos
+  const backdrop = useMemo(() => backdropPhotos(content.photos, content.event), [content.photos, content.event]);
   const gallery = useMemo(() => galleryPhotos(content.photos, couple, style.gallery === "ring" ? 6 : 0), [content.photos, couple, style.gallery]);
   const sections = content.sections.filter((s) => s.on && (s.id !== "gallery" || gallery.length > 0)
-    && (s.id !== "story" || content.chapters.length > 0)) as { id: SectionId; on: boolean }[];
-  const layoutKey = sections.map((s) => s.id).join() + content.chapters.length + style.gallery;
+    && (s.id !== "story" || content.chapters.length > 0) && (s.id !== "people" || content.people.length > 0) && (s.id !== "facts" || content.facts.length > 0)) as { id: SectionId; on: boolean }[];
+  const layoutKey = sections.map((s) => s.id).join() + content.chapters.length + style.gallery + style.scene + Boolean(kit);
   const hasPersonalLink = useMemo(() => new URLSearchParams(window.location.search).has("invite"), []);
   const [showOffer, setShowOffer] = useState(() => sample && !preview && !hasPersonalLink && offerBarShown());
 
@@ -129,6 +133,7 @@ function InvitationPage() {
     try { autoOpen.current = sessionStorage.getItem(openedKey) === "1"; } catch {}
     if (preview || !effects.gate || document.getElementById(window.location.hash.slice(1) || "-")) autoOpen.current = true;
   }, []);
+  useEffect(() => { if (kit) setReady(true); }, [kit]);
   useEffect(() => {
     if (ready && autoOpen.current) openInvitation(true);
   }, [ready]);
@@ -214,7 +219,7 @@ function InvitationPage() {
       });
     });
     return () => ctx.revert();
-  }, [preview, style.motion]);
+  }, [preview, style.motion, kit]);
 
   useEffect(() => {
     if (!opened) return;
@@ -300,7 +305,7 @@ function InvitationPage() {
   const mainVenue = venue.ceremony || venue.reception || venue.name;
 
   const render: Record<SectionId, () => ReactNode> = {
-    story: () => (
+    story: () => kit ? <kit.Story key="story" emblem={emblem} /> : (
       <div id="story" key="story">
         {content.chapters.map((c, i) => (
           <section key={i} className={`panel poetry-panel ${i % 2 ? "scene-two" : ""}`}>
@@ -332,7 +337,7 @@ function InvitationPage() {
             {emblem && <img className="invite-seal" src={emblem} alt="" aria-hidden="true" />}
             <p className="eyebrow dark">{t.detailsEyebrow}</p>
             <h2 className="invite-title">{t.detailsTitle}</h2>
-            <p className="invite-names foil-dark">{names.first} <span>&</span> {names.second}</p>
+            <p className="invite-names foil-dark">{names.first}{names.second && <> <span>&</span> {names.second}</>}</p>
             <div className="paper-divider" aria-hidden="true"><span />✦<span /></div>
             <dl className="details-list stagger">
               <div className="details-item"><CalendarDays size={20} strokeWidth={1.3} /><div><dt>{t.detailsWhen}</dt><dd>{dateText}<small>{timeText}</small></dd></div></div>
@@ -348,7 +353,7 @@ function InvitationPage() {
             {(venue.address || invitation.startsAt !== null) && (
               <div className="invite-actions">
                 {venue.address && <a className="outline-button" target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapPlace(invitation))}`}><MapPin size={16} /> {t.detailsDirections}</a>}
-                {invitation.startsAt !== null && slug && <button type="button" className="outline-button" onClick={() => setCalendarTip(preview ? "This is a preview. Guests will get your wedding in their calendar." : addToCalendar(invitation))}><CalendarPlus size={16} /> {t.detailsCalendar}</button>}
+                {invitation.startsAt !== null && slug && <button type="button" className="outline-button" onClick={() => setCalendarTip(preview ? `This is a preview. Guests will get your ${eventOf(content.event).noun} in their calendar.` : addToCalendar(invitation))}><CalendarPlus size={16} /> {t.detailsCalendar}</button>}
               </div>
             )}
             {calendarTip && <p className="calendar-tip" role="status">{calendarTip}</p>}
@@ -365,8 +370,10 @@ function InvitationPage() {
         <p className="countdown-foot reveal"><span className="countdown-date">{[dateText, timeText].filter(Boolean).join(" · ")}</span>{t.countdownFoot}</p>
       </section>
     ),
-    program: () => <section key="program" className="panel guide-panel" id="program"><Heading eyebrow={t.programEyebrow} title={t.programTitle} /><ProgramTimeline /></section>,
+    program: () => <section key="program" className="panel guide-panel" id="program"><Heading eyebrow={t.programEyebrow} title={t.programTitle} />{kit ? <kit.Program /> : <ProgramTimeline />}</section>,
     motif: () => <section key="motif" className="panel guide-panel" id="motif"><Heading eyebrow={t.motifEyebrow} title={t.motifTitle} /><ColorMotif /></section>,
+    people: () => <section key="people" className="panel guide-panel" id="people"><Heading eyebrow={t.peopleEyebrow} title={t.peopleTitle} /><PeopleGroups /></section>,
+    facts: () => <section key="facts" className="panel guide-panel" id="facts"><Heading eyebrow={t.factsEyebrow} title={t.factsTitle} />{kit ? <kit.Facts /> : <Facts />}</section>,
     gallery: () => (
       <section key="gallery" className="panel gallery-panel" id="gallery">
         <div className="gallery-heading">
@@ -374,6 +381,7 @@ function InvitationPage() {
           <SplitTitle className="display-title" lines={lines(t.galleryTitle)} />
         </div>
         {style.gallery === "grid" ? <PhotoWall photos={gallery} /> : style.gallery === "swipe" ? <Gallery key={gallery.length} photos={gallery} />
+          : isGalleryShow(style.gallery) ? <GalleryShow key={style.gallery} kind={style.gallery} photos={gallery} />
           : <Suspense fallback={<div className="g360" />}><Gallery360 photos={gallery} state={scene} panoramaSrc={media.panorama || undefined} /></Suspense>}
       </section>
     ),
@@ -395,18 +403,19 @@ function InvitationPage() {
     ),
   };
 
-  return <main className={`wedding-site ${opened ? "is-open" : "is-gated"} ${trial ? "on-trial" : ""} ${trial || showOffer ? "has-top-bar" : ""}`} {...Object.fromEntries(Object.entries(style).map(([name, value]) => [`data-${name}`, value]))}>
-    <div className="cinema-photo-fallback" aria-hidden="true" />
-    {emblem && <Suspense fallback={null}><CinematicCanvas state={scene} photos={backdrop} emblem={emblem} theme={theme} style={style} dust={effects.dust} onReady={onReady} /></Suspense>}
+  return <main className={`wedding-site ${opened ? "is-open" : "is-gated"} ${trial ? "on-trial" : ""} ${trial || showOffer ? "has-top-bar" : ""} ${couple.length > 14 && !names.second ? "long-name" : ""}`} data-event={content.event} {...Object.fromEntries(Object.entries(style).map(([name, value]) => [`data-${name}`, value]))}>
+    {kit ? <kit.World /> : <div className="cinema-photo-fallback" aria-hidden="true" />}
+    {emblem && kit === undefined && <Suspense fallback={null}><CinematicCanvas state={scene} photos={backdrop} emblem={emblem} theme={theme} style={style} dust={effects.dust} onReady={onReady} /></Suspense>}
     {style.falling !== "none" && <Falling kind={style.falling} theme={theme} />}
     <div className="page-progress" aria-hidden="true"><div ref={progressBar} /></div>
     {media.music && <audio ref={audio} src={media.music} loop preload="none" />}
 
-    {trial && <TrialBar trial={trial} />}
-    {trial && !preview && <UnpaidPopup trial={trial} opened={opened} sectionIds={sections.map((s) => s.id)} couple={couple} />}
+    {trial && <TrialBar trial={trial} slug={slug} />}
+    {trial && !preview && <UnpaidPopup trial={trial} opened={opened} sectionIds={sections.map((s) => s.id)} couple={couple} slug={slug} />}
     {!opened && !preview && <InAppNotice />}
-    {showOffer && <OfferBar offer={offer} onClose={() => setShowOffer(false)} />}
-    {sample && !preview && !hasPersonalLink && <CreatePill opened={opened} offer={offer} />}
+    {showOffer && <OfferBar offer={offer} event={content.event} onClose={() => setShowOffer(false)} />}
+    {sample && !preview && !hasPersonalLink && <CreatePill opened={opened} event={content.event} offer={offer} />}
+    {sample && !preview && !hasPersonalLink && <a className="round-button all-events" href="/#events" aria-label="See every kind of event" title="All events"><LayoutGrid size={18} /></a>}
 
     {!gateGone && !preview && (
       <div className="intro-gate" aria-hidden={opened}>
@@ -417,7 +426,7 @@ function InvitationPage() {
             {emblem && <img className="medallion-fallback" src={emblem} alt="" />}
             <span className="medallion-halo" aria-hidden="true" />
           </div>
-          <p className="gate-names">{names.first} <em>&</em> {names.second}</p>
+          <p className="gate-names">{names.first}{names.second && <> <em>&</em> {names.second}</>}</p>
           <p className="gate-sub">{t.gateSub}</p>
           <button type="button" className="gold-button gate-button" onClick={() => openInvitation()} disabled={!ready || opened}>
             {ready ? <><MailOpen size={18} strokeWidth={1.5} /> <span>{t.gateButton}</span></> : <span className="loading-dots">{t.gateLoading}</span>}
@@ -434,8 +443,8 @@ function InvitationPage() {
         </button>
       )}
 
-      <section className="panel hero-panel" id="home" aria-label="Wedding introduction">
-        <div className="hero-content">
+      <section className="panel hero-panel" id="home" aria-label="Introduction">
+        {kit ? <kit.Hero emblem={emblem} /> : <div className="hero-content">
           <p className="eyebrow hero-reveal">{t.heroEyebrow}</p>
           <div className="monogram-holder" data-medallion="hero">
             <span className="medallion-halo hero-halo" aria-hidden="true" />
@@ -444,21 +453,22 @@ function InvitationPage() {
             </span>
           </div>
           <p className="wedding-label hero-reveal">{t.heroLabel}</p>
-          <h1 className="hero-names hero-reveal"><span className="foil">{names.first}</span><em>&</em><span className="foil">{names.second}</span></h1>
+          <h1 className="hero-names hero-reveal"><span className="foil">{names.first}</span>{names.second && <><em>&</em><span className="foil">{names.second}</span></>}</h1>
           <div className="ornamental-line hero-reveal"><span /></div>
           <p className="hero-quote hero-reveal">{t.heroQuote}</p>
           <p className="date-chip glass hero-reveal"><CalendarDays size={14} strokeWidth={1.5} /> {dateText}</p>
-        </div>
+        </div>}
         <a className="scroll-indicator hero-reveal" href={`#${sections[0]?.id ?? "closing"}`}><span>{t.heroScroll}</span><span className="scroll-line"><ArrowDown size={14} /></span></a>
       </section>
 
       {sections.map((s) => render[s.id]())}
 
       <section className="panel closing-panel" id="closing">
+        {kit?.Finale && <kit.Finale />}
         <div className="closing-content">
           <p className="eyebrow reveal">{t.closingEyebrow}</p>
           <SplitTitle className="closing-forever" lines={lines(t.closingTitle)} />
-          <p className="closing-names reveal">{names.first} <span>&</span> {names.second}</p>
+          <p className="closing-names reveal">{names.first}{names.second && <> <span>&</span> {names.second}</>}</p>
           <div className="ornamental-line reveal"><span /></div>
           {content.hashtag && (
             <div className="reveal">

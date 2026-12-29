@@ -1,22 +1,23 @@
 import { createContext, useContext } from "react";
 import type { Offer, Trial } from "./trial";
 import type starter from "../../content/starter.json";
+import { eventOf } from "./events";
 
-/** Everything a couple can edit. The shape comes from resources/content/starter.json, which Laravel also validates against. */
+/** Everything a customer can edit. The shape comes from resources/content/starter.json, which Laravel also validates against. */
 type Base = typeof starter;
 export type Account = { label: string; name: string; number: string };
 export type Content = Omit<Base, "gifts"> & { gifts: Omit<Base["gifts"], "accounts"> & { accounts: Account[] } };
 export type Theme = Content["theme"];
 export type ContentPhoto = Content["photos"][number];
-export type SectionId = "story" | "promise" | "details" | "countdown" | "program" | "motif" | "gallery" | "gifts" | "notes" | "rsvp";
+export type SectionId = "story" | "promise" | "details" | "countdown" | "program" | "motif" | "gallery" | "gifts" | "notes" | "rsvp" | "people" | "facts";
 
 /** What Laravel puts in the page (InvitationController::page). */
 export type PageData = { content: Content; slug: string; sample: boolean; trial?: Trial | null; offer?: Offer | null };
 
 export type Invitation = PageData & {
   preview: boolean;          // shown inside the dashboard
-  startsAt: number | null;   // ceremony time; null while the date is undecided
-  endsAt: number | null;     // replies close a day after the ceremony
+  startsAt: number | null;   // when it starts; null while the date is undecided
+  endsAt: number | null;     // replies close a day after it starts
   dateText: string;
   timeText: string;
   venueName: string;
@@ -63,18 +64,16 @@ export function buildInvitation(data: PageData, preview: boolean): Invitation {
 
 export const mapPlace = (i: Invitation) => [i.venueName, i.content.venue.address].filter(Boolean).join(", ");
 
-const fallbackPhoto: ContentPhoto = { src: "/images/starter/hand-in-hand.jpg", label: "", width: 1536, height: 1024, x: 0.31, y: 0.5, backdrop: true, gallery: true };
-
 /** The moving background crossfades between photos, so it always needs two. */
-export function backdropPhotos(photos: ContentPhoto[]) {
+export function backdropPhotos(photos: ContentPhoto[], event: string) {
   const list = photos.filter((p) => p.backdrop);
-  if (!list.length) list.push(fallbackPhoto);
+  if (!list.length) list.push({ src: eventOf(event).image, label: "", width: 1536, height: 1024, x: 0.35, y: 0.5, backdrop: true, gallery: true });
   return list.length === 1 ? [list[0], list[0]] : list;
 }
 
 /** The 360° ring is built for six or more panels (`atLeast`); a smaller set goes around again. */
 export function galleryPhotos(photos: ContentPhoto[], names: string, atLeast = 0) {
-  const list = photos.filter((p) => p.gallery).map((p) => ({ src: p.src, label: p.label, alt: p.label ? `${names}: ${p.label}` : `Photo of ${names}` }));
+  const list = photos.filter((p) => p.gallery).map((p) => ({ src: p.src, label: p.label, alt: p.label ? `${names}: ${p.label}` : `Photo of ${names}`, focus: `${p.x * 100}% ${p.y * 100}%` }));
   const out = [...list];
   while (list.length && out.length < atLeast) out.push(...list);
   return out;

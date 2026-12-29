@@ -44,7 +44,73 @@ const star: Draw = (ctx, s) => {
   ctx.fill();
 };
 
-type Kind = { draw: Draw; colors: (t: Theme) => string[]; speed: number; sway: number; flips: boolean; amount: number };
+const balloon: Draw = (ctx, s) => {
+  const r = s * 1.7;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, r * 0.84, r, 0, 0, Math.PI * 2);
+  ctx.moveTo(0, r * 0.94);
+  ctx.lineTo(-r * 0.16, r * 1.18);
+  ctx.lineTo(r * 0.16, r * 1.18);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(120,130,140,.6)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, r * 1.18);
+  ctx.quadraticCurveTo(r * 0.4, r * 1.9, 0, r * 2.6);
+  ctx.stroke();
+  ctx.fillStyle = "rgba(255,255,255,.5)";
+  ctx.beginPath();
+  ctx.ellipse(-r * 0.3, -r * 0.42, r * 0.14, r * 0.26, 0.5, 0, Math.PI * 2);
+  ctx.fill();
+};
+const feather: Draw = (ctx, s) => {
+  ctx.beginPath();
+  ctx.moveTo(0, -s * 1.7);
+  ctx.quadraticCurveTo(s * 0.8, -s * 0.3, s * 0.12, s * 1.3);
+  ctx.lineTo(0, s * 1.9);
+  ctx.lineTo(-s * 0.12, s * 1.3);
+  ctx.quadraticCurveTo(-s * 0.65, -s * 0.2, 0, -s * 1.7);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(125,145,165,.55)"; // the quill, so white still shows on a pale page
+  ctx.lineWidth = 0.8;
+  ctx.stroke();
+};
+const bubble: Draw = (ctx, s) => {
+  ctx.strokeStyle = ctx.fillStyle;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.arc(0, 0, s * 1.3, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.globalAlpha *= 0.3;
+  ctx.fill();
+  ctx.globalAlpha /= 0.3;
+  ctx.fillStyle = "rgba(255,255,255,.9)";
+  ctx.beginPath();
+  ctx.arc(-s * 0.45, -s * 0.5, s * 0.24, 0, Math.PI * 2);
+  ctx.fill();
+};
+const cap: Draw = (ctx, s) => {
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.8, 0);
+  ctx.lineTo(-s * 0.8, s * 0.75);
+  ctx.quadraticCurveTo(0, s * 1.25, s * 0.8, s * 0.75);
+  ctx.lineTo(s * 0.8, 0);
+  ctx.fill();
+  ctx.beginPath();
+  [[0, -s * 0.85], [s * 1.7, 0], [0, s * 0.85], [-s * 1.7, 0]].forEach(([x, y]) => ctx.lineTo(x, y));
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = "#ffe39a";
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(s * 1.25, s * 0.25);
+  ctx.lineTo(s * 1.25, s * 1.3);
+  ctx.stroke();
+};
+
+type Kind = { rises?: boolean; draw: Draw; colors: (t: Theme) => string[]; speed: number; sway: number; flips: boolean; amount: number };
 const KINDS: Record<string, Kind> = {
   petals: { draw: petal, colors: () => ["#c8324a", "#e0566b", "#f08a98"], speed: 34, sway: 34, flips: true, amount: 1 },
   sakura: { draw: blossom, colors: () => ["#f9c6d3", "#f4a9bd", "#fde3ea"], speed: 28, sway: 42, flips: true, amount: 1.2 },
@@ -53,6 +119,10 @@ const KINDS: Record<string, Kind> = {
   snow: { draw: flake, colors: () => ["#ffffff", "#e9f3fb"], speed: 30, sway: 18, flips: false, amount: 2 },
   confetti: { draw: paper, colors: (t) => [t.accent, t.accentLight, t.accentDeep, "#ffffff"], speed: 52, sway: 26, flips: true, amount: 1.3 },
   stars: { draw: star, colors: (t) => [t.accentLight, t.accent], speed: 16, sway: 12, flips: false, amount: 1 },
+  balloons: { draw: balloon, colors: () => ["#ff7a7a", "#ffcf4a", "#7cc7f2", "#8fdcc0", "#c9a7f0"], speed: 30, sway: 20, flips: false, amount: 0.5, rises: true },
+  feathers: { draw: feather, colors: () => ["#ffffff", "#f3f7fb"], speed: 22, sway: 48, flips: true, amount: 0.8 },
+  bubbles: { draw: bubble, colors: () => ["#f29dbc", "#8fc0ea", "#c3a8e6"], speed: 24, sway: 24, flips: false, amount: 0.8, rises: true },
+  caps: { draw: cap, colors: () => ["#101d44", "#22356e"], speed: 40, sway: 26, flips: false, amount: 0.5 },
 };
 
 /** Petals, snow and the like, drifting behind the words. They stay still for guests whose device asks for less movement. */
@@ -94,11 +164,12 @@ export default function Falling({ kind, theme }: { kind: string; theme: Theme })
       time += step;
       ctx.clearRect(0, 0, width, height);
       for (const p of pieces) {
-        p.y += (spec.speed * (0.5 + p.near) * step) / height;
-        if (p.y > 1.05) { p.y = -0.05; p.x = Math.random(); }
+        p.y += ((spec.rises ? -1 : 1) * spec.speed * (0.5 + p.near) * step) / height;
+        if (!spec.rises && p.y > 1.05) { p.y = -0.05; p.x = Math.random(); }
+        if (spec.rises && p.y < -0.1) { p.y = 1.05; p.x = Math.random(); }
         ctx.save();
         ctx.translate(p.x * width + Math.sin(time * 0.6 + p.phase) * spec.sway, p.y * height);
-        ctx.rotate(p.phase + time * p.turn);
+        ctx.rotate(spec.rises ? Math.sin(time * 0.8 + p.phase) * 0.14 : p.phase + time * p.turn); // balloons and bubbles stay upright
         if (spec.flips) ctx.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(time * 0.9 + p.phase)));
         ctx.globalAlpha = 0.35 + p.near * 0.5;
         ctx.fillStyle = p.color;
