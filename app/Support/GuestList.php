@@ -30,7 +30,7 @@ class GuestList
     private static function invitesQuery(int $weddingId)
     {
         return DB::table('invites as i')->leftJoin('rsvps as r', 'r.invite_id', '=', 'i.id')->where('i.wedding_id', $weddingId)
-            ->select('i.id', 'i.code', 'i.name', 'i.seats', 'i.created_at', 'r.attendance', 'r.guest_count', 'r.phone', 'r.message');
+            ->select('i.id', 'i.code', 'i.name', 'i.seats', 'i.created_at', 'r.attendance', 'r.guest_count', 'r.phone', 'r.message', 'r.answer');
     }
 
     private static function toInvite(object $row): array
@@ -46,6 +46,7 @@ class GuestList
                 'guestCount' => (int) $row->guest_count,
                 'phone' => $row->phone,
                 'message' => $row->message,
+                'answer' => $row->answer,
             ] : null,
         ];
     }
@@ -72,19 +73,20 @@ class GuestList
             'guestCount' => (int) $r->guest_count,
             'phone' => $r->phone,
             'message' => $r->message,
+            'answer' => $r->answer,
             'createdAt' => self::iso($r->created_at),
         ])->all();
     }
 
     /** Saves a reply. With an invite it replaces that invite's earlier reply instead of adding a second one. */
-    public static function saveRsvp(int $weddingId, ?int $inviteId, string $name, string $attendance, int $guests, string $phone, string $message): void
+    public static function saveRsvp(int $weddingId, ?int $inviteId, string $name, string $attendance, int $guests, string $phone, string $message, string $answer = ''): void
     {
         $row = ['wedding_id' => $weddingId, 'invite_id' => $inviteId, 'guest_name' => $name, 'attendance' => $attendance, 'guest_count' => $guests,
-            'phone' => $phone, 'message' => $message, 'created_at' => self::now()];
+            'phone' => $phone, 'message' => $message, 'answer' => $answer, 'created_at' => self::now()];
         if ($inviteId === null) {
             DB::table('rsvps')->insert($row);
         } else {
-            DB::table('rsvps')->upsert($row, ['invite_id'], ['guest_name', 'attendance', 'guest_count', 'phone', 'message', 'created_at']);
+            DB::table('rsvps')->upsert($row, ['invite_id'], ['guest_name', 'attendance', 'guest_count', 'phone', 'message', 'answer', 'created_at']);
         }
     }
 

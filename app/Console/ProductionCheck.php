@@ -5,6 +5,7 @@ namespace App\Console;
 use App\Models\User;
 use App\Models\Wedding;
 use App\Support\Billing;
+use App\Support\Events;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -39,18 +40,19 @@ class ProductionCheck
                 'Fill in the MAIL_ lines, or "Forgot your password?" sends nothing.'],
             [$owner !== null && ! str_ends_with((string) $owner->email, '.local'), 'Owner account uses your real email',
                 'Set OWNER_EMAIL and OWNER_PASSWORD, then run: php artisan db:seed --force'],
-            [$sample, 'The home-page sample exists', 'Run: php artisan db:seed --force'],
-            [Billing::mayaQr() !== null || Billing::mode() === 'live', 'Couples have a way to pay', 'Put your Maya QR picture at public/images/maya-qr.jpg, or add PAYMONGO_SECRET_KEY (sk_live_...).'],
+            [$sample, 'The wedding sample exists', 'Run: php artisan db:seed --force'],
+            [Billing::mayaQr() !== null || Billing::mode() === 'live', 'Customers have a way to pay', 'Put your Maya QR picture at public/images/maya-qr.jpg, or add PAYMONGO_SECRET_KEY (sk_live_...).'],
             [Billing::mode() !== 'test', 'PayMongo is not on a test key', 'Use your sk_live_ key, or empty PAYMONGO_SECRET_KEY to take payments by Maya only.'],
         ];
 
         if (! $dbReady) {
             return $checks;
         }
-        $sale = Billing::sale();
-        $checks[] = [true, $sale
-            ? "Price: {$sale['name']} ₱".number_format(Billing::price()).' (regular ₱'.number_format(Billing::regularPrice()).') until '.$sale['endsAt']->format('F j, Y')
-            : 'Price: ₱'.number_format(Billing::price()).' (no sale running)', '', true];
+        foreach (Events::all() as $id => $spec) {
+            $sale = Billing::sale($id);
+            $checks[] = [true, "Price of {$spec['label']}: ₱".number_format(Billing::price($id)).($sale
+                ? " ({$sale['name']}, usually ₱".number_format(Billing::regularPrice($id)).') until '.$sale['endsAt']->format('F j, Y') : ' (no promo running)'), '', true];
+        }
         $checks[] = [true, 'PayMongo webhook for payment.paid: '.rtrim($url, '/').'/api/webhooks/paymongo', '', true];
         $checks[] = [true, 'Cron job (exact deletion times): * * * * * php '.base_path('artisan').' schedule:run', '', true];
 

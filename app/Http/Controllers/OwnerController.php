@@ -6,12 +6,14 @@ use App\Models\Payment;
 use App\Models\Wedding;
 use App\Support\Accounts;
 use App\Support\Billing;
+use App\Support\Events;
 use App\Support\Interest;
 use App\Support\Uploads;
 use App\Support\Visits;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /** The site owner's list of every couple. Shows counts only; guests' names and messages stay with the couple. */
@@ -28,13 +30,18 @@ class OwnerController extends Controller
         $paid = Payment::where('status', 'paid')->latest('id')->get(['id', 'wedding_id', 'amount', 'paid_at', 'updated_at', 'receipt', 'reference'])
             ->unique('wedding_id')->keyBy('wedding_id');
 
-        return response()->json(['weddings' => Wedding::with('user')->latest('id')->get()->map(function (Wedding $w) use ($replies, $invites, $receipts, $paid) {
+        $weddings = Wedding::with('user')->latest('id')->get();
+        $perAccount = $weddings->countBy('user_id');
+
+        return response()->json(['weddings' => $weddings->map(function (Wedding $w) use ($replies, $invites, $receipts, $paid, $perAccount) {
             $content = $w->fullContent();
 
             return [
                 'id' => $w->id,
                 'slug' => $w->slug,
-                'names' => $w->user->name,
+                'names' => $w->names($content),
+                'account' => $w->user->name,
+                'accountEvents' => $perAccount[$w->user_id], // how many events this customer has, this one included
                 'email' => $w->user->email,
                 'phone' => $w->user->phone,
                 'address' => $w->user->address,
@@ -44,6 +51,7 @@ class OwnerController extends Controller
                     ? ['id' => $p->id, 'amount' => $p->amount / 100, 'reference' => $p->reference, 'sentAt' => $p->created_at->toIso8601String()] : null,
                 'payment' => $w->paid_at && ($q = $paid[$w->id] ?? null)
                     ? ['id' => $q->id, 'amount' => $q->amount / 100, 'paidAt' => ($q->paid_at ?? $q->updated_at)->toIso8601String(), 'hasReceipt' => (bool) $q->receipt, 'reference' => $q->reference] : null,
+                'event' => $content['event'],
                 'date' => $content['date']['local'],
                 'replies' => (int) ($replies[$w->id] ?? 0),
                 'published' => $w->published,
@@ -70,32 +78,35 @@ class OwnerController extends Controller
         abort_unless($request->user()->is_owner, 403);
         $paid = Payment::where('status', 'paid');
 
-        $sale = DB::table('settings')->whereIn('key', ['sale_price', 'sale_name', 'sale_ends'])->pluck('value', 'key');
-
-        return response()->json(['price' => Billing::regularPrice(), 'days' => Billing::trialDays(), 'mode' => Billing::mode(), 'enabled' => Billing::enabled(),
-            'salePrice' => (int) ($sale['sale_price'] ?? 0), 'saleName' => (string) ($sale['sale_name'] ?? ''), 'saleEnds' => (string) ($sale['sale_ends'] ?? ''),
-            'saleOn' => Billing::sale() !== null,
+        return response()->json([
+            'prices' => array_map(fn (string $id) => ['id' => $id, ...Billing::priceForm($id)], Events::ids()),
+            'days' => Billing::trialDays(), 'mode' => Billing::mode(),
             'webhook' => url('/api/webhooks/paymongo'), 'collected' => (clone $paid)->sum('amount') / 100, 'paidCount' => $paid->count()]);
     }
 
+    /** Each kind of event has its own price and promo; kinds that are not sent keep theirs. */
     public function savePricing(Request $request): JsonResponse
     {
         abort_unless($request->user()->is_owner, 403);
         $data = $request->validate([
-            'price' => 'required|integer|min:0|max:'.Billing::MAX_PRICE, 'days' => 'required|integer|min:1|max:60',
-            'salePrice' => 'sometimes|integer|min:0|max:'.Billing::MAX_PRICE, 'saleName' => 'sometimes|nullable|string|max:40',
-            'saleEnds' => 'sometimes|nullable|date_format:Y-m-d',
-        ], ['salePrice.*' => 'The sale price must be a whole number of pesos.', 'saleEnds.*' => 'Pick the last day of the sale.']);
-        if (($data['salePrice'] ?? 0) > 0 && $data['salePrice'] >= $data['price']) {
-            return response()->json(['message' => 'The sale price must be lower than the regular price.'], 422);
+            'days' => 'required|integer|min:1|max:60',
+            'prices' => 'required|array',
+            'prices.*.id' => ['required', 'distinct', Rule::in(Events::ids())],
+            'prices.*.price' => 'required|integer|min:0|max:'.Billing::MAX_PRICE,
+            'prices.*.salePrice' => 'nullable|integer|min:0|max:'.Billing::MAX_PRICE,
+            'prices.*.saleName' => 'nullable|string|max:40',
+            'prices.*.saleEnds' => 'nullable|date_format:Y-m-d',
+        ], ['prices.*.price.*' => 'Prices must be whole pesos, from 0 to '.number_format(Billing::MAX_PRICE).'.',
+            'prices.*.salePrice.*' => 'Promo prices must be whole pesos.', 'prices.*.saleEnds.*' => 'Pick the last day of the promo.']);
+        $prices = [];
+        foreach ($data['prices'] as $p) {
+            $label = Events::get($p['id'])['label'];
+            $sale = (int) ($p['salePrice'] ?? 0);
+            abort_if($sale > 0 && $sale >= $p['price'], 422, "{$label}: the promo price must be lower than the regular price.");
+            abort_if($sale > 0 && empty($p['saleEnds']), 422, "{$label}: pick the last day of the promo.");
+            $prices[$p['id']] = ['price' => (int) $p['price'], 'salePrice' => $sale, 'saleName' => trim((string) ($p['saleName'] ?? '')), 'saleEnds' => (string) ($p['saleEnds'] ?? '')];
         }
-        if (($data['salePrice'] ?? 0) > 0 && empty($data['saleEnds'])) {
-            return response()->json(['message' => 'Pick the last day of the sale.'], 422);
-        }
-        Billing::save($data['price'], $data['days']);
-        if (array_key_exists('salePrice', $data)) {
-            Billing::saveSale($data['salePrice'], trim((string) ($data['saleName'] ?? '')), (string) ($data['saleEnds'] ?? ''));
-        }
+        Billing::savePrices($prices, (int) $data['days']);
 
         return $this->pricing($request);
     }
@@ -106,7 +117,7 @@ class OwnerController extends Controller
         abort_unless($request->user()->is_owner, 403);
         abort_if((bool) $wedding->paid_at || $wedding->is_sample, 422, 'This invitation is already open.');
         $receipt = $wedding->payments()->where('status', 'review')->latest('id')->first();
-        Billing::markPaid($receipt ?? $wedding->payments()->create(['amount' => Billing::price() * 100]));
+        Billing::markPaid($receipt ?? $wedding->payments()->create(['amount' => Billing::price(Billing::eventOf($wedding)) * 100]));
 
         return response()->json(['ok' => true]);
     }
@@ -140,12 +151,12 @@ class OwnerController extends Controller
         return response()->json(['ok' => true]);
     }
 
-    /** Deletes a couple for good: account, invitation, guests, replies, payments, receipts, chat and every uploaded file. */
+    /** Deletes one event for good, with its guests, replies, payments, receipts, chat and files; the account too when it was their only event. */
     public function destroy(Request $request, Wedding $wedding): JsonResponse
     {
         abort_unless($request->user()->is_owner, 403);
         abort_if($wedding->is_sample || $wedding->user?->is_owner, 422, 'The sample and your own account cannot be deleted here.');
-        abort_unless(Accounts::erase($wedding), 422, 'Could not delete this couple. Try again.');
+        abort_unless(Accounts::erase($wedding), 422, 'Could not delete this event. Try again.');
 
         return response()->json(['ok' => true]);
     }

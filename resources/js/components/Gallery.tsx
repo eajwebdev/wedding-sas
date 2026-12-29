@@ -51,7 +51,7 @@ export default function Gallery({ photos }: { photos: readonly Photo[] }) {
           <div className="cf-item" role="listitem" key={i}>
             <button type="button" className="cf-card" aria-label={`View photo: ${photo.alt}`}
               onClick={() => (i === active ? setViewer(i) : goTo(i))}>
-              <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" draggable={false} />
+              <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" draggable={false} style={{ objectPosition: photo.focus }} />
               <span className="cf-caption"><em>{String(i + 1).padStart(2, "0")}</em>{photo.label}</span>
               <span className="cf-expand" aria-hidden="true"><Expand size={16} strokeWidth={1.6} /></span>
             </button>

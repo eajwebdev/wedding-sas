@@ -1,0 +1,65 @@
+/* ---------- Baby shower: mobile, moon, clouds and a balloon ---------- */
+.world.nursery{background:linear-gradient(#dcebfb,var(--bg) 45%,#fde3ec)}
+.nu-blush{inset:0;background:linear-gradient(#fbd9e6,#fdf0d8 55%,#d6e9fb);opacity:var(--p)}
+.cloud{height:auto;fill:#fff}
+.world.nursery .cloud{opacity:.72;transform:translate(calc(var(--p)*var(--s)*40vw),calc(var(--p)*-30vh))}
+
+/* First screen */
+.nu-hero{padding-top:14svh}
+.nu-mobile{position:absolute;top:-70px;left:50%;width:min(92vw,520px);height:220px;margin-left:calc(min(92vw,520px)/-2);transform-origin:50% -40px;animation:nu-sway 6s ease-in-out infinite}
+.nu-bar{position:absolute;left:4%;right:4%;top:40px;height:9px;border-radius:9px;background:linear-gradient(#e2b98a,#b98654)}
+.nu-bar:before{content:"";position:absolute;left:50%;bottom:9px;width:2px;height:80px;background:rgba(var(--text-rgb),.4)}
+.nu-mobile i{position:absolute;top:48px;left:calc(8% + var(--i)*18.500%);width:54px;transform-origin:50% 0;animation:nu-sway 4.4s ease-in-out infinite;animation-delay:calc(var(--i)*-.9s)}
+.nu-mobile i:before{content:"";display:block;width:2px;height:calc(var(--long)*1px);margin:0 auto;background:rgba(var(--text-rgb),.32)}
+.nu-mobile svg{display:block;width:54px;filter:drop-shadow(0 7px 8px rgba(80,60,110,.24))}
+.nu-mobile path{fill:var(--c);stroke:#fff;stroke-width:3;stroke-linejoin:round}
+@keyframes nu-sway{0%,100%{rotate:-5deg}50%{rotate:5deg}}
+.nu-moon{position:relative;width:min(48vw,27svh);aspect-ratio:1;margin:54px 0 16px;border-radius:50%;border:8px solid #fff;overflow:hidden;box-shadow:0 0 0 12px rgba(255,255,255,.4),0 0 80px 20px rgba(255,246,205,.95),0 20px 40px rgba(110,80,140,.25)}
+.nu-hero .hero-names{font-size:clamp(50px,14.500vw,112px);margin:4px 0 2px}
+.long-name .nu-hero .hero-names{font-size:clamp(40px,11vw,84px)}
+@media (min-width:900px){.nu-hero .hero-names{flex-direction:row;gap:.25em}}
+
+/* Story: chapters take the first part of the scroll, the balloon the rest */
+.nu-story .stage-view{--q:clamp(0,calc(var(--p)/.7),1);--open:clamp(0,calc(var(--p)*3.600),1);--grow:clamp(0,calc((var(--p) - .68)*4.200),1);--pop:clamp(0,calc((var(--p) - .92)*13),1);display:grid;grid-template-rows:1fr auto;justify-items:center;gap:24px;padding:80px var(--gutter) 92px}
+.nu-story .nu-sky,.nu-story .nu-words{position:relative}
+.nu-sky{align-self:center;width:min(78vw,46svh);aspect-ratio:1;display:grid;place-items:center}
+.nu-sky>*{grid-area:1/1}
+.nu-moon.big{width:88%;margin:0;transform:scale(calc(.82 + var(--open)*.18))}
+.nu-moon .beats,.nu-moon .beat{height:100%;min-height:0}
+.nu-moon .beat{transform:none}
+.nu-balloon{position:relative;display:grid;place-items:center;height:104%;aspect-ratio:.86;border-radius:50% 50% 50% 50%/45% 45% 55% 55%;background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95) 0 6%,transparent 24%),linear-gradient(110deg,#f9b0ca 20%,#c9b6ef 50%,#9ccbf5 80%);box-shadow:inset -14px -20px 40px rgba(90,60,130,.25),0 24px 44px rgba(90,60,130,.3);transform:translateY(calc((1 - var(--grow))*24%)) scale(calc(var(--grow)*1.04 + var(--pop)*.35));opacity:calc(min(var(--grow)*9,1)*(1 - var(--pop)*3))}
+.nu-balloon:after{content:"";position:absolute;top:99%;left:50%;width:2px;height:60px;background:rgba(var(--text-rgb),.4)}
+.nu-balloon img{width:62%}
+.nu-burst{position:relative;width:0;height:0}
+.nu-burst i{position:absolute;width:var(--w);height:var(--w);border-radius:50%;background:var(--c);transform:translate(calc(var(--x)*var(--pop)),calc(var(--y)*var(--pop) + var(--pop)*var(--pop)*4vmin)) scale(calc(min(var(--pop)*4,1)))}
+.nu-burst i:nth-child(3n){border-radius:3px;height:calc(var(--w)*.55)}
+.nu-words{width:100%;text-align:center}
+.nu-words .say-body{margin-inline:auto;font-weight:500}
+.nu-part{width:86vw;max-width:760px;left:calc(50% - min(43vw,380px));top:calc(4svh + var(--i)*8svh);filter:drop-shadow(0 10px 18px rgba(120,90,150,.14));transform:translateX(calc(var(--side)*(30vw + var(--open)*105vw)))}
+@media (min-width:900px){
+  .nu-story .stage-view{grid-template-rows:none;grid-template-columns:1fr 1fr;align-items:center;padding:60px 7vw}
+  .nu-sky{width:min(38vw,66svh);justify-self:center}
+  .nu-words{text-align:left}.nu-words .say-body{margin:0}
+}
+
+/* Program: the washing line */
+.nu-line{list-style:none;margin:0 calc(var(--gutter)*-1);padding:0 10px;display:grid;grid-template-columns:1fr 1fr;row-gap:22px}
+.nu-line li{position:relative;padding:0 6px;transform-origin:50% 0;animation:nu-hang 5s ease-in-out infinite;animation-delay:calc(var(--i)*-1.300s)}
+.nu-line li:before{content:"";position:absolute;left:-10px;right:-10px;top:10px;height:22px;border-bottom:2px solid rgba(var(--text-rgb),.45);border-radius:0 0 50% 50%/0 0 100% 100%;translate:0 -12px}
+.nu-line li:after{content:"";position:absolute;left:50%;top:8px;width:9px;height:26px;margin-left:-4px;border-radius:3px;background:linear-gradient(90deg,#d9aa77,#b98654)}
+@keyframes nu-hang{0%,100%{rotate:-1.200deg}50%{rotate:1.200deg}}
+.nu-line svg{display:block;width:min(100%,230px);height:200px;margin:14px auto 0;overflow:visible}
+.nu-line path{fill:var(--c);stroke:#fff;stroke-width:4;stroke-linejoin:round;filter:drop-shadow(0 10px 12px rgba(100,70,130,.2))}
+.nu-line div{position:absolute;inset:44px 0 34px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#3f2f55}
+.nu-line time{font:700 14px var(--sans)}
+.nu-line h3{margin:0;max-width:112px;font:600 16px/1.25 var(--sans);text-wrap:balance}
+@media (min-width:800px){.nu-line{grid-template-columns:repeat(3,1fr);margin:0 auto;width:min(100%,900px)}.nu-line svg{height:226px}.nu-line h3{font-size:18px;max-width:130px}}
+
+/* Facts */
+.nu-blocks{display:flex;flex-wrap:wrap;justify-content:center;gap:34px 26px;margin:0 auto;width:min(100%,960px)}
+.nu-blocks div{display:flex;flex-direction:column-reverse;justify-content:flex-end;align-items:center;gap:20px;width:min(38vw,190px)}
+.nu-blocks dt{font:600 16px/1.35 var(--sans);text-align:center;color:var(--text)}
+.nu-blocks dd{position:relative;display:grid;place-items:center;width:min(32vw,150px);aspect-ratio:1;margin:0;rotate:-5deg;border-radius:14px;border:11px solid var(--c);background:#fffaf0;font:600 clamp(40px,11.500vw,54px)/1 var(--serif);color:#5b4376;text-align:center;overflow-wrap:anywhere;box-shadow:inset 0 0 0 2px rgba(90,60,130,.12),7px 9px 0 color-mix(in srgb,var(--c) 72%,#6b4f8a),14px 24px 26px rgba(100,70,130,.24)}
+.nu-blocks div:nth-child(even) dd{rotate:6deg}
+.nu-blocks dd.long{font-size:clamp(25px,7.200vw,34px)}
+[data-scene=nursery] #program{overflow-x:clip}

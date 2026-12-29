@@ -1,0 +1,93 @@
+{
+  "starter": {
+    "names": { "first": "Our Event", "second": "" },
+    "text": {
+      "gateEyebrow": "You're on the guest list",
+      "gateSub": "will not be the same without you",
+      "heroEyebrow": "One night, everyone together",
+      "heroLabel": "You're invited to",
+      "heroQuote": "Old stories, new faces and a seat with your name on it.",
+      "promiseEyebrow": "It has been too long",
+      "promiseTitle": "Let's all be\n*in one room.*",
+      "detailsTitle": "An evening of food, music and good company",
+      "countdownTitle": "Until we're\n*all together.*",
+      "programTitle": "What's\n*happening.*",
+      "factsEyebrow": "At a glance",
+      "factsTitle": "The night\n*in numbers.*",
+      "peopleEyebrow": "Behind the event",
+      "peopleTitle": "Hosts &\n*committees.*",
+      "motifTitle": "Dress for\n*lantern light.*",
+      "galleryTitle": "From the\n*last time.*",
+      "giftsEyebrow": "How to help",
+      "giftsTitle": "Pitch\n*in.*",
+      "rsvpTitle": "Count\n*you in?*",
+      "rsvpExtra": "Shirt size",
+      "rsvpChoices": "S\nM\nL\nXL",
+      "closingTitle": "See you\n*there.*"
+    },
+    "chapters": [
+      { "eyebrow": "Why we gather", "title": "Different cities,\n*same roots.*", "body": "We send messages all year. This time, let's do it across a table." },
+      { "eyebrow": "What to expect", "title": "Come for the food,\n*stay for the stories.*", "body": "There will be games, a little competition and at least one uncle with a microphone." }
+    ],
+    "facts": [
+      { "value": "1", "label": "night" },
+      { "value": "5", "label": "hours of fun" },
+      { "value": "∞", "label": "photos to take" }
+    ],
+    "people": [
+      { "title": "Hosts", "note": "Your guides for the night", "icon": "mic", "names": "Add a name\nAdd a name" },
+      { "title": "Committee", "note": "Ask them anything", "icon": "star", "names": "Add a name\nAdd a name" }
+    ],
+    "photos": [
+      { "src": "/images/events/party/crowd.jpg", "label": "Everyone's here", "width": 1344, "height": 896, "x": 0.5, "y": 0.5, "backdrop": true, "gallery": true },
+      { "src": "/images/events/party/table.jpg", "label": "Pull up a chair", "width": 896, "height": 1344, "x": 0.5, "y": 0.6, "backdrop": true, "gallery": true },
+      { "src": "/images/events/party/lights.jpg", "label": "Lantern night", "width": 896, "height": 1344, "x": 0.5, "y": 0.4, "backdrop": true, "gallery": true },
+      { "src": "/images/events/party/friends.jpg", "label": "The far table", "width": 896, "height": 1344, "x": 0.5, "y": 0.6, "backdrop": true, "gallery": true }
+    ],
+    "program": [
+      { "time": "5:00 PM", "title": "Registration & welcome drinks", "icon": "wine" },
+      { "time": "6:00 PM", "title": "Opening remarks", "icon": "mic" },
+      { "time": "", "title": "Dinner", "icon": "utensils" },
+      { "time": "", "title": "Performances", "icon": "music" },
+      { "time": "", "title": "Games & raffle", "icon": "trophy" },
+      { "time": "", "title": "Group photo", "icon": "camera" },
+      { "time": "10:00 PM", "title": "Last song", "icon": "party" }
+    ],
+    "motif": {
+      "intro": "Evening colors with a warm glow. Shirts are given out at registration.",
+      "palette": [
+        { "name": "Indigo", "hex": "#2f2360", "note": "The main color" },
+        { "name": "Coral", "hex": "#ff8a5c", "note": "For the highlights" },
+        { "name": "Lantern", "hex": "#ffc9a3", "note": "Soft and warm" }
+      ],
+      "attire": [ { "role": "Everyone", "detail": "Smart casual. Comfortable shoes for the games." } ],
+      "avoid": ""
+    },
+    "gifts": {
+      "intro": "The event runs on shared effort. Any of these is a big help.",
+      "items": [
+        { "title": "Contribution", "detail": "For the venue, food and sound system.", "icon": "envelope" },
+        { "title": "Raffle prizes", "detail": "Big or small, wrapped or not.", "icon": "gift" },
+        { "title": "Old photos", "detail": "Send them for the slideshow.", "icon": "heart" }
+      ]
+    }
+  },
+  "sample": {
+    "names": { "first": "Santos Clan Reunion", "second": "" },
+    "date": { "local": "2027-12-28T17:00", "timeDisplay": "Five in the afternoon" },
+    "venue": { "ceremony": "Lola Ising's Farm", "reception": "Lola Ising's Farm", "name": "Lola Ising's Farm", "address": "Lipa City, Batangas" },
+    "hashtag": "#SantosClan2027",
+    "text": { "rsvpDeadline": "Kindly reply by December 10, 2027", "footerLeft": "Sample invitation" },
+    "facts": [
+      { "value": "4", "label": "generations" },
+      { "value": "9", "label": "branches of the family" },
+      { "value": "120+", "label": "cousins expected" },
+      { "value": "3", "label": "lechon, at least" }
+    ],
+    "people": [
+      { "title": "Hosts", "note": "Your guides for the night", "icon": "mic", "names": "Tito Boy Santos\nAte Cherry Santos-Lim" },
+      { "title": "Food committee", "note": "Tell them what you can bring", "icon": "utensils", "names": "Tita Baby\nTita Marites\nKuya Ato" },
+      { "title": "Games committee", "note": "Rules are final", "icon": "trophy", "names": "Jepoy\nKat\nMigs\nAbby" }
+    ]
+  }
+}

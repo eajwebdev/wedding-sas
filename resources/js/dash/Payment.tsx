@@ -1,12 +1,34 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Download, QrCode } from "lucide-react";
 import { deleteDate, peso, saleEnds, saleNote, timeLeft, type Trial } from "@/lib/trial";
 import Price from "@/components/Price";
 import { api, type Receipt } from "./api";
 import MayaPayment from "./MayaPayment";
 
-/** On every dashboard tab until the invitation is paid. */
-export function TrialBanner({ trial, receipt, onPay }: { trial: Trial; receipt: Receipt | null; onPay?: () => void }) {
+type BannerProps = { trial: Trial; receipt: Receipt | null; onPay?: () => void };
+/** On every dashboard tab until the invitation is paid. Once it has scrolled away, one line of it stays at the top. */
+export function TrialBanner(props: BannerProps) {
+  const { trial, receipt, onPay } = props;
+  const full = useRef<HTMLDivElement>(null);
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver((entries) => setAway(!entries[entries.length - 1].isIntersecting), { rootMargin: "-126px 0px 0px" });
+    io.observe(full.current!);
+    return () => io.disconnect();
+  }, []);
+  const waiting = receipt?.status === "review";
+  return <>
+    <div ref={full}><FullBanner {...props} /></div>
+    <div className="d-trial-mini">{away && onPay && (
+      <div className={`d-trial ${waiting ? "waiting" : ""}`}>
+        <strong>{waiting ? "Waiting for approval" : trial.endsAt ? `Trial: ${timeLeft(trial.endsAt)}` : "Not paid yet"}</strong>
+        <button type="button" className="d-button" onClick={onPay}>{waiting ? "See payment" : <>Pay <Price offer={trial} /></>}</button>
+      </div>
+    )}</div>
+  </>;
+}
+
+function FullBanner({ trial, receipt, onPay }: BannerProps) {
   if (receipt?.status === "review") return (
     <div className="d-trial waiting" role="note">
       <p><strong>Receipt sent. Waiting for approval.</strong> Until then guests still see "not paid" messages.</p>
@@ -69,7 +91,7 @@ export default function Payment({ trial, paid, receipt, onReceipt, onPaid }: {
     <section className="d-card d-pay">
       {trial.sale && <p className="d-sale-badge">{trial.sale.name} · until {saleEnds(trial.sale.endsAt)}</p>}
       <p className="d-price">{trial.sale && <s>{peso(trial.regular)}</s>}{peso(trial.price)} <small>one-time payment</small></p>
-      {trial.sale && <p className="d-notice">{saleNote(trial)} You save {peso(trial.regular - trial.price)}. Pay before the sale ends to keep this price.</p>}
+      {trial.sale && <p className="d-notice">{saleNote(trial)} You save {peso(trial.regular - trial.price)}. Pay before the promo ends to keep this price.</p>}
       <p>Removes the "not paid" messages your guests see, shows you every reply{trial.endsAt && ", and stops the deletion"}.</p>
       <MayaPayment trial={trial} receipt={receipt} onReceipt={onReceipt} onPaid={onPaid} onReady={setMaya} />
       {trial.endsAt && maya && !waiting && !qr && <h3>Or pay without a receipt</h3>}
@@ -92,44 +114,4 @@ export default function Payment({ trial, paid, receipt, onReceipt, onPaid }: {
       </>)}
     </section>
   );
-}
-
-type Pricing = { price: number; days: number; mode: "" | "live" | "test"; enabled: boolean; webhook: string; collected: number; paidCount: number;
-  salePrice: number; saleName: string; saleEnds: string; saleOn: boolean };
-/** Site owner: the price and how long a trial lasts. */
-export function PricingSettings() {
-  const [data, setData] = useState<Pricing | null>(null);
-  const [note, setNote] = useState({ ok: true, text: "" });
-  useEffect(() => { api<Pricing>("owner/pricing").then((r) => (r.ok ? setData(r.data) : setNote({ ok: false, text: r.message }))); }, []);
-  async function save(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = new FormData(e.currentTarget);
-    const res = await api<Pricing>("owner/pricing", "PUT", {
-      price: Number(form.get("price")), days: Number(form.get("days")),
-      salePrice: Number(form.get("salePrice") || 0), saleName: String(form.get("saleName") ?? ""), saleEnds: String(form.get("saleEnds") ?? "") || null,
-    });
-    if (res.ok) setData(res.data);
-    setNote({ ok: res.ok, text: res.ok ? "Saved." : res.message });
-  }
-  if (!data) return <p className={note.ok ? "d-hint" : "d-error"}>{note.text || "Loading…"}</p>;
-  return <section className="d-card">
-      <h3>Price and trial</h3>
-      <form className="d-price-form" onSubmit={save}>
-        <div className="d-pair">
-        <div className="d-field"><label htmlFor="o-price">Regular price (pesos)</label><input id="o-price" name="price" type="number" inputMode="numeric" min={0} max={100000} defaultValue={data.price} required /><p className="d-hint">Couples and guests see this price in the "not paid" messages on every unpaid invitation. 0 makes invitations free.</p></div>
-        <div className="d-field"><label htmlFor="o-days">Delete unpaid invitations after (days)</label><input id="o-days" name="days" type="number" inputMode="numeric" min={1} max={60} defaultValue={data.days} required /><p className="d-hint">Applies to new sign-ups. Couples already on trial keep the date they were shown.</p></div>
-        </div>
-        <h3>Sale</h3>
-        {data.saleOn ? <p className="d-notice">On now: couples pay {peso(data.salePrice)} instead of {peso(data.price)}. They see the price on their dashboard; the home page and sign-up page only say the sale is on, with no price.</p>
-          : <p className="d-hint">Off. Set a sale price and a last day to show a crossed-out regular price everywhere couples see the price.</p>}
-        <div className="d-pair">
-          <div className="d-field"><label htmlFor="o-sale-price">Sale price (pesos)</label><input id="o-sale-price" name="salePrice" type="number" inputMode="numeric" min={0} max={100000} defaultValue={data.salePrice || ""} placeholder="No sale" /></div>
-          <div className="d-field"><label htmlFor="o-sale-ends">Last day of the sale</label><input id="o-sale-ends" name="saleEnds" type="date" defaultValue={data.saleEnds} /></div>
-          <div className="d-field"><label htmlFor="o-sale-name">Sale name</label><input id="o-sale-name" name="saleName" maxLength={40} defaultValue={data.saleName} placeholder="December Sale" /></div>
-        </div>
-        <p className="d-hint">The sale ends by itself at midnight (Philippine time) after the last day. Empty the sale price to stop it sooner.</p>
-        <button className="d-button primary">Save</button>
-      </form>
-      {note.text && <p className={note.ok ? "d-notice" : "d-error"} role="status">{note.text}</p>}
-    </section>;
 }

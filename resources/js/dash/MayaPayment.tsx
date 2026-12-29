@@ -126,7 +126,7 @@ export function ReceiptReview({ receipt, names, slug, phone, onDone }: { receipt
         <p>Should be <strong>{peso(receipt.amount)}</strong>{receipt.reference && <> · Reference <strong>{receipt.reference}</strong></>}</p>
         <small>Sent {when(receipt.sentAt)}</small>
         {declining ? <>
-          <div className="d-field"><label htmlFor={`why-${receipt.id}`}>Why? The couple will read this.</label><input id={`why-${receipt.id}`} value={note} maxLength={200} placeholder="The payment has not arrived in our Maya account." onChange={(e) => setNote(e.target.value)} autoFocus /></div>
+          <div className="d-field"><label htmlFor={`why-${receipt.id}`}>Why? The customer will read this.</label><input id={`why-${receipt.id}`} value={note} maxLength={200} placeholder="The payment has not arrived in our Maya account." onChange={(e) => setNote(e.target.value)} autoFocus /></div>
           <div className="d-actions">
             <button type="button" className="d-button" disabled={busy} onClick={() => decide(false)}>Decline receipt</button>
             <button type="button" className="d-button" onClick={() => setDeclining(false)}>Cancel</button>

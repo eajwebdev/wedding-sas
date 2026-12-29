@@ -17,8 +17,12 @@ export function timeLeft(endsAt: string) {
 
 export const deleteDate = (endsAt: string) => new Intl.DateTimeFormat("en-PH", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(endsAt));
 
-/** "December 31", in Philippine time, where sales end. */
-export const saleEnds = (endsAt: string) => new Intl.DateTimeFormat("en-PH", { month: "long", day: "numeric", timeZone: "Asia/Manila" }).format(new Date(endsAt));
+/** "December 31", in Philippine time, where promos end; with the year when it is not this one ("January 31, 2027"). */
+export const saleEnds = (endsAt: string) => {
+  const year = (d: Date) => new Intl.DateTimeFormat("en-PH", { year: "numeric", timeZone: "Asia/Manila" }).format(d);
+  const last = new Date(endsAt);
+  return new Intl.DateTimeFormat("en-PH", { month: "long", day: "numeric", year: year(last) === year(new Date()) ? undefined : "numeric", timeZone: "Asia/Manila" }).format(last);
+};
 
 /** One sentence about the sale, or "" when there is none. */
 export const saleNote = (o: Offer) => (o.sale ? `${o.sale.name}: ${peso(o.price)} instead of ${peso(o.regular)}, until ${saleEnds(o.sale.endsAt)} only.` : "");

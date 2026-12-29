@@ -26,7 +26,7 @@ class RsvpController extends Controller
 
     /**
      * POST /api/w/<slug>/rsvp. With an invite code the name and seat limit come from the invite, and a new answer
-     * replaces the old one. Closes the day after the wedding.
+     * replaces the old one. Closes the day after the event.
      */
     public function store(Request $request, string $slug): JsonResponse
     {
@@ -58,19 +58,20 @@ class RsvpController extends Controller
         $guests = $body['guests'] ?? null;
         $phone = $text('phone');
         $message = $text('message');
+        $answer = $content['text']['rsvpExtra'] === '' ? '' : $text('answer'); // the host's own question, if they ask one
 
         $valid = mb_strlen($name) >= 2 && mb_strlen($name) <= 100
             && in_array($attendance, ['yes', 'no'], true)
             && is_int($guests) && $guests >= 0 && $guests <= $maxGuests
             && ($attendance !== 'yes' || $guests >= 1) && ($attendance !== 'no' || $guests === 0)
             && ($phone === '' || preg_match('/^[0-9+()\-\s]{7,30}$/', $phone) === 1)
-            && mb_strlen($message) <= 500;
+            && mb_strlen($message) <= 500 && mb_strlen($answer) <= 200;
         if (! $valid) {
             return response()->json(['error' => 'Invalid form values'], 400);
         }
 
         if (! $wedding->is_sample) { // visitors trying out the sample are not real guests
-            GuestList::saveRsvp($wedding->id, $invite['id'] ?? null, $name, $attendance, $guests, $phone, $message);
+            GuestList::saveRsvp($wedding->id, $invite['id'] ?? null, $name, $attendance, $guests, $phone, $message, $answer);
         }
 
         return response()->json(['ok' => true]);

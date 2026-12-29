@@ -3,23 +3,26 @@ import { LockKeyhole } from "lucide-react";
 import { deleteDate, peso, saleNote, timeLeft, type Trial } from "@/lib/trial";
 import Price from "./Price";
 
+/** Straight to paying for this event: the host's account may have more than one. */
+const payUrl = (slug: string) => `/dashboard?${new URLSearchParams({ event: slug, tab: "payment" })}`;
+
 /** Stays on top of an unpaid invitation the whole time. It has no close button on purpose. */
-export function TrialBar({ trial }: { trial: Trial }) {
+export function TrialBar({ trial, slug }: { trial: Trial; slug: string }) {
   return (
     <aside className="trial-bar" aria-label="Trial invitation">
       {trial.endsAt
         ? <p><strong>TRIAL · {timeLeft(trial.endsAt)}</strong><span>Will be deleted on {deleteDate(trial.endsAt)} if not paid</span></p>
-        : <p><strong>NOT PAID YET</strong><span>The couple has not paid for this invitation</span></p>}
-      <a href="/dashboard?tab=payment">Pay <Price offer={trial} /></a>
+        : <p><strong>NOT PAID YET</strong><span>The host has not paid for this invitation</span></p>}
+      <a href={payUrl(slug)}>Pay <Price offer={trial} /></a>
     </aside>
   );
 }
 
 /**
  * The reminder on an unpaid invitation: guests can read everything and reply, but this keeps coming back, when the
- * invitation opens, every third section and at the end, so the couple pay to make it stop.
+ * invitation opens, every third section and at the end, so the host pays to make it stop.
  */
-export function UnpaidPopup({ trial, opened, sectionIds, couple }: { trial: Trial; opened: boolean; sectionIds: string[]; couple: string }) {
+export function UnpaidPopup({ trial, opened, sectionIds, couple, slug }: { slug: string; trial: Trial; opened: boolean; sectionIds: string[]; couple: string }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
 
@@ -51,13 +54,13 @@ export function UnpaidPopup({ trial, opened, sectionIds, couple }: { trial: Tria
       <div className="locked-card glass">
         <LockKeyhole size={30} strokeWidth={1.4} aria-hidden="true" />
         <h2 id="unpaid-title">This invitation is not paid yet</h2>
-        <p>Guests: you can keep reading and send your reply. This message is for the couple.</p>
+        <p>Guests: you can keep reading and send your reply. This message is for the host.</p>
         <p><strong>{couple}:</strong> pay {peso(trial.price)} once to remove these messages.</p>
         {trial.sale && <p className="locked-sale">{saleNote(trial)}</p>}
         {trial.endsAt && <p className="locked-warning">Not paid by {deleteDate(trial.endsAt)}: this invitation, its photos and every reply are deleted for good.</p>}
         <div className="unpaid-actions">
           <button ref={button} type="button" className="gold-button" onClick={() => setOpen(false)}><span>Continue reading</span></button>
-          <a className="unpaid-pay" href="/dashboard?tab=payment">I'm the couple: pay <Price offer={trial} /></a>
+          <a className="unpaid-pay" href={payUrl(slug)}>I'm the host: pay <Price offer={trial} /></a>
         </div>
       </div>
     </div>

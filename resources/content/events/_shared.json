@@ -1,0 +1,50 @@
+{
+  "names": { "first": "Your Name", "second": "" },
+  "dressCode": "Smart casual",
+  "sections": [
+    { "id": "story", "on": true },
+    { "id": "promise", "on": true },
+    { "id": "details", "on": true },
+    { "id": "countdown", "on": true },
+    { "id": "facts", "on": true },
+    { "id": "program", "on": true },
+    { "id": "people", "on": true },
+    { "id": "motif", "on": true },
+    { "id": "gallery", "on": true },
+    { "id": "gifts", "on": true },
+    { "id": "notes", "on": true },
+    { "id": "rsvp", "on": true }
+  ],
+  "text": {
+    "gateEyebrow": "You are invited",
+    "gateSub": "would love to celebrate with you",
+    "detailsEyebrow": "To our dear family & friends",
+    "detailsVenue": "Venue",
+    "detailsEnd": "We cannot wait to see you there.",
+    "countdownEyebrow": "Save the date",
+    "countdownFoot": "It is almost time.",
+    "countdownTodayText": "We can't wait to see you.",
+    "countdownDoneText": "For coming and making the day complete.",
+    "programEyebrow": "Program",
+    "programTitle": "How the day\n*will go.*",
+    "motifEyebrow": "What to wear",
+    "galleryEyebrow": "Little moments",
+    "giftsEyebrow": "Gift guide",
+    "giftsTitle": "Your presence\n*is the gift.*",
+    "rsvpEyebrow": "Save your seat",
+    "rsvpIntro": "Let us know so we can prepare a seat for you.",
+    "rsvpYes": "Yes, I'll be there",
+    "rsvpNo": "Sorry, I can't make it",
+    "rsvpMessageHint": "Leave a short message…",
+    "rsvpFoot": "Your reply helps us prepare. See you there.",
+    "closingEyebrow": "With love and thanks"
+  },
+  "motif": { "avoid": "" },
+  "gifts": { "note": "" },
+  "faq": [
+    { "q": "How do we get there?", "a": "Tap Directions above for turn-by-turn navigation to the venue." },
+    { "q": "What time should we arrive?", "a": "Please come about 30 minutes early so everyone is settled before the program starts." },
+    { "q": "Can I bring someone?", "a": "Your personal invitation link shows how many seats are saved for you." },
+    { "q": "What if I can no longer come?", "a": "Just open your invitation link again and change your reply." }
+  ]
+}

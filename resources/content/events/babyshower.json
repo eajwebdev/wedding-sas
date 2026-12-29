@@ -1,0 +1,94 @@
+{
+  "starter": {
+    "names": { "first": "Mom", "second": "" },
+    "dressCode": "Pastels · Pink, blue or lavender",
+    "date": { "arrivalMinutes": 30, "durationMinutes": 180 },
+    "text": {
+      "gateEyebrow": "A little someone is on the way",
+      "gateSub": "can't wait to celebrate with you",
+      "heroEyebrow": "Ten little fingers, ten little toes",
+      "heroLabel": "A baby shower for",
+      "heroQuote": "The best things come in tiny packages.",
+      "promiseEyebrow": "Boy or girl?",
+      "promiseTitle": "We already\n*love you.*",
+      "detailsTitle": "Join us for games, sweets and a whole lot of baby talk",
+      "countdownTitle": "Until we\n*shower the baby.*",
+      "countdownFoot": "The crib is almost built. Almost.",
+      "programTitle": "An afternoon\n*of sweet things.*",
+      "factsEyebrow": "What we know so far",
+      "factsTitle": "Hello,\n*little one.*",
+      "peopleEyebrow": "Spoiling the baby",
+      "peopleTitle": "Our hosts\n*& helpers.*",
+      "motifTitle": "Soft, sweet\n*& pastel.*",
+      "galleryTitle": "While we\n*wait for you.*",
+      "giftsTitle": "For the\n*little one.*",
+      "rsvpTitle": "Will you be\n*there?*",
+      "rsvpExtra": "What's your guess?",
+      "rsvpChoices": "Team Pink\nTeam Blue",
+      "closingTitle": "See you soon,\n*little one.*"
+    },
+    "chapters": [
+      { "eyebrow": "The surprise", "title": "Two lines,\n*and then tears.*", "body": "The good kind. We told no one for a week, and it was the hardest week of our lives." },
+      { "eyebrow": "The wait", "title": "The smallest socks\n*we have ever folded.*", "body": "The room is painted, the names are on a list, and we would love you there before the big day." }
+    ],
+    "facts": [
+      { "value": "Due", "label": "add the month" },
+      { "value": "?", "label": "boy or girl" },
+      { "value": "Sweets", "label": "the craving" }
+    ],
+    "people": [
+      { "title": "Hosts", "note": "Ask them where the cake is", "icon": "party", "names": "Add a name\nAdd a name" },
+      { "title": "Future ninongs & ninangs", "note": "Already spoiling the baby", "icon": "baby", "names": "Add a name\nAdd a name" }
+    ],
+    "photos": [
+      { "src": "/images/events/babyshower/couple.jpg", "label": "Three of us, soon", "width": 1344, "height": 896, "x": 0.48, "y": 0.42, "backdrop": true, "gallery": true },
+      { "src": "/images/events/babyshower/balloons.jpg", "label": "Pink or blue?", "width": 896, "height": 1344, "x": 0.5, "y": 0.4, "backdrop": true, "gallery": true },
+      { "src": "/images/events/babyshower/portrait.jpg", "label": "The two of us, for now", "width": 896, "height": 1344, "x": 0.5, "y": 0.6, "backdrop": true, "gallery": true },
+      { "src": "/images/events/babyshower/clouds.jpg", "label": "Up in the clouds", "width": 896, "height": 1344, "x": 0.5, "y": 0.4, "backdrop": true, "gallery": true }
+    ],
+    "program": [
+      { "time": "2:00 PM", "title": "Welcome & sweet table", "icon": "cake" },
+      { "time": "", "title": "Guess the bump size", "icon": "puzzle" },
+      { "time": "", "title": "Diaper relay", "icon": "trophy" },
+      { "time": "", "title": "Wishes for the baby", "icon": "message" },
+      { "time": "4:00 PM", "title": "Boy or girl? The reveal", "icon": "party" },
+      { "time": "", "title": "Photos and thank-yous", "icon": "camera" }
+    ],
+    "motif": {
+      "intro": "Wear the color of your guess: pink, blue, or lavender if you can't decide.",
+      "palette": [
+        { "name": "Baby Pink", "hex": "#f6bfd0", "note": "Team Pink" },
+        { "name": "Baby Blue", "hex": "#b5d6f0", "note": "Team Blue" },
+        { "name": "Lavender", "hex": "#d4c3ea", "note": "Undecided" },
+        { "name": "Cream", "hex": "#fdf3e3", "note": "Everything goes with it" }
+      ],
+      "attire": [ { "role": "Everyone", "detail": "Light and comfortable. There will be games on the floor." } ],
+      "avoid": ""
+    },
+    "gifts": {
+      "intro": "Come with stories and advice. If you'd like to bring something, these help the most.",
+      "items": [
+        { "title": "Diapers", "detail": "Any size but newborn. They grow fast.", "icon": "baby" },
+        { "title": "Books", "detail": "Write a note inside instead of a card.", "icon": "book" },
+        { "title": "Hospital fund", "detail": "It helps more than you know.", "icon": "envelope" }
+      ]
+    }
+  },
+  "sample": {
+    "names": { "first": "Bianca", "second": "Paolo" },
+    "date": { "local": "2027-03-20T14:00", "timeDisplay": "Two in the afternoon" },
+    "venue": { "ceremony": "The Glasshouse Cafe", "reception": "The Glasshouse Cafe", "name": "The Glasshouse Cafe", "address": "Cebu City, Cebu" },
+    "hashtag": "#BabyCruzOnTheWay",
+    "text": { "rsvpDeadline": "Kindly reply by March 10, 2027", "footerLeft": "Sample invitation" },
+    "facts": [
+      { "value": "May", "label": "the month we meet" },
+      { "value": "Mango", "label": "the 2 AM craving" },
+      { "value": "26", "label": "names on the list" },
+      { "value": "?", "label": "boy or girl" }
+    ],
+    "people": [
+      { "title": "Hosts", "note": "Ask them where the cake is", "icon": "party", "names": "Tita Kaye\nAte Rica\nMommy Vangie" },
+      { "title": "Future ninongs & ninangs", "note": "Already spoiling the baby", "icon": "baby", "names": "Jego\nTin\nMarco\nPia\nLea\nBong" }
+    ]
+  }
+}

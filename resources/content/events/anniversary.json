@@ -1,0 +1,98 @@
+{
+  "starter": {
+    "names": { "first": "Your Name", "second": "Partner" },
+    "dressCode": "Filipiniana or formal · Gold and ivory",
+    "text": {
+      "gateEyebrow": "Celebrate the years with us",
+      "gateSub": "invite you to celebrate their years together",
+      "heroEyebrow": "Still choosing each other",
+      "heroLabel": "The anniversary of",
+      "heroQuote": "We said forever. We meant it.",
+      "promiseEyebrow": "After all these years",
+      "promiseTitle": "I would marry you\n*all over again.*",
+      "detailsTitle": "With grateful hearts, we invite you to celebrate our years together",
+      "detailsVenue": "Mass & reception",
+      "detailsCeremony": "Mass",
+      "countdownTitle": "Counting the days,\n*not the years.*",
+      "countdownFoot": "One more dance, same partner.",
+      "programTitle": "The order of\n*our evening.*",
+      "factsEyebrow": "Our story in numbers",
+      "factsTitle": "Everything\n*we built.*",
+      "peopleEyebrow": "With us through it all",
+      "peopleTitle": "Our family\n*& sponsors.*",
+      "motifTitle": "Gold, ivory\n*& old photos.*",
+      "galleryTitle": "Then, now\n*& always.*",
+      "rsvpTitle": "Will you\n*celebrate with us?*",
+      "closingTitle": "Here's to\n*many more.*"
+    },
+    "chapters": [
+      { "eyebrow": "Then", "title": "It began with\n*a borrowed umbrella.*", "body": "A sudden rain, a shared walk home, and a promise we did not know we were making." },
+      { "eyebrow": "Now", "title": "A full table\n*every Sunday.*", "body": "Children, their children, and still the two of us in the same two chairs." }
+    ],
+    "facts": [
+      { "value": "1", "label": "promise kept" },
+      { "value": "3", "label": "children" },
+      { "value": "∞", "label": "cups of coffee together" }
+    ],
+    "people": [
+      { "title": "Our children", "note": "Your hosts for the evening", "icon": "heart", "names": "Add a name\nAdd a name" },
+      { "title": "Renewal sponsors", "note": "Standing with us once more", "icon": "rings", "names": "Add a name\nAdd a name" }
+    ],
+    "photos": [
+      { "src": "/images/events/anniversary/garden.jpg", "label": "Still laughing", "width": 1344, "height": 896, "x": 0.54, "y": 0.42, "backdrop": true, "gallery": true },
+      { "src": "/images/events/anniversary/couple.jpg", "label": "Same song, same steps", "width": 896, "height": 1344, "x": 0.5, "y": 0.35, "backdrop": true, "gallery": true },
+      { "src": "/images/events/anniversary/hands.jpg", "label": "Never let go", "width": 896, "height": 1344, "x": 0.5, "y": 0.5, "backdrop": true, "gallery": true },
+      { "src": "/images/events/anniversary/sunset.jpg", "label": "Golden hour", "width": 896, "height": 1344, "x": 0.6, "y": 0.3, "backdrop": true, "gallery": true }
+    ],
+    "program": [
+      { "time": "4:00 PM", "title": "Thanksgiving mass", "icon": "church" },
+      { "time": "", "title": "Renewal of vows", "icon": "rings" },
+      { "time": "5:30 PM", "title": "Cocktails & photos", "icon": "camera" },
+      { "time": "", "title": "Dinner", "icon": "utensils" },
+      { "time": "", "title": "Video: our years together", "icon": "star" },
+      { "time": "", "title": "Messages from the children", "icon": "message" },
+      { "time": "", "title": "Cake & toast", "icon": "wine" },
+      { "time": "8:00 PM", "title": "The anniversary waltz", "icon": "music" }
+    ],
+    "motif": {
+      "intro": "The colors of our old photographs, with a little gold for the years.",
+      "palette": [
+        { "name": "Old Gold", "hex": "#c9a14a", "note": "The main color" },
+        { "name": "Ivory", "hex": "#f6eeda", "note": "Soft and classic" },
+        { "name": "Coffee", "hex": "#5a3d28", "note": "For contrast" },
+        { "name": "Sepia Rose", "hex": "#c99a84", "note": "For the ladies" }
+      ],
+      "attire": [
+        { "role": "Ladies", "detail": "Filipiniana, or a dress in ivory or gold." },
+        { "role": "Gentlemen", "detail": "Barong Tagalog or a dark suit." }
+      ],
+      "avoid": ""
+    },
+    "gifts": {
+      "intro": "You are part of our story, and that is more than enough.",
+      "items": [
+        { "title": "An old photo", "detail": "If you have one of us, please bring a copy.", "icon": "heart" },
+        { "title": "Second honeymoon", "detail": "Help us finally take that trip.", "icon": "plane" },
+        { "title": "A donation", "detail": "To our parish or a charity you love, in our names.", "icon": "envelope" }
+      ]
+    }
+  },
+  "sample": {
+    "names": { "first": "Ernesto", "second": "Corazon" },
+    "monogram": "50",
+    "date": { "local": "2027-11-20T16:00", "timeDisplay": "Four o'clock in the afternoon" },
+    "venue": { "ceremony": "San Agustin Chapel", "reception": "Villa Corazon Garden", "name": "San Agustin Chapel", "address": "Vigan City, Ilocos Sur" },
+    "hashtag": "#FiftyYearsOfUs",
+    "text": { "heroLabel": "The golden anniversary of", "rsvpDeadline": "Kindly reply by November 5, 2027", "footerLeft": "Sample invitation" },
+    "facts": [
+      { "value": "50", "label": "years married" },
+      { "value": "4", "label": "children" },
+      { "value": "11", "label": "grandchildren" },
+      { "value": "1", "label": "borrowed umbrella, never returned" }
+    ],
+    "people": [
+      { "title": "Our children", "note": "Your hosts for the evening", "icon": "heart", "names": "Ramon & Liezl\nTeresa & Jun\nVictor & Aileen\nMarilou" },
+      { "title": "Renewal sponsors", "note": "Standing with us once more", "icon": "rings", "names": "Benigno & Luz Aquino\nArturo & Nena Salazar\nFelipe & Amparo Diaz" }
+    ]
+  }
+}

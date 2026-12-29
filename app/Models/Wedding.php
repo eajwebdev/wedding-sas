@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Events;
 use App\Support\WeddingContent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,8 +12,8 @@ use Illuminate\Support\Str;
 class Wedding extends Model
 {
     // Addresses the site itself uses (pages, folders in /public), so no couple can take them.
-    private const RESERVED = ['admin', 'api', 'app', 'assets', 'auth', 'build', 'calendar', 'create', 'dashboard', 'forgot-password', 'help',
-        'hot', 'images', 'index', 'login', 'logout', 'owner', 'payment', 'pricing', 'privacy', 'register', 'reset-password', 'sample', 'signup',
+    private const RESERVED = ['admin', 'api', 'app', 'assets', 'auth', 'build', 'calendar', 'create', 'dashboard', 'events', 'forgot-password', 'help',
+        'hot', 'images', 'index', 'login', 'logout', 'owner', 'payment', 'pricing', 'privacy', 'register', 'reset-password', 'sample', 'samples', 'signup',
         'storage', 'support', 'terms', 'up', 'uploads', 'vendor', 'webhooks', 'www'];
 
     protected $fillable = ['user_id', 'slug', 'content', 'is_sample', 'published', 'suspended', 'plan', 'trial_ends_at', 'paid_at'];
@@ -29,15 +30,24 @@ class Wedding extends Model
     {
         return $this->hasMany(Payment::class);
     }
+
     public function messages(): HasMany
     {
         return $this->hasMany(Message::class);
     }
 
+    /** Who this event is for, as typed in it. An account can hold several events, so its own name is only a fallback. */
+    public function names(?array $content = null): string
+    {
+        $names = ($content ?? $this->fullContent())['names'];
+
+        return trim(Events::names($names['first'], $names['second'])) ?: (string) $this->user?->name;
+    }
+
     /** The saved content, completed with any field added to the site since. */
     public function fullContent(): array
     {
-        return WeddingContent::merge(WeddingContent::starter(), $this->content ?? []);
+        return WeddingContent::complete($this->content ?? []);
     }
 
     public static function sample(): ?self
@@ -56,13 +66,19 @@ class Wedding extends Model
         return preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $slug) === 1 && strlen($slug) >= 3 && strlen($slug) <= 80 && ! in_array($slug, self::RESERVED, true);
     }
 
-    /** "Chela" + "Maria" → chela-and-maria, or chela-and-maria-2 when that is taken. */
-    public static function freeSlug(string $first, string $second): string
+    /** "Chela" + "Maria" → chela-and-maria, or chela-and-maria-2 when that is taken. One name gets the event: sofia-debut. */
+    public static function freeSlug(string $first, string $second, string $event = Events::DEFAULT): string
     {
-        $base = trim(Str::limit(Str::slug($first), 35, ''), '-').'-and-'.trim(Str::limit(Str::slug($second), 35, ''), '-');
-        $base = trim($base, '-');
-        if (! self::slugAllowed($base) || in_array($base, ['and'], true)) {
-            $base = 'our-wedding';
+        $spec = Events::get($event);
+        $part = fn (string $name, int $max) => trim(Str::limit(Str::slug($name), $max, ''), '-');
+        if ($second === '') {
+            $base = $part($first, 50);
+            $base = $base === '' ? '' : trim("{$base}-{$spec['slugEnd']}", '-');
+        } else {
+            $base = trim($part($first, 35).'-and-'.$part($second, 35), '-');
+        }
+        if (! self::slugAllowed($base) || $base === 'and') {
+            $base = $spec['slug'];
         }
         for ($n = 1, $slug = $base; self::where('slug', $slug)->exists(); $slug = $base.'-'.(++$n));
 

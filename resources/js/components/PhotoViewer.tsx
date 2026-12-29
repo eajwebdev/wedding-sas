@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
-export type Photo = { src: string; alt: string; label: string };
+export type Photo = { src: string; alt: string; label: string; focus?: string };
 type Props = { photos: readonly Photo[]; index: number | null; onChange: (i: number | null) => void };
 
 /** Full-screen photo viewer: swipe or arrow keys to browse, Esc or tap outside to close. */

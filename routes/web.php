@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\Route;
 $slug = '[a-z0-9]+(?:-[a-z0-9]+)*';
 
 // Laravel serves one Blade shell; Vite mounts the React invitation or dashboard into it.
-Route::get('/', [InvitationController::class, 'sample'])->name('home');
+Route::get('/', [InvitationController::class, 'home'])->name('home');
+Route::get('/samples/{event}', [InvitationController::class, 'sample'])->name('samples');
 foreach (['create' => 'Create your invitation', 'login' => 'Sign in', 'forgot-password' => 'Reset your password', 'dashboard' => 'Your invitation'] as $page => $title) {
     Route::view("/{$page}", 'app', ['page' => $page, 'title' => $title])->name($page);
 }
@@ -40,6 +41,7 @@ Route::prefix('api')->group(function () use ($slug) {
         Route::prefix('my')->controller(MyWeddingController::class)->group(function () {
             Route::get('wedding', 'show');
             Route::put('wedding', 'update');
+            Route::put('event', 'changeEvent');
             Route::put('settings', 'settings');
             Route::post('upload', 'upload')->middleware('throttle:60,1,upload');
             Route::get('guests', 'guests');
@@ -48,6 +50,7 @@ Route::prefix('api')->group(function () use ($slug) {
             Route::delete('rsvps/{id}', 'destroyRsvp')->whereNumber('id');
             Route::get('export', 'export');
         });
+        Route::post('my/events', [AuthController::class, 'addEvent'])->middleware('throttle:10,60,add-event');
         Route::put('my/password', [AuthController::class, 'changePassword'])->middleware('throttle:10,10,password');
         Route::post('my/payment', [PaymentController::class, 'create'])->middleware('throttle:10,5,qr');
         Route::get('my/payment', [PaymentController::class, 'status'])->middleware('throttle:40,1,paystatus');

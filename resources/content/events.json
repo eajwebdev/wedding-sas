@@ -1,0 +1,92 @@
+{
+  "wedding": {
+    "label": "Wedding", "noun": "wedding", "pitch": "Your love story, from the first chapter to the last dance.",
+    "features": ["Love story chapters", "Entourage & sponsors", "Color motif and attire"],
+    "names": ["Your first name", "Partner's first name"], "second": "required", "age": null,
+    "title": "{names} | Our Wedding", "calendar": "{names}'s Wedding", "slug": "our-wedding", "slugEnd": "", "host": "couple",
+    "venues": ["Ceremony", "Reception"], "people": "Entourage & sponsors", "facts": "Quick facts", "motif": "Color motif & attire",
+    "image": "/images/starter/hand-in-hand.jpg",
+    "theme": { "background": "#070d12", "text": "#ffffff", "accent": "#d6b26e", "accentLight": "#f3dca6", "accentDeep": "#9c7a3e", "paper": "#faf6ee", "ink": "#1d272b", "buttonText": "#ffffff", "serif": "Cormorant Garamond", "sans": "Manrope", "script": "Great Vibes" },
+    "style": {}
+  },
+  "debut": {
+    "label": "Debut", "noun": "debut", "pitch": "Eighteen roses, eighteen candles and one unforgettable waltz.",
+    "features": ["18 Roses, 18 Candles, 18 Treasures", "Cotillion program", "18 candles that light as you scroll"],
+    "names": ["Debutante's name", null], "second": "none", "age": null,
+    "title": "{names} turns 18", "calendar": "{names}'s Debut", "slug": "my-debut", "slugEnd": "debut", "host": "debutante",
+    "venues": null, "people": "18 Roses & Candles", "facts": "About the debutante", "motif": "Theme & dress code",
+    "image": "/images/events/debut/staircase.jpg",
+    "theme": { "background": "#1d0b14", "text": "#fff8f6", "accent": "#dca08f", "accentLight": "#fbd9cc", "accentDeep": "#9c5a4c", "paper": "#fff6f3", "ink": "#3d1722", "buttonText": "#ffffff", "serif": "Playfair Display", "sans": "Raleway", "script": "Pinyon Script" },
+    "style": { "scene": "ballroom", "frame": "crown", "letters": "title", "names": "script", "falling": "petals", "paper": "arch", "countdown": "circles", "gallery": "fan" }
+  },
+  "birthday": {
+    "label": "Birthday", "noun": "birthday", "pitch": "For 21, 40, 60 and every number worth a party.",
+    "features": ["Your age as the logo", "A record that spins as you scroll", "Song requests in the RSVP"],
+    "names": ["Celebrant's name", null], "second": "none", "age": { "label": "Turning (optional)", "placeholder": "40", "hero": "The {ordinal} birthday of" },
+    "title": "{names}'s Birthday", "calendar": "{names}'s Birthday", "slug": "my-birthday", "slugEnd": "birthday", "host": "celebrant",
+    "venues": null, "people": "Hosts & performers", "facts": "Milestones", "motif": "Theme & dress code",
+    "image": "/images/events/birthday/toast.jpg",
+    "theme": { "background": "#062226", "text": "#fdfcf7", "accent": "#f0a24a", "accentLight": "#ffd9a0", "accentDeep": "#a85a16", "paper": "#fff9ef", "ink": "#12343a", "buttonText": "#ffffff", "serif": "Marcellus", "sans": "Outfit", "script": "Sacramento" },
+    "style": { "scene": "record", "hero": "poster", "frame": "stars", "letters": "title", "falling": "confetti", "corners": "soft", "cards": "solid", "paper": "plain", "gallery": "film", "motion": "zoom" }
+  },
+  "kids": {
+    "label": "Kiddie party", "noun": "party", "pitch": "First birthdays, seventh birthdays and balloons everywhere.",
+    "features": ["All about the birthday kid", "A balloon ride up to the stars", "Allergy question in the RSVP"],
+    "names": ["Child's name", null], "second": "none", "age": { "label": "Turning (optional)", "placeholder": "1", "hero": "The {ordinal} birthday of" },
+    "title": "{names}'s Birthday Party", "calendar": "{names}'s Birthday Party", "slug": "kiddie-party", "slugEnd": "party", "host": "family",
+    "venues": null, "people": "Ninongs, ninangs & hosts", "facts": "All about the birthday kid", "motif": "Party theme & outfits",
+    "image": "/images/events/kids/party.jpg",
+    "theme": { "background": "#e8f5fd", "text": "#1d3a5c", "accent": "#f5a524", "accentLight": "#a63c0c", "accentDeep": "#b0400d", "paper": "#ffffff", "ink": "#1d3a5c", "buttonText": "#ffffff", "serif": "Fredoka", "sans": "Quicksand", "script": "Pacifico" },
+    "style": { "scene": "sky", "hero": "card", "frame": "beads", "letters": "title", "falling": "balloons", "shade": "bright", "gallery": "wheel", "cards": "solid", "paper": "plain", "countdown": "circles", "align": "center", "motion": "zoom" }
+  },
+  "christening": {
+    "label": "Christening", "noun": "christening", "pitch": "Welcome your little one, with every ninong and ninang named.",
+    "features": ["Ninong & ninang list", "Church and reception details", "Stained glass that fills with color"],
+    "names": ["Baby's name", null], "second": "none", "age": null,
+    "title": "{names}'s Christening", "calendar": "{names}'s Christening", "slug": "our-christening", "slugEnd": "christening", "host": "parents",
+    "venues": ["Church", "Reception"], "people": "Ninongs & ninangs", "facts": "About our little one", "motif": "Colors & attire",
+    "image": "/images/events/christening/sky.jpg",
+    "theme": { "background": "#f1f5f8", "text": "#2c3e50", "accent": "#c2a25c", "accentLight": "#75591d", "accentDeep": "#7d6022", "paper": "#fffefb", "ink": "#2c3e50", "buttonText": "#ffffff", "serif": "Gilda Display", "sans": "Jost", "script": "Parisienne" },
+    "style": { "scene": "window", "hero": "card", "frame": "laurel", "letters": "script", "names": "script", "falling": "feathers", "shade": "bright", "paper": "arch", "gallery": "slides", "align": "center", "motion": "fade" }
+  },
+  "anniversary": {
+    "label": "Anniversary", "noun": "anniversary", "pitch": "Silver, golden or your tenth. Tell it through the years.",
+    "features": ["Your years as the logo", "Then-and-now chapters", "A photo album whose pages turn"],
+    "names": ["Your first name", "Partner's first name"], "second": "required", "age": { "label": "Years together (optional)", "placeholder": "50", "hero": "The {ordinal} anniversary of" },
+    "title": "{names} | Our Anniversary", "calendar": "{names}'s Anniversary", "slug": "our-anniversary", "slugEnd": "anniversary", "host": "couple",
+    "venues": ["Mass", "Reception"], "people": "Family & sponsors", "facts": "Our years in numbers", "motif": "Color motif & attire",
+    "image": "/images/events/anniversary/garden.jpg",
+    "theme": { "background": "#21170f", "text": "#fdf8f0", "accent": "#d9b05c", "accentLight": "#f7e0a8", "accentDeep": "#8f6a26", "paper": "#fbf5e9", "ink": "#3b2a1f", "buttonText": "#ffffff", "serif": "Prata", "sans": "Josefin Sans", "script": "Rouge Script" },
+    "style": { "scene": "album", "letters": "title", "look": "film", "shade": "bright", "corners": "square", "paper": "notched", "cards": "outline", "countdown": "plain", "gallery": "book", "motion": "fade" }
+  },
+  "graduation": {
+    "label": "Graduation", "noun": "graduation", "pitch": "Hats off. Bring everyone who helped you get here.",
+    "features": ["Course, school and honors", "Thank-you list", "A walk across campus and a cap toss"],
+    "names": ["Graduate's name", null], "second": "none", "age": null,
+    "title": "{names}'s Graduation", "calendar": "{names}'s Graduation Party", "slug": "my-graduation", "slugEnd": "graduation", "host": "graduate",
+    "venues": ["Commencement", "Party"], "people": "The people I thank", "facts": "Course & honors", "motif": "Theme & dress code",
+    "image": "/images/events/graduation/cap.jpg",
+    "theme": { "background": "#0a1633", "text": "#ffffff", "accent": "#e0b34a", "accentLight": "#ffe39a", "accentDeep": "#8f6a18", "paper": "#f8f9fd", "ink": "#14234d", "buttonText": "#ffffff", "serif": "Cinzel", "sans": "Montserrat", "script": "Allura" },
+    "style": { "scene": "campus", "hero": "poster", "frame": "laurel", "letters": "title", "names": "capitals", "falling": "caps", "corners": "square", "cards": "outline", "paper": "classic", "countdown": "plain", "gallery": "toss", "motion": "slide" }
+  },
+  "babyshower": {
+    "label": "Baby shower", "noun": "baby shower", "pitch": "Let guests guess: team pink or team blue?",
+    "features": ["Boy or girl guess in the RSVP", "Clouds that part, a balloon that pops", "Registry and diaper list"],
+    "names": ["Mom's first name", "Dad's first name (optional)"], "second": "optional", "age": null,
+    "title": "{names}'s Baby Shower", "calendar": "{names}'s Baby Shower", "slug": "our-baby-shower", "slugEnd": "baby-shower", "host": "parents",
+    "venues": null, "people": "Hosts & future godparents", "facts": "About the baby", "motif": "Theme & outfits",
+    "image": "/images/events/babyshower/couple.jpg",
+    "theme": { "background": "#f6eef8", "text": "#46345c", "accent": "#e29ab5", "accentLight": "#8a3f6b", "accentDeep": "#94466f", "paper": "#fffdff", "ink": "#46345c", "buttonText": "#ffffff", "serif": "Cormorant Upright", "sans": "Quicksand", "script": "Dancing Script" },
+    "style": { "scene": "nursery", "hero": "card", "frame": "stars", "letters": "script", "falling": "bubbles", "shade": "bright", "gallery": "bubbles", "cards": "solid", "paper": "arch", "countdown": "circles", "align": "center", "motion": "fade" }
+  },
+  "party": {
+    "label": "Reunion & other events", "noun": "event", "pitch": "Reunions, company nights, housewarmings and everything else.",
+    "features": ["A street party that lights up", "Hosts, speakers and committees", "Shirt size or meal question in the RSVP"],
+    "names": ["Event name", null], "second": "none", "age": null,
+    "title": "{names}", "calendar": "{names}", "slug": "our-event", "slugEnd": "", "host": "organizer",
+    "venues": null, "people": "Hosts & committees", "facts": "Event in numbers", "motif": "Theme & dress code",
+    "image": "/images/events/party/crowd.jpg",
+    "theme": { "background": "#17102e", "text": "#fdfaff", "accent": "#ff8a5c", "accentLight": "#ffc9a3", "accentDeep": "#ae4320", "paper": "#fff8f3", "ink": "#2a1d4d", "buttonText": "#ffffff", "serif": "Bodoni Moda", "sans": "DM Sans", "script": "Alex Brush" },
+    "style": { "scene": "fiesta", "hero": "poster", "frame": "ring", "letters": "title", "falling": "stars", "corners": "soft", "paper": "plain", "gallery": "line", "motion": "rise" }
+  }
+}

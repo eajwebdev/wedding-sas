@@ -11,26 +11,27 @@ class Interest
 {
     /** @var array<string, string> step => what the owner reads */
     public const STEPS = [
-        'date' => 'Wedding date', 'venue' => 'Venue', 'photos' => 'Own photos', 'logo' => 'Logo or initials',
+        'date' => 'Event date', 'venue' => 'Venue', 'photos' => 'Own photos', 'logo' => 'Logo or initials',
         'design' => 'Design', 'music' => 'Music', 'text' => 'Wording', 'sections' => 'Sections',
         'invites' => 'Guest links', 'replies' => 'Guest replies',
     ];
 
-    private static ?array $starter = null;
-
     /** @return array{percent: int, done: list<string>, missing: list<string>} */
     public static function of(array $content, int $invites, int $replies): array
     {
-        $s = self::$starter ??= WeddingContent::starter();
+        $s = WeddingContent::starter(Events::valid($content['event'] ?? null));
+        // The number typed at sign-up (40th, 7th) sets these two, so by themselves they don't count either.
+        unset($content['text']['heroLabel'], $s['text']['heroLabel']);
+        $monogram = (string) ($content['monogram'] ?? '');
         $changed = fn (string ...$keys) => array_filter($keys, fn ($k) => ($content[$k] ?? null) != ($s[$k] ?? null)) !== [];
         $steps = [
             'date' => ($content['date']['local'] ?? '') !== '',
             'venue' => $changed('venue'),
             'photos' => $changed('photos'),
-            'logo' => ($content['logo'] ?? '') !== '' || ($content['monogram'] ?? '') !== '',
+            'logo' => ($content['logo'] ?? '') !== '' || ($monogram !== $s['monogram'] && $monogram !== '' && ! ctype_digit($monogram)),
             'design' => $changed('theme', 'style', 'effects'),
             'music' => ($content['media']['music'] ?? null) != ($s['media']['music'] ?? null),
-            'text' => $changed('text', 'chapters', 'program', 'motif', 'gifts', 'faq', 'dressCode'),
+            'text' => $changed('text', 'chapters', 'program', 'motif', 'people', 'facts', 'gifts', 'faq', 'dressCode'),
             'sections' => $changed('sections'),
             'invites' => $invites > 0,
             'replies' => $replies > 0,

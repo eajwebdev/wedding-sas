@@ -60,10 +60,10 @@ class CountVisit
         $route = $request->route();
         $name = $route?->getName();
         if ($name === 'invitation') {
-            return $user && $user->wedding?->slug === $route->parameter('slug') ? null : 'invitation';
+            return $user?->weddings()->where('slug', $route->parameter('slug'))->exists() ? null : 'invitation';
         }
 
-        return ['home' => 'home', 'create' => 'create', 'login' => 'login'][$name] ?? null;
+        return ['home' => 'home', 'samples' => 'samples', 'create' => 'create', 'login' => 'login'][$name] ?? null;
     }
 
     /** Where the visitor came from: an ad's utm_source, a Facebook click id, or the site that linked here. */

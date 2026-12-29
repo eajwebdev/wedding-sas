@@ -77,6 +77,19 @@ export function StyleField({ name, edit, hint }: { name: keyof typeof styles; ed
   );
 }
 
+/** The gallery styles, each with a small moving drawing of what it does (.gp-* in dash.css). */
+export function GalleryField({ edit, onPick }: { edit: Edit; onPick: () => void }) {
+  return (
+    <div className="d-galleries">
+      {Object.entries(styles.gallery.options).map(([value, text]) => (
+        <button key={value} type="button" aria-pressed={edit.content.style.gallery === value} onClick={() => { edit.set("style.gallery", value); onPick(); }}>
+          <span className={`gp gp-${value}`} aria-hidden="true"><b>{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} />)}</b></span>{text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /** Color picker plus a box for typing the code. */
 export function ColorField({ label, value, onChange, hint }: { label: string; value: string; onChange: (v: string) => void; hint?: string }) {
   const id = useId();

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -20,8 +21,15 @@ class User extends Authenticatable
         return ['password' => 'hashed', 'is_owner' => 'boolean'];
     }
 
+    /** Every event of this account: a wedding, then a debut, and so on. Each has its own link, guests and payment. */
+    public function weddings(): HasMany
+    {
+        return $this->hasMany(Wedding::class)->orderBy('id')->chaperone('user');
+    }
+
+    /** Their first event: the one used when a request does not say which. */
     public function wedding(): HasOne
     {
-        return $this->hasOne(Wedding::class);
+        return $this->hasOne(Wedding::class)->orderBy('id');
     }
 }

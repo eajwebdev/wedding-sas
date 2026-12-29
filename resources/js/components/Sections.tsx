@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import {
-  Ban, Cake, Camera, Car, Gem, Heart, HeartHandshake, House, Mail, MapPin, MessageCircleHeart, Mic, Music, Plane, Plus,
-  Puzzle, Trophy, UtensilsCrossed, Wine, type LucideIcon,
+  Baby, Ban, BookOpen, Cake, Camera, Car, Church, Crown, Flame, Flower2, Gem, Gift, GraduationCap, Heart, HeartHandshake, House, Mail, MapPin,
+  MessageCircleHeart, Mic, Music, PartyPopper, Plane, Plus, Puzzle, Star, ToyBrick, Trophy, UtensilsCrossed, WandSparkles, Wine, type LucideIcon,
 } from "lucide-react";
 import { mapPlace, useInvitation } from "@/lib/content";
 import SplitTitle from "@/components/SplitTitle";
@@ -47,7 +47,7 @@ export function Countdown() {
     [Math.floor((left / 1000) % 60), t.countdownSeconds],
   ];
   return (
-    <div className="countdown" role="timer" aria-label="Countdown to our wedding">
+    <div className="countdown" role="timer" aria-label="Countdown">
       {units.map(([value, label], i) => (
         <div key={i} className="time-unit glass">
           <strong key={value} className="tick">{String(value).padStart(2, "0")}</strong>
@@ -61,6 +61,8 @@ export function Countdown() {
 export const programIcons: Record<string, LucideIcon> = {
   rings: Gem, car: Car, mic: Mic, heart: HeartHandshake, utensils: UtensilsCrossed, cake: Cake,
   music: Music, puzzle: Puzzle, message: MessageCircleHeart, trophy: Trophy, camera: Camera, wine: Wine,
+  crown: Crown, flower: Flower2, candle: Flame, gift: Gift, church: Church, party: PartyPopper, baby: Baby, cap: GraduationCap,
+  book: BookOpen, star: Star, wand: WandSparkles,
 };
 
 /** Vertical program; Home.tsx draws the gold line down it as the guest scrolls. */
@@ -117,7 +119,7 @@ export function ColorMotif() {
   );
 }
 
-export const giftIcons: Record<string, LucideIcon> = { envelope: Mail, plane: Plane, home: House, heart: Heart };
+export const giftIcons: Record<string, LucideIcon> = { envelope: Mail, plane: Plane, home: House, heart: Heart, gift: Gift, book: BookOpen, baby: Baby, toy: ToyBrick };
 
 export function GiftGuide() {
   const { gifts } = useInvitation().content;
@@ -144,6 +146,37 @@ export function GiftGuide() {
       )}
       {gifts.note && <p className="gift-note reveal">{gifts.note}</p>}
     </div>
+  );
+}
+
+/** Named people in groups: 18 Roses, ninongs and ninangs, an entourage, a committee. One name per line in the dashboard. */
+export function PeopleGroups() {
+  const { people } = useInvitation().content;
+  return (
+    <div className="people stagger">
+      {people.map((g, i) => {
+        const Icon = programIcons[g.icon] ?? HeartHandshake;
+        const names = g.names.split("\n").map((n) => n.trim()).filter(Boolean);
+        return (
+          <article key={i} className="people-card glass">
+            <span className="gift-icon" aria-hidden="true"><Icon size={20} strokeWidth={1.4} /></span>
+            <h3>{g.title}</h3>
+            {g.note && <p>{g.note}</p>}
+            <ol className={names.length > 9 ? "two" : ""}>{names.map((n, j) => <li key={j}>{n}</li>)}</ol>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Big short answers with a small label: "40 / years old", "Cum Laude / class of 2027". */
+export function Facts() {
+  const { facts } = useInvitation().content;
+  return (
+    <dl className="facts stagger">
+      {facts.map((f, i) => <div key={i} className="fact glass"><dt>{f.label}</dt><dd className={f.value.length > 7 ? "long" : ""}>{f.value}</dd></div>)}
+    </dl>
   );
 }
 

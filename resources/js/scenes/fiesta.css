@@ -1,0 +1,65 @@
+/* ---------- Reunion and other events: a street party at dusk ---------- */
+.fi-dusk{inset:0;background:linear-gradient(transparent 25%,rgba(var(--deep-rgb),.55) 74%,rgba(var(--gold-rgb),.8));opacity:calc(.35 + var(--p)*.55)}
+.fi-street{inset:auto 0 0;height:22svh;display:flex;align-items:flex-end}
+.fi-street i{position:relative;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:9px;padding:20px 9px 0;background:var(--bg);clip-path:polygon(0 12%,50% 0,100% 12%,100% 100%,0 100%)}
+.fi-street i:nth-child(even){filter:brightness(1.5)}
+.fi-street b{height:11px;border-radius:2px;background:#ffd98a;opacity:calc(.12 + clamp(0,calc((var(--p) + .04 - var(--at))*30),1)*.88)}
+@media (min-width:900px){.fi-street{height:28svh}.fi-street i{padding:40px 2.200vw 0;gap:16px 2.200vw}.fi-street b{height:20px}}
+.fi-string{left:-4%;right:-4%;top:calc(-14px + var(--row)*34px);display:flex;justify-content:space-between}
+.fi-string:first-child{top:0}
+.fi-string i{width:5.4vw;max-width:58px;aspect-ratio:.8;background:var(--c);clip-path:polygon(0 0,100% 0,50% 100%);translate:0 calc(var(--drop)*64px);transform-origin:50% 0;animation:fi-wave 2.8s ease-in-out infinite;animation-delay:calc(var(--i)*-.4s)}
+@keyframes fi-wave{0%,100%{rotate:-7deg}50%{rotate:8deg}}
+.fi-string u{--lit:clamp(0,calc((var(--p) + .06 - var(--at))*22),1);width:12px;height:16px;margin-top:40px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;translate:0 calc(var(--drop)*84px);background:#ffe7ae;opacity:calc(.25 + var(--lit)*.75);box-shadow:0 0 calc(var(--lit)*22px) calc(var(--lit)*7px) rgba(255,205,110,.65)}
+
+/* First screen */
+.fi-hero{align-items:stretch;gap:6px;padding-top:16svh;padding-bottom:12svh}
+.fi-poster{display:flex;flex-direction:column;gap:8px;margin:10px 0 14px}
+.fi-poster span{--s:min(calc(142vw/var(--len)),21svh,240px);display:block;padding:.04em .12em .1em;font:600 var(--s)/.98 var(--serif);letter-spacing:-.03em;white-space:nowrap;text-shadow:none}
+.fi-poster span:nth-child(3n+1){background:var(--gold);color:var(--bg);rotate:-1.500deg}
+.fi-poster span:nth-child(3n+2){color:var(--text);-webkit-text-stroke:0;text-shadow:5px 5px 0 var(--gold-deep)}
+.fi-poster span:nth-child(3n){background:#ffc545;color:var(--bg);rotate:1.200deg}
+.fi-hero .date-chip{align-self:center}
+
+/* Story */
+.fi-rows{inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:14svh 0 6svh;font:600 clamp(64px,17svh,170px)/1 var(--serif);letter-spacing:-.03em;text-shadow:none}
+.fi-rows p{margin:0;white-space:nowrap;color:transparent;-webkit-text-stroke:1.500px rgba(var(--hi-rgb),.42);transform:translateX(calc(var(--p)*-46%))}
+.fi-rows p:nth-child(even){color:rgba(var(--gold-rgb),.2);-webkit-text-stroke:0;transform:translateX(calc(-46% + var(--p)*46%))}
+.fi-tickets{inset:0;place-items:center;padding:90px 22px 86px}
+.fi-tickets .beat{width:min(100%,430px);transform:translateX(calc((1 - var(--on))*40vw)) rotate(calc(-2deg + (1 - var(--on))*14deg))}
+.fi-tickets .beat:nth-child(even){transform:translateX(calc((1 - var(--on))*-40vw)) rotate(calc(2deg - (1 - var(--on))*14deg))}
+.fi-tickets article{color:var(--ink);background:var(--paper);border-radius:18px;filter:drop-shadow(0 24px 34px rgba(0,0,0,.5));text-shadow:none;
+  -webkit-mask:radial-gradient(circle 14px at 0 min(40svh,340px),transparent 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 14px at 100% min(40svh,340px),transparent 98%,#000) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle 14px at 0 min(40svh,340px),transparent 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 14px at 100% min(40svh,340px),transparent 98%,#000) 100% 0/51% 100% no-repeat}
+.fi-photo{height:min(40svh,340px);padding:12px 12px 14px;border-bottom:3px dashed rgba(var(--deep-rgb),.6)}
+.fi-photo .shot{border-radius:10px}
+.fi-text{padding:20px 24px 26px}
+.fi-text .say-title{font-size:clamp(30px,8vw,42px);color:var(--ink)}
+.fi-text :is(.say-title i,.eyebrow){color:var(--gold-ink)}
+.fi-text .say-body{color:var(--ink-soft)}
+@media (min-width:900px){
+  .fi-tickets .beat{width:min(78vw,920px)}
+  .fi-tickets article{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;-webkit-mask:none;mask:none}
+  .fi-photo{height:min(58svh,460px);border-bottom:0;border-right:3px dashed rgba(var(--deep-rgb),.6);padding:14px}
+  .fi-text{padding:30px 40px}
+}
+
+/* Program */
+.fi-stubs{list-style:none;margin:0 auto;padding:0;display:grid;gap:14px;width:min(100%,640px)}
+.fi-stubs li{display:flex;min-height:88px;color:#1c1436;background:radial-gradient(circle at 78px 0,transparent 10px,transparent 10px),var(--c);
+  -webkit-mask:radial-gradient(circle 9px at 78px 0,transparent 96%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 9px at 78px 100%,transparent 96%,#000) 0 100%/100% 51% no-repeat;mask:radial-gradient(circle 9px at 78px 0,transparent 96%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 9px at 78px 100%,transparent 96%,#000) 0 100%/100% 51% no-repeat;border-radius:8px}
+.fi-stubs li:nth-child(odd){margin-right:22px}.fi-stubs li:nth-child(even){margin-left:22px}
+.fi-stubs span{flex:none;display:grid;place-items:center;width:78px;border-right:3px dashed rgba(28,20,54,.45);font:600 40px/1 var(--serif)}
+.fi-stubs div{align-self:center;padding:14px 18px}
+.fi-stubs time{display:block;font:700 14px var(--sans)}
+.fi-stubs h3{margin:0;font:700 19px/1.25 var(--sans)}
+
+/* Facts */
+.fi-board{width:min(100%,720px);margin:0 auto;padding:10px 20px;border-radius:14px;border:7px solid #34313f;background:#121016;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.fi-board>div{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-top:2px solid #2b2833}
+.fi-board>div:first-child{border-top:0}
+.fi-board dt{font:600 17px/1.35 var(--sans);color:#f4efe6}
+.fi-board dd{margin:0;flex:none;max-width:62%}
+.fi-board dd>span[aria-hidden]{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.fi-board i{position:relative;min-width:.82em;padding:.1em .13em;border-radius:6px;background:linear-gradient(#35323d 49%,#0c0b0f 49% 51%,#2a2731 51%);color:#ffc545;font:700 clamp(34px,10vw,58px)/1.05 var(--sans);text-align:center}
+@media (min-width:900px){.fi-hero{padding:14svh 0 3svh}.fi-poster span{--s:min(calc(142vw/var(--len)),calc(44svh/var(--words)))}}
+[data-scene=fiesta] .guide-panel{padding-top:clamp(168px,18vw,220px)}
+[data-scene=fiesta] .closing-panel{padding-bottom:26svh}

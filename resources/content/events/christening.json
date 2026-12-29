@@ -1,0 +1,99 @@
+{
+  "starter": {
+    "dressCode": "Sunday best · White, sky blue or beige",
+    "text": {
+      "gateEyebrow": "You are invited to a christening",
+      "gateSub": "will be welcomed into God's family",
+      "heroEyebrow": "A little blessing, a big day",
+      "heroLabel": "The christening of",
+      "heroQuote": "For this child we prayed.",
+      "promiseEyebrow": "1 Samuel 1:27",
+      "promiseTitle": "For this child\n*we prayed.*",
+      "detailsTitle": "Join us as our little one receives the sacrament of baptism",
+      "detailsVenue": "Church & reception",
+      "detailsCeremony": "Church",
+      "countdownTitle": "Until the\n*blessed day.*",
+      "countdownFoot": "The water, the candle and the white gown are ready.",
+      "programTitle": "The day's\n*celebration.*",
+      "factsEyebrow": "Our little one",
+      "factsTitle": "Small but\n*so loved.*",
+      "peopleEyebrow": "Second parents",
+      "peopleTitle": "Ninongs\n*& ninangs.*",
+      "motifTitle": "White, soft\n*and simple.*",
+      "galleryTitle": "Our\n*answered prayer.*",
+      "rsvpTitle": "Will you\n*pray with us?*",
+      "closingTitle": "Thank you for\n*loving our baby.*"
+    },
+    "chapters": [
+      { "eyebrow": "We waited", "title": "Before we met you,\n*we loved you.*", "body": "Every night we asked for you by name, long before we knew what your name would be." },
+      { "eyebrow": "You came", "title": "Ten tiny fingers,\n*one great gift.*", "body": "Now we bring you to the One who gave you to us, with the people who will help you grow." }
+    ],
+    "facts": [
+      { "value": "Born", "label": "add the date" },
+      { "value": "3.2 kg", "label": "at birth" },
+      { "value": "50 cm", "label": "tall that day" }
+    ],
+    "people": [
+      { "title": "Ninongs", "note": "Godfathers", "icon": "church", "names": "Add a name\nAdd a name" },
+      { "title": "Ninangs", "note": "Godmothers", "icon": "candle", "names": "Add a name\nAdd a name" }
+    ],
+    "photos": [
+      { "src": "/images/events/christening/sky.jpg", "label": "Peace", "width": 1344, "height": 896, "x": 0.5, "y": 0.5, "backdrop": true, "gallery": true },
+      { "src": "/images/events/christening/dove.jpg", "label": "Peace", "width": 896, "height": 1344, "x": 0.5, "y": 0.4, "backdrop": true, "gallery": true },
+      { "src": "/images/events/christening/flowers.jpg", "label": "White flowers", "width": 896, "height": 1344, "x": 0.5, "y": 0.5, "backdrop": true, "gallery": true },
+      { "src": "/images/events/christening/light.jpg", "label": "Morning light", "width": 896, "height": 1344, "x": 0.5, "y": 0.4, "backdrop": true, "gallery": true }
+    ],
+    "program": [
+      { "time": "9:30 AM", "title": "Godparents arrive at the church", "icon": "church" },
+      { "time": "10:00 AM", "title": "Rite of baptism", "icon": "candle" },
+      { "time": "", "title": "Photos with the godparents", "icon": "camera" },
+      { "time": "11:30 AM", "title": "Lunch reception", "icon": "utensils" },
+      { "time": "", "title": "Messages for the baby", "icon": "message" },
+      { "time": "1:30 PM", "title": "Cake and souvenirs", "icon": "cake" }
+    ],
+    "motif": {
+      "intro": "We will be in white with our baby. Light, quiet colors will look lovely beside us.",
+      "palette": [
+        { "name": "White", "hex": "#ffffff", "note": "For the family" },
+        { "name": "Sky Blue", "hex": "#c5dcec", "note": "For the godparents" },
+        { "name": "Beige", "hex": "#e6dac3", "note": "Warm and simple" },
+        { "name": "Soft Gold", "hex": "#c2a25c", "note": "For small details" }
+      ],
+      "attire": [
+        { "role": "Godparents", "detail": "Sky blue or white. Barong, polo, dress or blouse." },
+        { "role": "Guests", "detail": "Modest church attire, please. Shoulders covered." }
+      ],
+      "avoid": ""
+    },
+    "gifts": {
+      "intro": "Your prayers are the best gift. If you would like to bless our baby further, here are some ideas.",
+      "items": [
+        { "title": "Education fund", "detail": "A small seed for the years ahead.", "icon": "book" },
+        { "title": "Baby essentials", "detail": "Diapers in the next size up are always useful.", "icon": "baby" },
+        { "title": "A prayer or letter", "detail": "To read together on the first communion day.", "icon": "heart" }
+      ]
+    },
+    "faq": [
+      { "q": "I am a godparent. When should I arrive?", "a": "Please be at the church 30 minutes before the rite. There is a short briefing and a form to sign." },
+      { "q": "What should godparents bring?", "a": "Just yourself and a white candle. Extra candles are available at the parish office." },
+      { "q": "Is the reception near the church?", "a": "Yes. Both places are in the invitation above, with directions." },
+      { "q": "Can I bring my children?", "a": "Of course. Please count them in your reply." }
+    ]
+  },
+  "sample": {
+    "names": { "first": "Amara", "second": "" },
+    "date": { "local": "2027-02-14T10:00", "timeDisplay": "Ten o'clock in the morning" },
+    "venue": { "ceremony": "Our Lady of Peace Parish", "reception": "Hardin ni Lola", "name": "Our Lady of Peace Parish", "address": "Antipolo City, Rizal" },
+    "hashtag": "#BlessedAmara",
+    "text": { "rsvpDeadline": "Kindly reply by February 1, 2027", "footerLeft": "Sample invitation" },
+    "facts": [
+      { "value": "Sept 8", "label": "the day we met her" },
+      { "value": "3.1 kg", "label": "at birth" },
+      { "value": "Lola's", "label": "nose, everyone agrees" }
+    ],
+    "people": [
+      { "title": "Ninongs", "note": "Godfathers", "icon": "church", "names": "Anton Reyes\nJericho Santos\nMark Villanueva\nPaulo Dizon\nRamon Cruz" },
+      { "title": "Ninangs", "note": "Godmothers", "icon": "candle", "names": "Bea Mendoza\nCarina Lopez\nDianne Ramos\nGrace Tan\nIsabel Navarro" }
+    ]
+  }
+}

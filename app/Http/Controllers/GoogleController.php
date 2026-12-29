@@ -32,9 +32,10 @@ class GoogleController extends Controller
         return (bool) preg_match('/FBAN|FBAV|FB_IAB|FBIOS|FB4A|Instagram|Messenger|MessengerLite|Line\/|musical_ly|TikTok|BytedanceWebview|Snapchat|Twitter|; wv\)/i', $agent);
     }
 
-    public function redirect()
+    public function redirect(Request $request)
     {
         abort_unless(self::enabled(), 404);
+        $request->session()->put('google_from_create', $request->query('from') === 'create');
 
         return Socialite::driver('google')->with(['prompt' => 'select_account'])->redirect();
     }
@@ -70,8 +71,10 @@ class GoogleController extends Controller
         if ($user) {
             Auth::login($user, true);
             $request->session()->regenerate();
+            // They were making an invitation and already have an account: go back there to add it as another event.
+            $adding = $request->session()->pull('google_from_create') && ! $user->is_owner;
 
-            return redirect('/dashboard');
+            return redirect($adding ? '/create' : '/dashboard');
         }
 
         // New here: nothing is stored until they finish the short form on /create.

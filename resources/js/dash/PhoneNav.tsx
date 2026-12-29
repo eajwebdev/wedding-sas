@@ -12,7 +12,7 @@ const MAIN = ["home", "design", "guests", "chat"];
 const OWNER_MAIN = ["home", "couples", "messages", "design"];
 /** Order of the rest in the More sheet. */
 const REST = ["visits", "photos", "basics", "sections", "payment", "settings", "pricing", "guests"];
-const SHORT: Record<string, string> = { home: "Home", photos: "Photos", chat: "Chat", couples: "Couples", messages: "Messages" };
+const SHORT: Record<string, string> = { home: "Home", photos: "Photos", chat: "Chat", couples: "Customers", messages: "Messages" };
 
 /** Phones and tablets: an app-style bar at the bottom, with a sheet for the rest. Hidden on a laptop or PC (dash.css). */
 export default function PhoneNav({ tabs, current, badges, owner, onGo, onSignOut }: {

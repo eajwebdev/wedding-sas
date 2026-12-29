@@ -8,7 +8,7 @@ type Report = {
   funnel: { visitors: number; create: number; signups: number };
 };
 
-const PAGE_NAMES: Record<string, string> = { home: "Home page (sample)", create: "Create page", login: "Sign-in page", invitation: "Couples' invitations (guests)" };
+const PAGE_NAMES: Record<string, string> = { home: "Home page", samples: "Event samples", create: "Create page", login: "Sign-in page", invitation: "Customers' invitations (guests)" };
 const SOURCE_NAMES: Record<string, string> = {
   facebook: "Facebook", instagram: "Instagram", google: "Google", tiktok: "TikTok", youtube: "YouTube",
   direct: "Typed the address or a saved link", site: "Came from another page of the site", other: "Other websites",
@@ -92,7 +92,7 @@ export default function Visitors() {
     </section>
 
     <p className="d-hint">
-      Each phone or computer counts once, however many times it comes back. Not counted: you, couples opening their own invitation,
+      Each phone or computer counts once, however many times it comes back. Not counted: you, customers opening their own invitation,
       the dashboard preview, and robots (like Facebook's link preview).{report.since && ` Counting since ${longDay.format(dayOf(report.since))}.`}
     </p>
   </>;

@@ -1,0 +1,96 @@
+{
+  "starter": {
+    "dressCode": "Smart casual · Navy, gold or white",
+    "text": {
+      "gateEyebrow": "You're invited to a graduation",
+      "gateSub": "made it, and wants you there",
+      "heroEyebrow": "Late nights. Early classes. Done.",
+      "heroLabel": "The graduation of",
+      "heroQuote": "This diploma has a lot of names on it. One of them is yours.",
+      "promiseEyebrow": "To Mama and Papa",
+      "promiseTitle": "This one\n*is for you.*",
+      "detailsTitle": "Join us as we celebrate the end of one long chapter",
+      "detailsVenue": "Venue",
+      "detailsCeremony": "Commencement",
+      "detailsReception": "Party",
+      "countdownEyebrow": "Before the caps fly",
+      "countdownTitle": "Until I\n*cross the stage.*",
+      "programTitle": "From march\n*to party.*",
+      "factsEyebrow": "The record",
+      "factsTitle": "Four years,\n*in short.*",
+      "peopleEyebrow": "I did not do this alone",
+      "peopleTitle": "The people\n*I thank.*",
+      "motifTitle": "Navy, gold\n*& proud.*",
+      "galleryTitle": "The road\n*to here.*",
+      "rsvpEyebrow": "Seats are limited",
+      "rsvpTitle": "Will you\n*cheer for me?*",
+      "closingEyebrow": "On to the next",
+      "closingTitle": "We\n*made it.*"
+    },
+    "chapters": [
+      { "eyebrow": "Year one", "title": "Lost on campus,\n*sure of the dream.*", "body": "A secondhand bag, a jeepney ride and a plan that changed three times." },
+      { "eyebrow": "Year four", "title": "One last exam,\n*one long exhale.*", "body": "Every all-nighter had someone on the other end of the phone saying kaya mo yan. Thank you." }
+    ],
+    "facts": [
+      { "value": "Course", "label": "add your degree" },
+      { "value": "School", "label": "add your school" },
+      { "value": "Honors", "label": "add your award" }
+    ],
+    "people": [
+      { "title": "My family", "note": "For believing first", "icon": "heart", "names": "Add a name\nAdd a name" },
+      { "title": "My mentors", "note": "For not letting me quit", "icon": "book", "names": "Add a name\nAdd a name" }
+    ],
+    "photos": [
+      { "src": "/images/events/graduation/cap.jpg", "label": "Finally", "width": 1344, "height": 896, "x": 0.51, "y": 0.4, "backdrop": true, "gallery": true },
+      { "src": "/images/events/graduation/portrait.jpg", "label": "For everyone at home", "width": 896, "height": 1344, "x": 0.5, "y": 0.35, "backdrop": true, "gallery": true },
+      { "src": "/images/events/graduation/campus.jpg", "label": "One last walk", "width": 896, "height": 1344, "x": 0.5, "y": 0.45, "backdrop": true, "gallery": true },
+      { "src": "/images/events/graduation/closeup.jpg", "label": "Cap and gown", "width": 896, "height": 1344, "x": 0.5, "y": 0.4, "backdrop": true, "gallery": true }
+    ],
+    "program": [
+      { "time": "2:00 PM", "title": "Commencement exercises", "icon": "cap" },
+      { "time": "", "title": "Photos on campus", "icon": "camera" },
+      { "time": "6:00 PM", "title": "Thanksgiving dinner", "icon": "utensils" },
+      { "time": "", "title": "Messages from family", "icon": "message" },
+      { "time": "", "title": "Toast to the graduate", "icon": "wine" },
+      { "time": "8:00 PM", "title": "Music and catching up", "icon": "music" }
+    ],
+    "motif": {
+      "intro": "Come as you are, with a touch of navy or gold if you have it.",
+      "palette": [
+        { "name": "Navy", "hex": "#14234d", "note": "The main color" },
+        { "name": "Gold", "hex": "#e0b34a", "note": "For the tassel" },
+        { "name": "White", "hex": "#f8f9fd", "note": "Clean and simple" }
+      ],
+      "attire": [
+        { "role": "Commencement", "detail": "Smart attire. The school asks for closed shoes." },
+        { "role": "Party", "detail": "Smart casual. Comfortable is fine." }
+      ],
+      "avoid": ""
+    },
+    "gifts": {
+      "intro": "You already gave the support that mattered. If you still insist, here is what comes next.",
+      "items": [
+        { "title": "Review fund", "detail": "The board exam is only a few months away.", "icon": "book" },
+        { "title": "First job kit", "detail": "Work clothes, a good pen, a coffee tumbler.", "icon": "gift" },
+        { "title": "Advice", "detail": "One thing you wish you knew at my age.", "icon": "heart" }
+      ]
+    }
+  },
+  "sample": {
+    "names": { "first": "Gabriel", "second": "" },
+    "date": { "local": "2027-06-26T14:00", "timeDisplay": "Two in the afternoon" },
+    "venue": { "ceremony": "University Gymnasium", "reception": "Kusina ni Tita Rosa", "name": "University Gymnasium", "address": "Iloilo City, Iloilo" },
+    "hashtag": "#GabGotTheCap",
+    "text": { "rsvpDeadline": "Kindly reply by June 12, 2027", "footerLeft": "Sample invitation" },
+    "facts": [
+      { "value": "BSN", "label": "Bachelor of Science in Nursing" },
+      { "value": "Cum Laude", "label": "class of 2027" },
+      { "value": "1,460", "label": "cups of instant coffee" }
+    ],
+    "people": [
+      { "title": "My family", "note": "For believing first", "icon": "heart", "names": "Mama Letty\nPapa Rodel\nKuya Jomar\nLola Caring" },
+      { "title": "My mentors", "note": "For not letting me quit", "icon": "book", "names": "Prof. Alma Jimenez\nMa'am Suarez\nSir Benedicto" },
+      { "title": "My duty group", "note": "For every night shift", "icon": "star", "names": "Aly\nKurt\nMaricar\nJP\nWella" }
+    ]
+  }
+}

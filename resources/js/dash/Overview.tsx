@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, CalendarHeart, Check, CircleCheck, Circle, Copy, ExternalLink, Share2 } from "lucide-react";
+import { ArrowRight, CalendarHeart, Check, CircleCheck, Circle, Copy, ExternalLink, Plus, Share2 } from "lucide-react";
 import { buildInvitation, type Content } from "@/lib/content";
+import { eventOf, fullName, isSamplePhoto } from "@/lib/events";
 import { peso, saleEnds } from "@/lib/trial";
 import { api, type GuestData } from "./api";
 import { HiddenReplies } from "./Guests";
 import type { WeddingData } from "./Dashboard";
 
-/** Whole calendar days from today until the wedding, both counted on the wedding's own clock. */
+/** Whole calendar days from today until the event, both counted on the event's own clock. */
 export function daysUntil(startsAt: number, timeZone: string) {
   const day = (t: number) => {
     const [y, m, d] = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(t).split("-").map(Number);
@@ -22,9 +23,9 @@ export const dayCount = (days: number) => (days > 1 ? `${days} days to go` : day
 
 type Step = { done: boolean; title: string; about: string; tab: string; action: string; optional?: boolean };
 
-/** The couple's home: where things stand, and the next thing to do. */
-export default function Overview({ info, content: c, go, onChange }: {
-  info: WeddingData; content: Content; go: (tab: string) => void; onChange: (next: Partial<WeddingData>) => void;
+/** The host's home: where things stand, and the next thing to do. */
+export default function Overview({ info, content: c, go, onChange, onAdd }: {
+  info: WeddingData; content: Content; go: (tab: string) => void; onChange: (next: Partial<WeddingData>) => void; onAdd?: () => void;
 }) {
   const [guests, setGuests] = useState<GuestData | null>(null);
   const [note, setNote] = useState("");
@@ -33,10 +34,10 @@ export default function Overview({ info, content: c, go, onChange }: {
 
   const invitation = buildInvitation({ content: c, slug: info.slug, sample: false }, true);
   const url = `${window.location.origin}/${info.slug}`;
-  const ownPhotos = c.photos.length > 0 && !c.photos.some((p) => p.src.startsWith("/images/starter/"));
+  const ownPhotos = c.photos.length > 0 && !c.photos.some((p) => isSamplePhoto(p.src));
 
   const steps: Step[] = [
-    { done: !!c.date.local, title: "Set your wedding date", about: "Turns on the countdown and the calendar button.", tab: "basics", action: "Add date" },
+    { done: !!c.date.local, title: `Set your ${eventOf(c.event).noun} date`, about: "Turns on the countdown and the calendar button.", tab: "basics", action: "Add date" },
     { done: !!c.venue.address.trim(), title: "Add the venue address", about: "Guests get a map and a directions button.", tab: "basics", action: "Add address" },
     { done: ownPhotos, title: "Upload your own photos", about: "They replace the sample photos everywhere.", tab: "photos", action: "Add photos" },
     { done: (guests?.invites.length ?? 0) > 0, title: "Make personal links for guests", about: "Each one greets the guest by name and limits their seats.", tab: "guests", action: "Make links", optional: true },
@@ -58,7 +59,7 @@ export default function Overview({ info, content: c, go, onChange }: {
   }
   async function share() {
     try {
-      await navigator.share({ title: `${c.names.first} & ${c.names.second}`, text: c.text.shareDescription || "You're invited to celebrate with us", url });
+      await navigator.share({ title: fullName(c.names), text: c.text.shareDescription || "You're invited to celebrate with us", url });
     } catch { /* closed by the user */ }
   }
 
@@ -71,7 +72,7 @@ export default function Overview({ info, content: c, go, onChange }: {
     <div className="d-overview">
       <section className="d-card d-hello">
         <p className="d-hint">Welcome back</p>
-        <h2>{c.names.first} & {c.names.second}</h2>
+        <h2>{fullName(c.names)}</h2>
         <p className="d-when">
           <CalendarHeart size={18} />
           {invitation.startsAt === null ? <>No date yet. <button type="button" className="d-link" onClick={() => go("basics")}>Set it</button></>
@@ -120,6 +121,11 @@ export default function Overview({ info, content: c, go, onChange }: {
         </ul>
         <p className="d-hint">Everything you change is saved by itself. While you edit, the preview shows your invitation as guests will see it.</p>
       </section>
+
+      {onAdd && <section className="d-card">
+        <div className="d-card-head"><h3>Planning another celebration?</h3><button type="button" className="d-button" onClick={onAdd}><Plus size={16} /> Add an event</button></div>
+        <p className="d-hint">Keep a wedding, a debut, a christening and more in this one account. Each has its own link, guests and payment.</p>
+      </section>}
     </div>
   );
 }

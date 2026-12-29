@@ -20,4 +20,10 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
         \App\Support\Billing::forget();
     }
+
+    /** The same price for every kind of event, with no promo unless one is given. */
+    protected function priceAll(int $price, int $days = 5, array $promo = []): void
+    {
+        \App\Support\Billing::savePrices(array_fill_keys(\App\Support\Events::ids(), ['price' => $price] + $promo), $days);
+    }
 }
