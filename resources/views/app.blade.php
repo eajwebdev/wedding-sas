@@ -13,10 +13,12 @@
         <meta name="description" content="{{ $description }}">
         <link rel="canonical" href="{{ $url }}">
         <meta property="og:type" content="website">
+        <meta property="og:site_name" content="Event Invitations">
         <meta property="og:title" content="{{ $title }}">
         <meta property="og:description" content="{{ $description }}">
         <meta property="og:url" content="{{ $url }}">
         <meta property="og:image" content="{{ $image }}">
+        <meta property="og:image:alt" content="{{ $title }}">
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="{{ $title }}">
         <meta name="twitter:description" content="{{ $description }}">
@@ -42,7 +44,19 @@
     @vite(['resources/css/app.css', 'resources/js/app.tsx'])
 </head>
 <body>
-    <noscript>Please turn on JavaScript to open this page.</noscript>
+    <noscript>
+        @if ($page === 'landing')
+            {{-- For search engines and link previews that don't run JavaScript --}}
+            <h1>{{ $title }}</h1>
+            <p>{{ $description }}</p>
+            <ul>
+                @foreach ($data['events'] as $event)
+                    <li><a href="/samples/{{ $event['id'] }}">{{ $event['label'] }} invitation</a>: {{ $event['pitch'] }}</li>
+                @endforeach
+            </ul>
+        @endif
+        <p>Please turn on JavaScript to open this page.</p>
+    </noscript>
     <div id="app" data-page="{{ $page }}"></div>
 </body>
 </html>

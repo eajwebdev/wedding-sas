@@ -21,7 +21,8 @@
     "script": "Great Vibes"
   },
   "style": {
-    "scene": "cinema", "hero": "centered", "frame": "ornate", "letters": "swash", "names": "classic", "size": "normal", "align": "sides",
+    "scene": "cinema",
+    "three": "none", "hero": "centered", "frame": "ornate", "letters": "swash", "names": "classic", "size": "normal", "align": "sides",
     "look": "original", "shade": "balanced", "gallery": "ring",
     "corners": "round", "cards": "glass", "paper": "classic", "countdown": "boxes",
     "falling": "none", "motion": "rise"

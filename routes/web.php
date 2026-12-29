@@ -8,12 +8,15 @@ use App\Http\Controllers\MyWeddingController;
 use App\Http\Controllers\OwnerController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\RsvpController;
+use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 
 $slug = '[a-z0-9]+(?:-[a-z0-9]+)*';
 
 // Laravel serves one Blade shell; Vite mounts the React invitation or dashboard into it.
 Route::get('/', [InvitationController::class, 'home'])->name('home');
+Route::get('/robots.txt', [SearchController::class, 'robots']);
+Route::get('/sitemap.xml', [SearchController::class, 'sitemap']);
 Route::get('/samples/{event}', [InvitationController::class, 'sample'])->name('samples');
 foreach (['create' => 'Create your invitation', 'login' => 'Sign in', 'forgot-password' => 'Reset your password', 'dashboard' => 'Your invitation'] as $page => $title) {
     Route::view("/{$page}", 'app', ['page' => $page, 'title' => $title])->name($page);

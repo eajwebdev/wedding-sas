@@ -408,7 +408,7 @@ function Design({ edit, fonts, show }: { edit: Edit; fonts: Fonts; show: (id: st
           const { colors } = PALETTES.find((p) => p.name === l.palette)!;
           return (
             <button key={l.name} type="button" style={{ background: colors.background, color: colors.text }}
-              onClick={() => { setBefore((b) => b ?? { theme: c.theme, style: c.style }); apply({ theme: { ...colors, ...l.fonts }, style: { ...starter.style, scene: c.style.scene, ...l.style } }); }}>
+              onClick={() => { setBefore((b) => b ?? { theme: c.theme, style: c.style }); apply({ theme: { ...colors, ...l.fonts }, style: { ...starter.style, scene: c.style.scene, three: c.style.three, ...l.style } }); }}>
               <strong style={{ color: colors.accentLight, fontFamily: `'${l.fonts.script}', cursive` }}>{monogramText({ ...c, monogram: "" })}</strong><small>{l.name}</small>
             </button>
           );
@@ -418,6 +418,7 @@ function Design({ edit, fonts, show }: { edit: Edit; fonts: Fonts; show: (id: st
     </section>
     <section className="d-card">
       <StyleField name="scene" edit={edit} hint="What guests travel through as they scroll. Your words, photos and colors stay the same." />
+      {drawn && <StyleField name="three" edit={edit} hint="Real 3D objects that float behind your words and follow the scroll. Every event except weddings starts with its own." />}
     </section>
     <section className="d-card">
       <h3>Photo gallery</h3>

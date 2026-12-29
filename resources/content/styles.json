@@ -1,5 +1,6 @@
 {
   "scene": { "label": "Scroll design", "options": { "cinema": "Moving photos", "ballroom": "Ballroom & candles", "record": "Spinning record", "sky": "Balloon ride", "window": "Stained glass", "album": "Photo album", "campus": "Campus walk", "nursery": "Moon & clouds", "fiesta": "Street party" } },
+  "three": { "label": "3D show", "options": { "none": "None", "chandelier": "Crystal chandelier", "disco": "Mirror ball & gifts", "plane": "Toy plane & balloons", "doves": "White doves", "rings": "Gold rings", "caps": "Flying caps", "teddy": "Teddy bear", "lanterns": "Lanterns & fireworks" } },
   "hero": { "label": "First screen", "options": { "centered": "Centered", "poster": "Poster", "card": "Card" } },
   "frame": { "label": "Logo frame", "options": { "ornate": "Ornate", "laurel": "Laurel", "crown": "Crown", "stars": "Stars", "beads": "Balloons", "ring": "Simple ring", "none": "No frame" } },
   "letters": { "label": "Logo letters", "options": { "swash": "Bold swash", "title": "Title font", "script": "Handwriting font" } },

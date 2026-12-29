@@ -44,7 +44,14 @@ class InvitationController extends Controller
         abort_unless(in_array($event, Events::ids(), true), 404);
         $wedding = $event === Events::DEFAULT ? Wedding::sample() : null;
 
-        return $this->page($this->sampleContent($event), $wedding->slug ?? '', true, url("/samples/{$event}"), offer: Billing::offer($event));
+        $spec = Events::get($event);
+        $view = $this->page($this->sampleContent($event), $wedding->slug ?? '', true, url("/samples/{$event}"), offer: Billing::offer($event));
+
+        // People search for "debut invitation", not for the name on the sample.
+        return $view->with([
+            'title' => "{$spec['label']} invitation website sample | {$view->getData()['title']}",
+            'description' => "Online {$spec['noun']} invitation with the map, the program and RSVP in one link. {$view->getData()['description']}",
+        ]);
     }
 
     /** The site owner edits the wedding sample in their dashboard; the others, and a site not seeded yet, use the built-in ones. */
@@ -63,7 +70,7 @@ class InvitationController extends Controller
         $editing = $request->has('preview') && $request->user()?->id === $wedding->user_id;
         $trial = $editing ? null : Billing::trial($wedding);
 
-        return $this->page($content, $slug, $wedding->is_sample, url($slug), $trial);
+        return $this->page($content, $slug, $wedding->is_sample, url($wedding->is_sample ? '/samples/'.Events::DEFAULT : $slug), $trial);
     }
 
     public static function find(Request $request, string $slug): Wedding

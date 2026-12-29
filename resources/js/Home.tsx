@@ -23,6 +23,7 @@ import Gallery from "@/components/Gallery";
 import GalleryShow, { isGalleryShow } from "@/components/GalleryShow";
 import PhotoWall from "@/components/PhotoWall";
 const CinematicCanvas = lazy(() => import("@/components/CinematicCanvas"));
+const Show3D = lazy(() => import("@/three/Show3D"));
 const Gallery360 = lazy(() => import("@/components/Gallery360"));
 
 /** How blocks arrive on screen. Fade and "none" also keep titles from tumbling in word by word. */
@@ -422,7 +423,8 @@ function InvitationPage() {
   return <main className={`wedding-site ${opened ? "is-open" : "is-gated"} ${trial ? "on-trial" : ""} ${trial || showOffer ? "has-top-bar" : ""} ${couple.length > 14 && !names.second ? "long-name" : ""}`} data-event={content.event} {...Object.fromEntries(Object.entries(style).map(([name, value]) => [`data-${name}`, value]))}>
     {kit ? <kit.World /> : <div className="cinema-photo-fallback" aria-hidden="true" />}
     {emblem && kit === undefined && <Suspense fallback={null}><CinematicCanvas state={scene} photos={backdrop} emblem={emblem} theme={theme} style={style} dust={effects.dust} onReady={onReady} /></Suspense>}
-    {style.falling !== "none" && <Falling kind={style.falling} theme={theme} />}
+    {kit && style.three !== "none" && <Suspense fallback={null}><Show3D kind={style.three} theme={theme} title={couple} state={scene} /></Suspense>}
+      {style.falling !== "none" && <Falling kind={style.falling} theme={theme} />}
     <div className="page-progress" aria-hidden="true"><div ref={progressBar} /></div>
     {media.music && <audio ref={audio} src={media.music} loop preload="none" />}
 

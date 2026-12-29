@@ -85,6 +85,7 @@ Customers can change their event under Settings: everything they have not edited
 | `resources/js/lib/theme.ts` | Palettes, fonts, the complete looks, and the shades worked out from each couple's colors |
 | `resources/content/styles.json` | The design choices in the dashboard (scroll design, logo frame, photo look, falling effect and so on) |
 | `resources/js/scenes/` | What each event scrolls through, one file per scene (`style.scene`): candles, record, balloon ride, stained glass, album, campus, clouds, street party. `kit.tsx` has the shared parts. Weddings use the moving photos in `CinematicCanvas.tsx` |
+| `resources/js/three/shows.ts` | The 3D shows (`style.three`), one per event except weddings: chandelier, mirror ball, toy plane, doves, rings, caps, teddy bear, lanterns. `Show3D.tsx` draws them and slows down on weak phones |
 | `resources/js/components/GalleryShow.tsx` | The animated photo galleries (`style.gallery`): fan, film strips, Ferris wheel, slideshow, book and so on. Each event starts with its own. To add one: draw it here and in `css/galleries.css`, list it in `styles.json`, and give it a small drawing (`.gp-<name>`) in `css/dash.css` |
 | `public/images/starter` | The AI-made cartoon couple shown until a couple adds photos, and the gold logo frame |
 
@@ -114,4 +115,5 @@ The server needs PHP 8.2 or newer.
    `db:seed` creates your owner account and the wedding sample with its demo guests. `weddings:check` lists anything still missing; fix each ✗ until it says "Ready for real couples."
 7. Add the cron job `* * * * * php /path/to/artisan schedule:run` so unpaid invitations are deleted on time.
 8. After every later upload run `php artisan migrate --force` and `php artisan optimize` again.
-9. Back up the database, `public/uploads` and `storage/app/private/receipts` together. Never replace `public/uploads` when uploading a new version.
+9. So people can find the site: delete any old `public/robots.txt` on the server (the site now makes `/robots.txt` and `/sitemap.xml` itself), add your domain in [Google Search Console](https://search.google.com/search-console) and [Bing Webmaster Tools](https://www.bing.com/webmasters), and submit `https://yourdomain.com/sitemap.xml` in both. Paste your address in the [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) to refresh its link preview. Only the home page and the samples can be found by searching; customers' invitations are marked `noindex`.
+10. Back up the database, `public/uploads` and `storage/app/private/receipts` together. Never replace `public/uploads` when uploading a new version.

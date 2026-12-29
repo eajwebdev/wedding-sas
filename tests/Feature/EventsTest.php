@@ -93,6 +93,22 @@ class EventsTest extends TestCase
         }
     }
 
+    public function test_each_event_except_weddings_has_a_3d_show_of_its_own(): void
+    {
+        $shows = array_map(fn ($id) => WeddingContent::starter($id)['style']['three'], array_combine(Events::ids(), Events::ids()));
+        $this->assertSame('none', $shows['wedding']); // weddings have the moving photos
+        $this->assertSame($shows, array_unique($shows));
+        $this->assertEqualsCanonicalizing(WeddingContent::styles()['three'], array_values($shows));
+        $drawn = file_get_contents(resource_path('js/three/shows.ts'));
+        foreach (array_diff($shows, ['none']) as $show) {
+            $this->assertStringContainsString("const {$show}: Build", $drawn);
+        }
+        // Invitations saved before there were 3D shows get the one of their event.
+        $old = WeddingContent::forEvent('kids', 'Euri', '', null);
+        unset($old['style']['three']);
+        $this->assertSame('plane', WeddingContent::complete($old)['style']['three']);
+    }
+
     public function test_the_home_page_shows_every_event_and_each_has_a_sample(): void
     {
         $home = $this->pageData('/');
