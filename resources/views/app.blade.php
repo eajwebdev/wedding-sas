@@ -18,6 +18,10 @@
         <meta property="og:description" content="{{ $description }}">
         <meta property="og:url" content="{{ $url }}">
         <meta property="og:image" content="{{ $image }}">
+        @isset($imageSize)
+            <meta property="og:image:width" content="{{ $imageSize[0] }}">
+            <meta property="og:image:height" content="{{ $imageSize[1] }}">
+        @endisset
         <meta property="og:image:alt" content="{{ $title }}">
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="{{ $title }}">

@@ -32,9 +32,10 @@ class InvitationController extends Controller
 
         return view('app', [
             'page' => 'landing',
-            'title' => 'EventDay PH | Online invitations for weddings, debuts and birthdays',
-            'description' => 'Make an invitation website for any celebration. Guests get the map, the program and a reply button in one link. Free to try.',
-            'image' => url('/images/events/og.jpg'), 'url' => url('/'), 'background' => '#ffffff', 'index' => true,
+            'title' => 'EventDay PH | Online invitations for every celebration',
+            'description' => 'Invitation websites for weddings, debuts, birthdays, christenings and more. Guests get the map, the program and a reply button in one link. Free to try.',
+            'image' => url('/images/events/og.jpg?v=2'), 'imageSize' => [1200, 630], 'url' => url('/'), // raise v when the picture changes, or Facebook keeps the old one
+            'background' => '#ffffff', 'index' => true,
             'data' => ['events' => $events, 'days' => Billing::mode() !== '' ? Billing::trialDays() : null],
         ]);
     }
