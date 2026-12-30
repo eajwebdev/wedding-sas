@@ -63,7 +63,7 @@
                     <a class="l-button" data-create href="/create?event={{ $picked['id'] }}">Create yours free {{ $icon('arrow', 17, 2) }}</a>
                     <a class="l-button quiet" data-sample href="/samples/{{ $picked['id'] }}">See this sample</a>
                 </div>
-                <p class="l-small"><span id="l-sale">{{ $picked['sale'] }}</span> No credit card needed.</p>
+                <p class="l-small"><span id="l-sale">{{ $picked['sale'] }}</span> No card needed.</p>
             </div>
             <div class="l-phones">
                 @foreach ($events as $e)

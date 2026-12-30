@@ -102,40 +102,73 @@ img{display:block;max-width:100%}
 .l-bar span{font-size:13px;color:var(--l-soft)}
 .l-bar .l-button{flex:none;min-height:48px;padding:0 22px}
 
+/* Phones: app-sized text and buttons, so the whole first screen (words, buttons and preview) fits at once. Small
+   buttons keep a 44px touch area through ::after. */
 @media (max-width:639px){
-  .l-bar{display:flex}
-  .l-hero-grid{gap:28px;padding-top:12px;padding-bottom:48px}
-  .l-phone{width:min(66vw,264px);aspect-ratio:9/17.5;border-width:8px;border-radius:38px}
-  .l-section{padding-top:60px}
-  .l-events{gap:12px;margin-top:22px!important}
-  .l-events>li{flex-direction:row;border-radius:18px}
-  .l-event-photo{position:relative;flex:none;width:36%;aspect-ratio:auto}
-  .l-event-photo img{position:absolute;top:0;left:0}
-  .l-event-body{min-width:0;gap:6px;padding:16px 14px 12px 16px}
-  .landing .l-event-body h3{font-size:25px}
-  .l-event-body>p{font-size:15px;line-height:1.45}
-  .l-event-body>ul{display:none}
-  .l-event-links{gap:14px;padding-top:4px}
-  .l-event-links .l-button{padding:0 18px;font-size:15px}
-  .l-event-links a:last-child{font-size:15px;white-space:nowrap}
-  .l-both{gap:40px}
-  .l-list{gap:18px;margin-top:22px!important}
-  .l-host{padding:28px 20px}
-  .l-steps{gap:22px}
-  .l-steps li{display:flex;gap:16px}
-  .l-steps svg{flex:none;margin:1px 0 0}
-  .l-faq{padding-bottom:60px}
-  .l-chips{flex-wrap:nowrap;margin:20px -20px;padding:2px 20px!important;overflow-x:auto;scrollbar-width:none;scroll-padding:0 60px}
+  .landing{font-size:14.5px;line-height:1.5}
+  .landing h1{font-size:clamp(23px,7.2vw,32px);line-height:1.12;letter-spacing:-.03em}
+  .landing h2{font-size:23px}
+  .landing h3{font-size:15px}
+  .l-top{padding:4px 18px;font-size:14px}
+  .l-top .brand{font-size:17px}
+  .l-top .brand svg{width:23px;height:23px}
+  .l-hero-grid{gap:20px;padding:8px 18px 32px}
+  .l-hero-text>p{margin-top:10px;font-size:14.5px;line-height:1.5}
+  .landing .l-small{margin-top:11px;font-size:12.5px;text-align:center}
+  .l-button{position:relative;min-height:44px;padding:0 18px;font-size:14.5px}
+  .l-button svg{width:15px;height:15px}
+  .l-chips{flex-wrap:nowrap;gap:7px;margin:12px -18px 8px;padding:5px 18px!important;overflow-x:auto;scrollbar-width:none}
   .l-chips::-webkit-scrollbar{display:none}
-  .l-chips a{flex:none}
-  .l-hero .l-button{flex:1;padding:0 12px;font-size:15px;white-space:nowrap}
+  .l-chips a{position:relative;flex:none;min-height:36px;padding:0 13px;font-size:13.5px}
+  .l-chips a::after,.l-event-links .l-button::after{content:"";position:absolute;left:0;right:0;top:-5px;bottom:-5px}
+  .l-actions{flex-wrap:nowrap}
+  .l-hero .l-button{flex:1;padding:0 8px;white-space:nowrap}
+  .l-phone{width:min(54vw,206px);aspect-ratio:9/15.6;border-width:6px;border-radius:30px;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 18px 36px -18px rgba(0,0,0,.5)}
+  .l-phone-words{gap:4px;padding:12px;font-size:10.5px}
+  .l-phone-words small{font-size:10px}
+  .l-phone-words strong{margin-bottom:4px;font-size:35px}
+  .l-phone-words strong.long{font-size:27px}
+  .l-phone.poster .l-phone-words{padding-bottom:24px}
+  .l-phone.card .l-phone-words{width:calc(100% - 20px);padding:18px 8px;border-radius:16px}
+  .l-section{padding:44px 18px 0}
+  .l-lead{margin-top:6px!important;font-size:14.5px}
+  .landing .l-promo{margin-top:10px;font-size:12px}
+  .l-events{gap:10px;margin-top:16px!important}
+  .l-events>li{flex-direction:row;border-radius:16px}
+  .l-event-photo{position:relative;flex:none;width:33%;aspect-ratio:auto}
+  .l-event-photo img{position:absolute;top:0;left:0}
+  .l-event-body{min-width:0;gap:4px;padding:12px 12px 12px 14px}
+  .landing .l-event-body h3{font-size:21px}
+  .l-event-body>p{font-size:13.5px;line-height:1.4}
+  .l-event-body>ul{display:none}
+  .l-event-links{gap:14px;padding-top:6px}
+  .l-event-links .l-button{min-height:34px;padding:0 16px;font-size:13.5px}
+  .l-event-links a:last-child{margin:-5px 0;padding:12px 0;font-size:13.5px;white-space:nowrap}
+  .l-both{gap:32px}
+  .l-list{gap:14px;margin-top:16px!important}
+  .l-list li,.l-steps li{display:flex;gap:12px}
+  .l-list svg,.l-steps svg{flex:none;width:19px;height:19px;margin:2px 0 0}
+  .l-list p,.l-steps p{font-size:14px}
+  .l-host{padding:22px 18px;border-radius:18px}
+  .l-steps{gap:16px;margin-top:16px!important}
+  .l-faq{padding-bottom:44px}
+  .l-faq>div{margin-top:14px}
+  .l-faq summary{min-height:50px;padding:8px 0;font-size:14.5px}
+  .l-faq summary svg{width:16px;height:16px}
+  .l-faq details p{padding-bottom:16px;font-size:14px}
+  .l-foot{gap:14px;padding:44px 18px calc(32px + env(safe-area-inset-bottom,0px))}
+  .l-foot .brand{font-size:20px}
+  .l-foot .brand svg{width:29px;height:29px}
+  .l-foot .l-button{padding:0 24px}
+  .l-bar{display:flex;padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px)) 18px}
+  .l-bar strong{font-size:14px}
+  .l-bar span{font-size:12px}
+  .l-bar .l-button{min-height:44px;padding:0 18px}
 }
 @media (max-width:359px){
-  .l-top,.l-hero-grid,.l-section{padding-left:16px;padding-right:16px}
-  .l-chips{margin-left:-16px;margin-right:-16px;padding-left:16px!important;padding-right:16px!important}
-  .l-top .brand{font-size:17px}
-  .l-top .brand svg{width:24px;height:24px}
-  .l-top nav a{padding:0 7px;font-size:14px}
+  .l-top .brand{font-size:16px}
+  .l-top nav a{padding:0 7px}
+  .l-hero .l-button{font-size:13.5px}
   .l-event-links span{display:none}
   .l-event-links a:last-child{text-transform:capitalize}
 }
