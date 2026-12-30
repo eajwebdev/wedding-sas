@@ -38,7 +38,7 @@ The sample also gets demo guests (23 replies, 14 personal links) for showing the
 
 ## Payments and the trial
 
-Every kind of event has its own one-time price and its own promo. All of them start at 1,799 pesos, on promo for 799 until January 31, 2027 (`config/wedding.php`), with a 5-day trial (`TRIAL_DAYS` in `.env`).
+Every kind of event has its own one-time price and its own promo. All of them start at 2,499 pesos, on promo for 799 until January 31, 2027 (`config/wedding.php`), with a 5-day trial (`TRIAL_DAYS` in `.env`).
 To change them, sign in as the owner and open "Price & payments": set the regular price, promo price, last day and promo name of each event, or fill in all events at once. What is saved there is used from then on.
 A price of 0 makes that kind of event free. Once an event is paid, it can't be changed to a kind that costs more.
 Couples pay to the owner's Maya QR (`public/images/maya-qr.jpg`; replace the picture to change it) and attach their receipt under "Payment".

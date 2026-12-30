@@ -380,18 +380,18 @@ class BillingTest extends TestCase
         $save(['price' => 3499, 'salePrice' => 0, 'saleEnds' => null])->assertOk()->assertJsonPath('prices.1.saleOn', false);
     }
 
-    public function test_every_event_starts_at_1799_on_promo_for_799_until_the_end_of_january(): void
+    public function test_every_event_starts_at_2499_on_promo_for_799_until_the_end_of_january(): void
     {
         DB::table('settings')->delete();
         DB::table('settings')->insert([['key' => 'price', 'value' => '3499'], ['key' => 'sale_price', 'value' => '1999']]); // the old single price is not used any more
         Billing::forget();
         $this->travelTo(CarbonImmutable::parse('2027-01-31 23:59', 'Asia/Manila'));
         foreach (Events::ids() as $id) {
-            $this->assertSame(['price' => 799, 'regular' => 1799, 'sale' => ['name' => 'New Year Promo', 'endsAt' => '2027-01-31T23:59:59+08:00']], Billing::offer($id));
+            $this->assertSame(['price' => 799, 'regular' => 2499, 'sale' => ['name' => 'January Offer', 'endsAt' => '2027-01-31T23:59:59+08:00']], Billing::offer($id));
         }
         $this->travelTo(CarbonImmutable::parse('2027-02-01 00:00', 'Asia/Manila'));
         foreach (Events::ids() as $id) {
-            $this->assertSame(['price' => 1799, 'regular' => 1799, 'sale' => null], Billing::offer($id));
+            $this->assertSame(['price' => 2499, 'regular' => 2499, 'sale' => null], Billing::offer($id));
         }
         // Saving without a promo really means none: the starting one does not come back.
         $this->travelTo(CarbonImmutable::parse('2027-01-01 00:00', 'Asia/Manila'));
