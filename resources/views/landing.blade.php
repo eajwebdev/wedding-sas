@@ -69,7 +69,7 @@
                 @foreach ($events as $e)
                     {{-- The event's own first screen, small: same photo, colors, fonts and layout as its sample. Hidden ones load nothing. --}}
                     <a class="l-phone {{ $e['hero'] }}" id="l-phone-{{ $e['id'] }}" href="/samples/{{ $e['id'] }}" style="{{ $e['style'] }}" aria-label="Open the {{ $e['noun'] }} sample" @if ($e['id'] !== $picked['id']) hidden @endif>
-                        <img src="{{ $e['photo']['src'] }}" @if ($e['srcset']) srcset="{{ $e['srcset'] }}" sizes="310px" @endif alt="" style="object-position:{{ $e['photo']['x'] * 100 }}% {{ $e['photo']['y'] * 100 }}%" @if ($e['id'] === $picked['id']) fetchpriority="high" @else loading="lazy" @endif>
+                        <img src="{{ $e['photo']['src'] }}" @if ($e['srcset']) srcset="{{ $e['srcset'] }}" sizes="(max-width:639px) 160px, 310px" @endif alt="" style="object-position:{{ $e['photo']['x'] * 100 }}% {{ $e['photo']['y'] * 100 }}%" @if ($e['id'] === $picked['id']) fetchpriority="high" @else loading="lazy" @endif>
                         <span class="l-phone-words">
                             <small>{{ $e['heroLabel'] }}</small>
                             <strong @class(['long' => mb_strlen($e['names']['first'].$e['names']['second']) > 11])>{{ $e['names']['first'] }}@if ($e['names']['second'])<em>&amp;</em>{{ $e['names']['second'] }}@endif</strong>

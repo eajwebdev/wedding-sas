@@ -102,34 +102,39 @@ img{display:block;max-width:100%}
 .l-bar span{font-size:13px;color:var(--l-soft)}
 .l-bar .l-button{flex:none;min-height:48px;padding:0 22px}
 
-/* Phones: app-sized text and buttons, so the whole first screen (words, buttons and preview) fits at once. Small
-   buttons keep a 44px touch area through ::after. */
+/* Phones: app-sized text and buttons. The preview sits beside the title and every event button is in view, so the whole
+   first screen fits even a short one (Facebook's own browser). Small buttons get a bigger touch area through ::after. */
 @media (max-width:639px){
   .landing{font-size:14.5px;line-height:1.5}
-  .landing h1{font-size:clamp(23px,7.2vw,32px);line-height:1.12;letter-spacing:-.03em}
+  .landing h1{align-self:end;font-size:clamp(20px,6.2vw,34px);line-height:1.14;letter-spacing:-.03em}
   .landing h2{font-size:23px}
   .landing h3{font-size:15px}
   .l-top{padding:4px 18px;font-size:14px}
   .l-top .brand{font-size:17px}
   .l-top .brand svg{width:23px;height:23px}
-  .l-hero-grid{gap:20px;padding:8px 18px 32px}
-  .l-hero-text>p{margin-top:10px;font-size:14.5px;line-height:1.5}
-  .landing .l-small{margin-top:11px;font-size:12.5px;text-align:center}
+  .l-hero-grid{grid-template-columns:minmax(0,1fr) auto;gap:0 16px;justify-items:stretch;padding:8px 18px 28px}
+  .l-hero-text{display:contents}
+  .l-hero-text>p{align-self:start;margin-top:8px;font-size:13.5px;line-height:1.45}
+  .l-phones{grid-area:1/2/3/3;align-items:center}
+  .l-chips,.l-actions,.landing .l-small{grid-column:1/-1}
+  .landing .l-small{margin-top:10px;font-size:12px;text-align:center}
   .l-button{position:relative;min-height:44px;padding:0 18px;font-size:14.5px}
   .l-button svg{width:15px;height:15px}
-  .l-chips{flex-wrap:nowrap;gap:7px;margin:12px -18px 8px;padding:5px 18px!important;overflow-x:auto;scrollbar-width:none}
-  .l-chips::-webkit-scrollbar{display:none}
-  .l-chips a{position:relative;flex:none;min-height:36px;padding:0 13px;font-size:13.5px}
+  .l-chips{gap:8px 7px;margin:16px 0 14px}
+  .l-chips a{position:relative;flex:1 0 auto;justify-content:center;min-height:34px;padding:0 11px;font-size:13px}
   .l-chips a::after,.l-event-links .l-button::after{content:"";position:absolute;left:0;right:0;top:-5px;bottom:-5px}
+  .l-chips a::after{top:-4px;bottom:-4px}
   .l-actions{flex-wrap:nowrap}
-  .l-hero .l-button{flex:1;padding:0 8px;white-space:nowrap}
-  .l-phone{width:min(54vw,206px);aspect-ratio:9/15.6;border-width:6px;border-radius:30px;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 18px 36px -18px rgba(0,0,0,.5)}
-  .l-phone-words{gap:4px;padding:12px;font-size:10.5px}
-  .l-phone-words small{font-size:10px}
-  .l-phone-words strong{margin-bottom:4px;font-size:35px}
-  .l-phone-words strong.long{font-size:27px}
-  .l-phone.poster .l-phone-words{padding-bottom:24px}
-  .l-phone.card .l-phone-words{width:calc(100% - 20px);padding:18px 8px;border-radius:16px}
+  .l-hero .l-button{flex:1;padding:0 8px;font-size:14px;white-space:nowrap}
+  .l-phone{width:min(37vw,200px);aspect-ratio:9/15.6;border-width:4px;border-radius:22px;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 14px 28px -16px rgba(0,0,0,.5)}
+  .l-phone-words{gap:3px;padding:8px;font-size:9px}
+  .l-phone-words small{font-size:9px}
+  .l-phone-words strong{margin-bottom:2px;font-size:26px}
+  .l-phone-words strong.long{font-size:20px}
+  .l-phone-words span{text-wrap:balance}
+  .l-phone-words span:last-child{display:none}
+  .l-phone.poster .l-phone-words{padding-bottom:16px}
+  .l-phone.card .l-phone-words{width:calc(100% - 14px);padding:14px 6px;border-radius:12px}
   .l-section{padding:44px 18px 0}
   .l-lead{margin-top:6px!important;font-size:14.5px}
   .landing .l-promo{margin-top:10px;font-size:12px}
