@@ -111,9 +111,21 @@ class EventsTest extends TestCase
 
     public function test_the_home_page_shows_every_event_and_each_has_a_sample(): void
     {
-        $home = $this->pageData('/');
+        $page = $this->get('/')->assertOk();
+        $home = $page->viewData('data');
         $this->assertSame(Events::ids(), array_column($home['events'], 'id'));
+        foreach (Events::ids() as $id) { // plain links, so they work before (or without) any script
+            $page->assertSee("href=\"/samples/{$id}\"", false)->assertSee("href=\"/create?event={$id}\"", false);
+        }
+        $page->assertDontSee('/build/assets', false)->assertSee('your <span id="l-noun">wedding</span>', false);
+        // An ad for one event can open with it; anything else opens with weddings.
+        $this->get('/?event=debut')->assertOk()->assertSee('your <span id="l-noun">debut</span>', false)->assertSee('rel="canonical" href="'.url('/').'"', false);
+        $this->get('/?event=funeral')->assertOk()->assertSee('your <span id="l-noun">wedding</span>', false);
+        $this->get('/?event[]=x')->assertOk();
         $this->assertFileExists(public_path('images/events/og.jpg'));
+        foreach ($home['events'] as $event) { // no small copy? run `php artisan landing:photos`
+            $this->assertStringContainsString('480w', $event['srcset'], $event['id']);
+        }
         foreach (Events::ids() as $id) {
             $page = $this->pageData("/samples/{$id}");
             $this->assertTrue($page['sample']);

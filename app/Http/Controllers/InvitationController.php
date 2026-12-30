@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Wedding;
 use App\Support\Billing;
 use App\Support\Events;
+use App\Support\Landing;
 use App\Support\WeddingContent;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -14,29 +15,34 @@ use Illuminate\View\View;
 /** The home page, a sample of every kind of event at /samples/<event>, and each customer's invitation at /<slug>. */
 class InvitationController extends Controller
 {
-    /** Every kind of event, each shown in the colors, fonts and words of its own sample. */
-    public function home(): View
+    /** Every kind of event, each shown in the colors, fonts and words of its own sample. /?event=debut opens with that one (for ads). */
+    public function home(Request $request): View
     {
         Billing::purgeSoon();
         $events = [];
         foreach (Events::all() as $id => $spec) {
             $sample = $this->sampleContent($id);
-            $events[] = [
+            $photo = array_intersect_key($sample['photos'][0] ?? ['src' => $spec['image'], 'x' => 0.5, 'y' => 0.5], ['src' => 1, 'x' => 1, 'y' => 1]);
+            $offer = Billing::offer($id);
+            $sale = $offer['sale'] ?? null;
+            $events[$id] = [
                 'id' => $id, 'label' => $spec['label'], 'noun' => $spec['noun'], 'pitch' => $spec['pitch'], 'features' => $spec['features'],
                 'theme' => $sample['theme'], 'hero' => $sample['style']['hero'], 'names' => $sample['names'], 'heroLabel' => $sample['text']['heroLabel'],
                 'date' => WeddingContent::dateDisplay($sample), 'place' => $sample['venue']['name'],
-                'offer' => Billing::offer($id),
-                'photo' => array_intersect_key($sample['photos'][0] ?? ['src' => $spec['image'], 'x' => 0.5, 'y' => 0.5], ['src' => 1, 'x' => 1, 'y' => 1]),
+                'offer' => $offer, 'sale' => $sale ? "{$sale['name']} until ".Landing::until($sale['endsAt']).'.' : '',
+                'photo' => $photo, 'srcset' => Landing::srcset($photo['src']), 'style' => Landing::style($sample['theme']),
             ];
         }
+
+        $picked = $events[Events::valid($request->query('event'))];
 
         return view('app', [
             'page' => 'landing',
             'title' => 'EventDay PH | Online invitations for every celebration',
             'description' => 'Invitation websites for weddings, debuts, birthdays, christenings and more. Guests get the map, the program and a reply button in one link. Free to try.',
             'image' => url('/images/events/og.jpg?v=2'), 'imageSize' => [1200, 630], 'url' => url('/'), // raise v when the picture changes, or Facebook keeps the old one
-            'background' => '#ffffff', 'index' => true,
-            'data' => ['events' => $events, 'days' => Billing::mode() !== '' ? Billing::trialDays() : null],
+            'background' => $picked['theme']['background'], 'index' => true,
+            'data' => ['events' => $events, 'picked' => $picked, 'fonts' => Landing::fonts($events), 'days' => Billing::mode() !== '' ? Billing::trialDays() : null],
         ]);
     }
 

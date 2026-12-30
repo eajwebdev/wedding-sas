@@ -39,7 +39,7 @@ class SearchTest extends TestCase
         }
         $this->assertSame($titles, array_unique($titles));
         $this->get('/samples/debut')->assertSee('Debut invitation website sample');
-        $this->get('/')->assertSee('<a href="/samples/debut">', false);
+        $this->get('/')->assertSee('href="/samples/debut"', false);
     }
 
     public function test_customers_invitations_stay_out_of_search_but_keep_their_preview(): void

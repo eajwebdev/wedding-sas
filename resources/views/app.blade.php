@@ -27,7 +27,9 @@
         <meta name="twitter:title" content="{{ $title }}">
         <meta name="twitter:description" content="{{ $description }}">
         <meta name="twitter:image" content="{{ $image }}">
-        <script type="application/json" id="wedding-data">{!! json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) !!}</script>
+        @if ($page === 'home')
+            <script type="application/json" id="wedding-data">{!! json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) !!}</script>
+        @endif
     @else
         <meta name="theme-color" content="#ffffff">
         <meta name="robots" content="noindex,nofollow">
@@ -36,6 +38,12 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    @if ($page === 'landing')
+        {{-- Everything the first screen needs is in the page itself; the events' own fonts follow without holding it up. --}}
+        <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+        <style>{!! file_get_contents(resource_path('css/landing.css')) !!}</style>
+        <link rel="stylesheet" href="{{ $data['fonts'] }}" media="print" onload="this.media='all'">
+    @endif
     {{-- Meta Pixel: the home page, the samples and the sign-up pages only, never a customer's invitation. --}}
     @php($pixel = \App\Support\MetaPixel::id())
     @if ($pixel && (in_array($page, ['landing', 'create', 'login'], true) || ($page === 'home' && ($data['sample'] ?? false))))
@@ -45,23 +53,17 @@
             fbq('track', 'PageView');
         </script>
     @endif
-    @viteReactRefresh
-    @vite(['resources/css/app.css', 'resources/js/app.tsx'])
+    @if ($page !== 'landing')
+        @viteReactRefresh
+        @vite(['resources/css/app.css', 'resources/js/app.tsx'])
+    @endif
 </head>
 <body>
-    <noscript>
-        @if ($page === 'landing')
-            {{-- For search engines and link previews that don't run JavaScript --}}
-            <h1>{{ $title }}</h1>
-            <p>{{ $description }}</p>
-            <ul>
-                @foreach ($data['events'] as $event)
-                    <li><a href="/samples/{{ $event['id'] }}">{{ $event['label'] }} invitation</a>: {{ $event['pitch'] }}</li>
-                @endforeach
-            </ul>
-        @endif
-        <p>Please turn on JavaScript to open this page.</p>
-    </noscript>
-    <div id="app" data-page="{{ $page }}"></div>
+    @if ($page === 'landing')
+        @include('landing', $data)
+    @else
+        <noscript><p>Please turn on JavaScript to open this page.</p></noscript>
+        <div id="app" data-page="{{ $page }}"></div>
+    @endif
 </body>
 </html>

@@ -334,7 +334,7 @@ class BillingTest extends TestCase
 
         // Everyone who sees a price sees the sale: visitors of the sample, people signing up, and couples on trial.
         Wedding::create(['user_id' => $this->owner()->id, 'slug' => 'sample', 'is_sample' => true, 'content' => WeddingContent::sample()]);
-        $this->assertSame(3499, $this->pageData('/')['events'][0]['offer']['regular']);
+        $this->assertSame(3499, $this->get('/')->assertOk()->viewData('data')['events']['wedding']['offer']['regular']);
         $this->getJson('/api/session')->assertJsonPath('pricing.wedding.price', 1999)->assertJsonPath('pricing.wedding.sale.name', 'December Sale');
         $this->actingAs($this->couple());
         $this->getJson('/api/my/wedding')->assertJsonPath('trial.price', 1999)->assertJsonPath('trial.regular', 3499);
