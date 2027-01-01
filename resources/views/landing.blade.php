@@ -54,11 +54,15 @@
             <div class="l-hero-text">
                 <h1>One link invites everyone to your <span id="l-noun">{{ $picked['noun'] }}</span></h1>
                 <p>Make an invitation website with the map, the program and a reply button. Send it by chat and watch the replies come in.</p>
-                <nav class="l-chips" aria-label="Choose an event to preview">
-                    @foreach ($events as $e)
-                        <a href="/?event={{ $e['id'] }}" data-event="{{ $e['id'] }}" data-noun="{{ $e['noun'] }}" data-label="{{ $e['label'] }}" data-sale="{{ $e['sale'] }}" data-bg="{{ $e['theme']['background'] }}" data-style="{{ $e['style'] }}" @if ($e['id'] === $picked['id']) aria-current="true" @endif>{{ $e['label'] }}</a>
-                    @endforeach
-                </nav>
+                <div class="l-pick">
+                    <nav class="l-chips" id="l-chips" aria-label="Choose an event to preview">
+                        @foreach ($events as $e)
+                            <a href="/?event={{ $e['id'] }}" data-event="{{ $e['id'] }}" data-noun="{{ $e['noun'] }}" data-label="{{ $e['label'] }}" data-sale="{{ $e['sale'] }}" data-bg="{{ $e['theme']['background'] }}" data-style="{{ $e['style'] }}" @if ($e['id'] === $picked['id']) aria-current="true" @endif>{{ $e['label'] }}</a>
+                        @endforeach
+                    </nav>
+                    {{-- Phones only: opens the sliding row into a grid (landing.js shows it) --}}
+                    <button class="l-more" type="button" aria-expanded="false" aria-controls="l-chips" aria-label="Show all {{ count($events) }} events" hidden><span>All {{ count($events) }}</span>{{ $icon('down', 15, 2.2) }}</button>
+                </div>
                 <div class="l-actions">
                     <a class="l-button" data-create href="/create?event={{ $picked['id'] }}">Create yours free {{ $icon('arrow', 17, 2) }}</a>
                     <a class="l-button quiet" data-sample href="/samples/{{ $picked['id'] }}">See this sample</a>

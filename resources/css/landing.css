@@ -33,7 +33,8 @@ img{display:block;max-width:100%}
 .landing h1 .swap{animation:l-in .5s cubic-bezier(.16,1,.3,1)}
 @keyframes l-in{from{opacity:0;transform:translateY(.25em)}}
 .l-hero-text>p{max-width:33em;margin-top:18px;font-size:17px;color:var(--text-soft)}
-.l-chips{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 24px}
+.l-more{display:none}
+.l-chips{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 24px}
 .l-chips a{display:flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid rgba(var(--text-rgb),.34);border-radius:999px;font-size:15px;font-weight:600;white-space:nowrap;-webkit-user-select:none;user-select:none;transition:background-color .2s}
 .l-chips [aria-current]{border-color:var(--text);background:var(--text);color:var(--bg)}
 .l-actions{display:flex;flex-wrap:wrap;gap:10px}
@@ -102,8 +103,8 @@ img{display:block;max-width:100%}
 .l-bar span{font-size:13px;color:var(--l-soft)}
 .l-bar .l-button{flex:none;min-height:48px;padding:0 22px}
 
-/* Phones: app-sized text and buttons. The preview sits beside the title and every event button is in view, so the whole
-   first screen fits even a short one (Facebook's own browser). Small buttons get a bigger touch area through ::after. */
+/* Phones: app-sized text and buttons. The preview sits beside the title and the events are one sliding row
+   (landing.js moves it slowly, "All" opens it into a grid), so the whole first screen fits even a short one (Facebook's own browser). Small buttons get a bigger touch area through ::after. */
 @media (max-width:639px){
   .landing{font-size:14.5px;line-height:1.5}
   .landing h1{align-self:end;font-size:clamp(20px,6.2vw,34px);line-height:1.14;letter-spacing:-.03em}
@@ -116,12 +117,24 @@ img{display:block;max-width:100%}
   .l-hero-text{display:contents}
   .l-hero-text>p{align-self:start;margin-top:8px;font-size:13.5px;line-height:1.45}
   .l-phones{grid-area:1/2/3/3;align-items:center}
-  .l-chips,.l-actions,.landing .l-small{grid-column:1/-1}
+  .l-pick,.l-actions,.landing .l-small{grid-column:1/-1}
   .landing .l-small{margin-top:10px;font-size:12px;text-align:center}
   .l-button{position:relative;min-height:44px;padding:0 18px;font-size:14.5px}
   .l-button svg{width:15px;height:15px}
-  .l-chips{gap:8px 7px;margin:16px 0 14px}
-  .l-chips a{position:relative;flex:1 0 auto;justify-content:center;min-height:34px;padding:0 11px;font-size:13px}
+  .l-pick{display:flex;align-items:center;min-width:0;margin:14px 0 12px}
+  /* The side padding is as wide as the fade, so the first and last buttons are never dimmed at rest */
+  .l-chips{flex:1;flex-wrap:nowrap;gap:7px;min-width:0;margin:0 0 0 -18px;padding:5px 18px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+  .l-chips::-webkit-scrollbar{display:none}
+  .l-chips a{position:relative;flex:none;justify-content:center;min-height:36px;padding:0 14px;font-size:13px}
+  .l-more{position:relative;flex:none;display:flex;align-items:center;justify-content:center;gap:4px;min-height:36px;padding:0 0 0 6px;border:0;background:none;color:inherit;font:700 13px/1 'Manrope',system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+  .l-more::after{content:"";position:absolute;inset:-4px -10px -4px 0}
+  .l-more svg{transition:transform .2s}
+  .l-pick.open{flex-direction:column;align-items:stretch;gap:4px}
+  .open .l-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;padding:5px 0;overflow:visible;-webkit-mask-image:none;mask-image:none}
+  .open .l-chips a{min-height:40px;padding:0 8px;animation:l-in .3s cubic-bezier(.16,1,.3,1)}
+  .open .l-chips a:last-child:nth-child(odd){grid-column:1/-1}
+  .open .l-more{align-self:center;padding:0 12px}
+  .open .l-more svg{transform:rotate(180deg)}
   .l-chips a::after,.l-event-links .l-button::after{content:"";position:absolute;left:0;right:0;top:-5px;bottom:-5px}
   .l-chips a::after{top:-4px;bottom:-4px}
   .l-actions{flex-wrap:nowrap}
