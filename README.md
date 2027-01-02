@@ -66,11 +66,12 @@ Until then the sign-up page asks for an email and password instead.
 |---|---|
 | `resources/content/events.json` | Each event's label, name boxes, wording, colors, fonts and layout |
 | `resources/content/events/<event>.json` | `starter`: what a new customer begins with. `sample`: the made-up host shown at `/samples/<event>` |
+| `resources/content/pages.json` | What is written under each sample for people who find it by searching: the title, the text, the questions and the links to other samples. `app/Support/Seo.php` has the home page's title and description |
 | `resources/content/events/_shared.json` | Starting words shared by everything except weddings |
 | `public/images/events/<event>` | The AI-made sample pictures, shown until people add their own |
 
 An invitation's text is `starter.json`, then `_shared.json`, then the event's `starter`, then what the customer typed.
-To add an event, add it to `events.json`, make its `<event>.json` and pictures, and give its design a name in `theme.ts` (`DESIGN_NAMES`). For its own scroll design, add a file to `resources/js/scenes/`, list it in `scenes/index.ts` and `styles.json`, and set it as the event's `scene`. `EventsTest` checks that nothing is missing.
+To add an event, add it to `events.json` and `pages.json`, make its `<event>.json` and pictures, and give its design a name in `theme.ts` (`DESIGN_NAMES`). For its own scroll design, add a file to `resources/js/scenes/`, list it in `scenes/index.ts` and `styles.json`, and set it as the event's `scene`. `EventsTest` checks that nothing is missing.
 Customers can change their event under Settings: everything they have not edited switches to the new one.
 
 ## Where things are

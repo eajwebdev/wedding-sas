@@ -1,0 +1,42 @@
+/* The part under each sample (views/about.blade.php), printed inside the page by views/app.blade.php. It looks like the
+   home page, with the sample's own button color. */
+@font-face{font-family:'Manrope';src:url(/fonts/manrope.woff2) format('woff2');font-weight:200 800;font-display:swap}
+body{margin:0}
+#app{min-height:100vh} /* keeps this part below the screen until the invitation is drawn */
+.about{position:relative;z-index:1;background:#fff;color:#20242c;font:400 16px/1.6 'Manrope',system-ui,sans-serif;color-scheme:light} /* above the invitation's fixed backdrop */
+.about *{box-sizing:border-box}
+.about :is(h1,h2,p,ul,dl,dd){margin:0;padding:0}
+.about a{color:inherit}
+.about p{text-wrap:pretty}
+.about-in{max-width:1200px;margin:0 auto;padding:40px 20px calc(56px + env(safe-area-inset-bottom,0px))}
+.about-path{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:#5b626e}
+.about-path a{padding:10px 0;text-decoration:underline;text-underline-offset:3px}
+.about-top{display:grid;gap:32px;margin-top:14px}
+.about h1{font:700 clamp(28px,4.4vw,46px)/1.12 'Manrope',system-ui,sans-serif;letter-spacing:-.03em;text-wrap:balance}
+.about h2{font:700 20px/1.3 'Manrope',system-ui,sans-serif;letter-spacing:-.015em;text-wrap:balance}
+.about .about-intro{max-width:38em;margin-top:16px;font-size:17px;color:#5b626e}
+.about .about-go{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:24px;font-size:14px;color:#5b626e}
+.about-button{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:999px;background:var(--gold-deep);color:var(--btn-text)!important;font-size:16px;font-weight:700;text-decoration:none}
+.about-sample{padding:26px 24px;border-radius:22px;background:#f5f6f8}
+.about-sample dl{display:grid;gap:12px;margin-top:16px}
+.about dt{font-weight:700}
+.about-sample dt{font-size:13px;color:#5b626e}
+.about-sample dd{font-size:15px;line-height:1.5}
+.about-parts{display:grid;gap:30px;margin-top:52px}
+.about-parts p,.about-faq dd{margin-top:8px;color:#5b626e}
+.about-faq{margin-top:52px}
+.about-faq dl{display:grid;gap:22px;margin-top:20px}
+.about-faq dd{max-width:62ch}
+.about-more{margin-top:52px;padding-top:28px;border-top:1px solid #dfe2e7}
+.about-more ul{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:8px;list-style:none}
+.about-more a{display:inline-block;padding:10px 0;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.about :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media (max-width:639px){.about{font-size:15px}.about .about-intro{font-size:15.5px}.about h2{font-size:18px}}
+@media (min-width:960px){
+  .about-in{padding:64px 32px 72px}
+  .about-top{grid-template-columns:1.35fr 1fr;gap:72px;align-items:start}
+  .about-parts{grid-template-columns:repeat(3,1fr);gap:44px;margin-top:72px}
+  .about-faq{display:grid;grid-template-columns:1fr 2fr;gap:40px;margin-top:72px}
+  .about-faq dl{margin-top:0}
+}
+@media (hover:hover) and (pointer:fine){.about-button:hover{filter:brightness(1.1)}}

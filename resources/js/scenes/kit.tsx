@@ -40,7 +40,7 @@ function listen() {
 }
 
 /**
- * page: how far down the whole page. stage: how far through a tall section whose screen stays put.
+ * page: how far down the whole invitation. stage: how far through a tall section whose screen stays put.
  * pass: from entering at the bottom of the screen (0) to leaving at the top (1).
  */
 export function useScroll(ref: RefObject<HTMLElement | null>, mode: "page" | "stage" | "pass", onMove?: (p: number) => void) {
@@ -51,7 +51,7 @@ export function useScroll(ref: RefObject<HTMLElement | null>, mode: "page" | "st
       shown: -1,
       measure: () => {
         const vh = window.innerHeight;
-        if (mode === "page") return clamp01(window.scrollY / Math.max(document.documentElement.scrollHeight - vh, 1));
+        if (mode === "page") return clamp01(window.scrollY / Math.max(document.getElementById("app")!.offsetHeight - vh, 1));
         const r = ref.current?.getBoundingClientRect();
         if (!r) return 0;
         return clamp01(mode === "stage" ? -r.top / Math.max(r.height - vh, 1) : (vh - r.top) / (vh + r.height));
@@ -130,9 +130,9 @@ export function useHero() {
   return { ...invitation, names, t: text, full: fullName(names) };
 }
 export function HeroNames() {
-  const { names, full } = useHero();
+  const { names, full, nameTag: NameTag } = useHero();
   // The longest word decides how large the names can be before they leave the screen.
-  return <h1 className="hero-names hero-reveal" style={vars({ "--letters": Math.max(...full.split(/\s+/).map((w) => [...w].length)) })}><span className="foil">{names.first}</span>{names.second && <><em>&</em><span className="foil">{names.second}</span></>}</h1>;
+  return <NameTag className="hero-names hero-reveal" style={vars({ "--letters": Math.max(...full.split(/\s+/).map((w) => [...w].length)) })}><span className="foil">{names.first}</span>{names.second && <> <em>&</em> <span className="foil">{names.second}</span></>}</NameTag>;
 }
 export function HeroDate() {
   const { dateText } = useHero();

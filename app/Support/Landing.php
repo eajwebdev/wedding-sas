@@ -49,7 +49,7 @@ class Landing
         $families = $letters = [];
         foreach ($events as $e) {
             array_push($families, $e['theme']['serif'], $e['theme']['sans'], $e['theme']['script']);
-            $letters[] = "{$e['label']}{$e['noun']}{$e['names']['first']}{$e['names']['second']}{$e['heroLabel']}{$e['date']}{$e['place']}&";
+            $letters[] = "celebration{$e['link']}{$e['noun']}{$e['names']['first']}{$e['names']['second']}{$e['heroLabel']}{$e['date']}{$e['place']}&";
         }
         $letters = array_unique(mb_str_split(implode('', $letters)));
         sort($letters);
@@ -57,6 +57,14 @@ class Landing
 
         return 'https://fonts.googleapis.com/css2?'.implode('&', array_map(fn ($f) => 'family='.urlencode($f), $families))
             .'&text='.rawurlencode(implode('', $letters)).'&display=swap';
+    }
+
+    /** The answer to "Is it really free?". $days: the trial, or null when unpaid invitations are not deleted. $paid: it has a price. */
+    public static function free(?int $days, bool $paid): string
+    {
+        return ($days ? "It is free to try for {$days} ".($days === 1 ? 'day' : 'days') : 'It is free to try').', with every feature on.'
+            .($paid ? ' Until it is paid, guests see a "not paid" message on your invitation. A one-time payment removes it, and you will see the price inside before you decide.' : '')
+            .($days && $paid ? ' If it is not paid in time, the invitation and everything in it are deleted.' : '');
     }
 
     /** "January 31", in Philippine time, with the year when it is not this one. The same as saleEnds() in lib/trial.ts. */

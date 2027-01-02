@@ -109,6 +109,7 @@ function InvitationPage() {
   const { content, slug, sample, trial, offer, preview, dateText, timeText } = invitation;
   const { names, text: t, theme, media, effects, venue, style } = content;
   const couple = fullName(names);
+  const NameTag = invitation.nameTag;
   const openedKey = `opened:${slug || content.event}`;
 
   const scene = useRef<SceneState>({ progress: 0, heroFade: 0, opened: false, openedAt: 0, pointer: { x: 0, y: 0 }, covered: false });
@@ -160,7 +161,8 @@ function InvitationPage() {
     let raf = 0;
     const update = () => {
       raf = 0;
-      const max = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+      // The invitation's own height: a sample has more of the page under it (views/about.blade.php).
+      const max = Math.max(document.getElementById("app")!.offsetHeight - window.innerHeight, 1);
       const y = window.scrollY;
       scene.current.progress = clamp(y / max, 0, 1);
       scene.current.heroFade = clamp(y / (window.innerHeight * 0.85), 0, 1);
@@ -203,6 +205,7 @@ function InvitationPage() {
   useEffect(() => {
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     document.documentElement.classList.toggle("is-locked", !opened);
+    document.getElementById("about")?.toggleAttribute("inert", !opened); // or the Tab key would scroll past the gate
     return () => document.documentElement.classList.remove("is-locked");
   }, [opened]);
 
@@ -471,7 +474,7 @@ function InvitationPage() {
             </span>
           </div>
           <p className="wedding-label hero-reveal">{t.heroLabel}</p>
-          <h1 className="hero-names hero-reveal"><span className="foil">{names.first}</span>{names.second && <><em>&</em><span className="foil">{names.second}</span></>}</h1>
+          <NameTag className="hero-names hero-reveal"><span className="foil">{names.first}</span>{names.second && <> <em>&</em> <span className="foil">{names.second}</span></>}</NameTag>
           <div className="ornamental-line hero-reveal"><span /></div>
           <p className="hero-quote hero-reveal">{t.heroQuote}</p>
           <p className="date-chip glass hero-reveal"><CalendarDays size={14} strokeWidth={1.5} /> {dateText}</p>

@@ -21,6 +21,7 @@ export type Invitation = PageData & {
   dateText: string;
   timeText: string;
   venueName: string;
+  nameTag: "h1" | "p";     // the big names: the page's title, except on a sample, which has one of its own (views/about.blade.php)
 };
 
 const InvitationContext = createContext<Invitation | null>(null);
@@ -59,6 +60,7 @@ export function buildInvitation(data: PageData, preview: boolean): Invitation {
     dateText: date.display || show({ weekday: "long", month: "long", day: "numeric", year: "numeric" }) || text.detailsTba,
     timeText: date.timeDisplay || show({ hour: "numeric", minute: "2-digit" }),
     venueName: venue.name || venue.ceremony || venue.reception,
+    nameTag: document.getElementById("about") ? "p" : "h1",
   };
 }
 

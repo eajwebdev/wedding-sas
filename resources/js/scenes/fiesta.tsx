@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { useInvitation } from "@/lib/content";
 import type { SceneKit } from ".";
 import { Beats, ChapterText, HeroDate, Layer, Shot, Stage, useHero, useShots, vars } from "./kit";
@@ -26,13 +27,13 @@ const World = () => (
 
 /** The event's name set as a street poster, one word to a line. */
 function Hero() {
-  const { t, full } = useHero();
+  const { t, full, nameTag: NameTag } = useHero();
   return (
     <div className="scene-hero fi-hero">
       <p className="eyebrow hero-reveal">{t.heroEyebrow}</p>
-      <h1 className="fi-poster hero-reveal" aria-label={full} style={vars({ "--words": full.split(" ").length })}>
-        {full.split(" ").map((w, i) => <span key={i} aria-hidden="true" style={vars({ "--len": Math.max([...w].length, 3) })}>{w}</span>)}
-      </h1>
+      <NameTag className="fi-poster hero-reveal" aria-label={full} style={vars({ "--words": full.split(" ").length })}>
+        {full.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}<span aria-hidden="true" style={vars({ "--len": Math.max([...w].length, 3) })}>{w}</span></Fragment>)}
+      </NameTag>
       <p className="wedding-label hero-reveal">{t.heroLabel}</p>
       <p className="hero-quote hero-reveal">{t.heroQuote}</p>
       <HeroDate />

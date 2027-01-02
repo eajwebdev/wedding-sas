@@ -25,21 +25,21 @@ const World = () => (
 
 /** Every letter of the name is a balloon. They pop when tapped, and float back. */
 function Hero() {
-  const { t, full } = useHero();
+  const { t, full, nameTag: NameTag } = useHero();
   const [popped, setPopped] = useState<number | null>(null);
   let n = -1;
   return (
     <div className="scene-hero sk-hero">
       <p className="eyebrow hero-reveal">{t.heroEyebrow}</p>
       <p className="wedding-label hero-reveal">{t.heroLabel}</p>
-      <h1 className="sk-name hero-reveal" aria-label={full} style={vars({ "--len": Math.max(...full.split(" ").map((w) => w.length), 4) })}>
+      <NameTag className="sk-name hero-reveal" aria-label={full} style={vars({ "--len": Math.max(...full.split(" ").map((w) => w.length), 4) })}>
         {full.split(" ").map((word, w) => (
           <span key={w} aria-hidden="true">{[...word].map((letter) => {
             const i = ++n;
             return <b key={i} className={popped === i ? "pop" : ""} style={vars({ "--c": CRAYONS[i % 6], "--i": i })} onClick={() => setPopped(i)} onAnimationEnd={(e) => e.animationName === "sk-pop" && setPopped(null)}><em>{letter}</em></b>;
           })}</span>
         ))}
-      </h1>
+      </NameTag>
       <p className="hero-quote hero-reveal">{t.heroQuote}</p>
       <HeroDate />
     </div>

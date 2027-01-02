@@ -1,0 +1,146 @@
+{
+  "wedding": {
+    "link": "Wedding invitation website",
+    "h1": "Online wedding invitation with RSVP",
+    "create": "Create a wedding invitation",
+    "intro": "EventDay PH turns your wedding invitation into a website your guests open from one link. It tells your story, shows the way to the church and the reception, and collects every reply, so you are not chasing answers across five group chats.",
+    "parts": [
+      ["Your story before the details", "Guests open the invitation and scroll through your photos and the chapters of how you met. Then come the date, a live countdown and the order of the day, from guest arrival to the bouquet toss. Every line can be rewritten in your own words, in English, Filipino or your own language."],
+      ["Ceremony, reception, entourage and attire", "Name the church and the reception separately, and let guests open directions in their maps app. List your principal sponsors, best man, maid of honor, bridesmaids and groomsmen. The color motif section shows the actual shades, so nobody has to ask what royal blue means or whether white is allowed."],
+      ["An RSVP that respects your seat count", "Send each family a personal link with the number of seats you saved for them. They answer yes or no, say how many are coming and leave a message. You see the headcount add itself up and can download the list for your caterer or coordinator."]
+    ],
+    "faq": [
+      ["Can it replace printed wedding invitations?", "Yes, and many couples use both: printed cards for parents and principal sponsors, and the link for everyone else. Changes to the time or venue show up in the link without sending it again."],
+      ["Can we add a gift guide?", "Yes. List the gifts you would welcome, such as a honeymoon fund or home essentials, or turn the section off."]
+    ],
+    "related": ["anniversary", "christening", "babyshower"]
+  },
+  "debut": {
+    "link": "18th debut invitation",
+    "h1": "18th debut invitation website",
+    "create": "Create a debut invitation",
+    "intro": "A debut has more moving parts than most parties: a cotillion, three sets of eighteens, a dress code and a long guest list. EventDay PH puts all of it in one invitation website that guests open from a link in Messenger, Viber or a text.",
+    "parts": [
+      ["18 Roses, 18 Candles and 18 Treasures, by name", "Each list has its own place on the page, so everyone who has a part sees their name and knows what to prepare. You can rename a list, add another one such as 18 Bills or 18 Shots, or take one out if your program is simpler."],
+      ["A ballroom that lights up as guests scroll", "The debut design opens in rose gold with falling petals and a chandelier. Eighteen candles light one after another on the way down to the program. Prefer another theme? Change the colors, fonts and layout, and add photos from your pre-debut shoot."],
+      ["The program, the dress code and the replies", "Show the grand entrance, the cotillion, the waltz with Dad and the party after, each with its time. The motif section shows your colors and what ladies, gentlemen and the 18 Roses should wear. Guests reply on the same page, and you see how many are coming before you confirm the catering."]
+    ],
+    "faq": [
+      ["Can I make the invitation before the 18 Roses are final?", "Yes. Start with the names you have and add the rest later. The link stays the same and always shows the latest list."],
+      ["Can guests see where the debut will be held?", "Yes. The venue and address are on the invitation, with a button that opens directions in their maps app."]
+    ],
+    "related": ["birthday", "graduation", "party"]
+  },
+  "birthday": {
+    "link": "Birthday invitation",
+    "h1": "Online birthday invitation with RSVP",
+    "create": "Create a birthday invitation",
+    "intro": "For a 21st, a 40th, a 60th or any birthday worth a party, EventDay PH makes an invitation website that says where, when and what to wear, and brings the replies back to you. Share one link and skip the long group chat.",
+    "parts": [
+      ["Your age is the centerpiece", "Type the number you are turning and it becomes the logo of the invitation. A record spins as guests scroll, confetti falls, and a milestones section leaves room for the facts that make people smile: years with the same barkada, kids who run the house, the one karaoke song on repeat."],
+      ["Everything guests usually ask", "The invitation shows the venue with directions, a countdown, the program from dinner to the dance floor, and the theme and dress code with real colors. Guests can add the party to their calendar in one tap. If gifts are not needed, or a bottle to share is welcome, say so in the gift guide."],
+      ["Song requests with every reply", "The birthday RSVP asks each guest for one song they want to hear, so the playlist fills itself along with the headcount. Change the question to anything else, such as food preferences or who needs a ride home, or remove it."]
+    ],
+    "faq": [
+      ["Can I use it for a surprise party?", "Yes. Send the link only to your guests and say on the first screen that it is a surprise. Customers' invitations are kept out of search engines."],
+      ["Is there a separate design for a child's birthday?", "Yes. The kiddie party invitation has balloons, brighter colors and a question about food allergies."]
+    ],
+    "related": ["kids", "debut", "anniversary"]
+  },
+  "kids": {
+    "link": "Kiddie party invitation",
+    "h1": "Kids birthday party invitation with RSVP",
+    "create": "Create a kiddie party invitation",
+    "intro": "First birthdays and seventh birthdays come with big guest lists and a lot of questions from other parents. EventDay PH answers them in one cheerful invitation website, and tells you how many people to prepare food and loot bags for.",
+    "parts": [
+      ["A balloon ride instead of a plain card", "The name of the birthday kid is spelled out in balloons that pop when little fingers tap them. As guests scroll, they float up from a meadow, past clouds and a rainbow, to the stars. Add your own photos and they move around a Ferris wheel gallery."],
+      ["All about the celebrant, and the ninongs and ninangs", "Share the favorite snack, the first word and the number of teeth so far. Godparents get a list of their own. The program shows when the magic show, the games, the cake and the pabitin start, which helps parents with nap times to plan the afternoon."],
+      ["Replies that help you plan the food", "The RSVP asks how many are coming and whether a child has food allergies. Every answer is kept together in your dashboard, next to the headcount, so you can hand the list to the caterer or the party venue instead of scrolling back through messages."]
+    ],
+    "faq": [
+      ["Does it work for a first birthday and baptism on one day?", "Yes. Put both in the program and name the church and the party venue. If the baptism is the main event, start with the christening invitation instead."],
+      ["Can parents reply for the whole family?", "Yes. One reply covers the family, with the number of people who are coming."]
+    ],
+    "related": ["christening", "birthday", "babyshower"]
+  },
+  "christening": {
+    "link": "Christening invitation",
+    "h1": "Online christening and baptism invitation",
+    "create": "Create a christening invitation",
+    "intro": "Welcome your little one with an invitation website that carries everything the ninongs, ninangs and family need: the church, the time of the rite, the reception after and a simple way to say they will be there.",
+    "parts": [
+      ["Every ninong and ninang named", "Godparents have their own section, listed the way you want them to appear. It is a gentle way to honor them, and it lets each one check their name and its spelling before you order souvenirs or send the list to the parish office."],
+      ["Two places, no confusion", "The church and the reception are shown separately, with the address and a button for directions. The program tells godparents what time to arrive, when the rite of baptism begins and when lunch is served, so the priest is not kept waiting and nobody goes to the wrong venue."],
+      ["A quiet design with a little wonder", "Soft sky colors, falling feathers and a stained glass window that fills with color as guests scroll. Change the palette to match your motif, add photos of your baby, and share the small facts that family members love, such as the weight at birth and whose nose it is."]
+    ],
+    "faq": [
+      ["Can godparents who live abroad be included?", "Yes. Add their names to the list as usual. They can open the link anywhere, and leave a message for the baby when they reply."],
+      ["Should I choose christening or baptism?", "They are the same design. The invitation says christening at first, and you can change the heading to baptism, binyag or dedication."]
+    ],
+    "related": ["kids", "babyshower", "wedding"]
+  },
+  "anniversary": {
+    "link": "Anniversary invitation",
+    "h1": "Online wedding anniversary invitation",
+    "create": "Create an anniversary invitation",
+    "intro": "Silver, golden or your tenth: an anniversary is a story worth telling properly. EventDay PH gives you an invitation website with the photos, the program and the replies in one link, easy enough for children to set up for their parents.",
+    "parts": [
+      ["An album whose pages turn", "The number of years becomes the logo of the invitation. As guests scroll, a photo album opens and its pages turn through then-and-now chapters in your own words. Old wedding photos and recent family pictures sit well together in its warm, film-like look."],
+      ["Made for a renewal of vows", "Show the thanksgiving mass and the reception as separate places, each with its name. The program has room for the renewal of vows, the dinner, messages from the children and the anniversary waltz. List the children as hosts and name the renewal sponsors who will stand with the couple."],
+      ["Simple for titos and titas to answer", "Guests do not install anything or make an account. They open the link, tap yes or no, and type how many are coming. If someone is not used to replying online, you can still keep the count together by sending a reply for them from the same page."]
+    ],
+    "faq": [
+      ["Can we prepare this for our parents?", "Yes. One of the children can make the account, write the invitation and follow the replies, while the invitation carries the couple's names."],
+      ["Can we ask for a donation instead of gifts?", "Yes. The gift guide is free text, so you can point guests to your parish or a charity, or say that their presence is enough."]
+    ],
+    "related": ["wedding", "birthday", "party"]
+  },
+  "graduation": {
+    "link": "Graduation invitation",
+    "h1": "Online graduation party invitation",
+    "create": "Create a graduation invitation",
+    "intro": "You did it, and a lot of people helped. EventDay PH makes a graduation invitation website that shows your course and honors, thanks the people who got you there, and tells everyone where the celebration is.",
+    "parts": [
+      ["Your course, school and honors up front", "Put your degree, your school and your awards in a section of their own. Add a line that only your classmates will understand, such as the number of cups of instant coffee it took. Your photos from the pictorial finish the page."],
+      ["A thank-you list people will read", "Most graduation invitations have no space for gratitude. This one has a list for family, mentors, and your block or duty group, each with a short note. It is often the part that parents take a screenshot of and send to the relatives."],
+      ["Commencement first, party after", "Seats at the commencement are usually limited, so the ceremony and the party are shown as two places. Use the program to say what time the exercises begin, when dinner starts and who is invited to which. Guests reply on the page, and the headcount is ready when the restaurant asks for it."]
+    ],
+    "faq": [
+      ["Can I use it for senior high school or a board exam passer?", "Yes. Every heading can be changed, so it works for senior high, college, a master's degree, or a party for passing the board."],
+      ["Can I change the colors to my school's?", "Yes. Choose your own colors and fonts, and add the school or organization logo if you have permission to use it."]
+    ],
+    "related": ["debut", "party", "birthday"]
+  },
+  "babyshower": {
+    "link": "Baby shower invitation",
+    "h1": "Online baby shower and gender reveal invitation",
+    "create": "Create a baby shower invitation",
+    "intro": "Invite everyone to meet the bump before they meet the baby. EventDay PH makes a baby shower invitation website with the details, a wish list and a guessing game built into the RSVP, all from one link.",
+    "parts": [
+      ["Team pink or team blue?", "Guests pick a side when they reply, and the guesses are kept with the headcount in your dashboard. Read them out before the reveal, or give a prize to the ones who were right. Already told everyone? Change the question, or ask for name suggestions instead."],
+      ["A wish list that avoids ten boxes of newborn diapers", "Use the gift guide to say what would truly help: diapers in bigger sizes, books with a note inside, or a hospital fund. Guests read it before they shop, and you do not have to bring it up yourself."],
+      ["Soft clouds and a balloon that pops", "The design opens in lavender and pastel, with clouds that part as guests scroll and bubbles that float by. Add maternity photos, share the cravings and the month you are due, and name the hosts and the future ninongs and ninangs. The program covers the games, the sweets and the time of the reveal."]
+    ],
+    "faq": [
+      ["Can a friend host the shower and make the invitation?", "Yes. The host can make the account and manage the replies. The invitation shows the name of one parent or both."],
+      ["Can we use it for a gender reveal only?", "Yes. Rename the heading, keep the guessing question and turn off the sections you do not need."]
+    ],
+    "related": ["christening", "kids", "wedding"]
+  },
+  "party": {
+    "link": "Reunion and event invitation",
+    "h1": "Online event invitation for reunions and parties",
+    "create": "Create an event invitation",
+    "intro": "Family reunions, company nights, housewarmings, despedidas, batch homecomings: when your event is not on a list, this is the invitation to start from. Name it whatever you like and EventDay PH builds the website around it.",
+    "parts": [
+      ["Made for a crowd", "Name the hosts, the speakers and each committee, so people know whom to ask about food, games or registration. The program lists the opening remarks, the performances, the raffle and the group photo. An event in numbers section can show the generations present, the years since graduation or the lechon expected."],
+      ["Shirt sizes, meals or any question you need", "The RSVP asks for a shirt size at first, with choices guests simply tap. Change it to a meal choice, a branch of the family or a department. The answers are downloaded together with the guest list, ready for the supplier."],
+      ["A street party that lights up", "Banderitas and strings of lights switch on one by one as guests scroll down a small-town street at dusk. For a company event you can choose calmer colors and another font, add your logo, and turn off the parts that feel too festive."]
+    ],
+    "faq": [
+      ["Can we collect contributions?", "The invitation can show what the contribution is for and where to send it. Payments go directly to you and not through EventDay PH."],
+      ["Can we use one link for a big group?", "Yes. Post the same link in the group chat and let each family reply for itself, or make personal links when seats are limited."]
+    ],
+    "related": ["birthday", "graduation", "anniversary"]
+  }
+}

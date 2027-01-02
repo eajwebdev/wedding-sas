@@ -27,6 +27,9 @@
         <meta name="twitter:title" content="{{ $title }}">
         <meta name="twitter:description" content="{{ $description }}">
         <meta name="twitter:image" content="{{ $image }}">
+        @isset($schema)
+            <script type="application/ld+json">{!! json_encode($schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) !!}</script>
+        @endisset
         @if ($page === 'home')
             <script type="application/json" id="wedding-data">{!! json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) !!}</script>
         @endif
@@ -44,6 +47,10 @@
         <style>{!! file_get_contents(resource_path('css/landing.css')) !!}</style>
         <link rel="stylesheet" href="{{ $data['fonts'] }}" media="print" onload="this.media='all'">
     @endif
+    @isset($about)
+        <style>{!! file_get_contents(resource_path('css/about.css')) !!}</style>
+        <noscript><style>#app{display:none}</style></noscript>
+    @endisset
     {{-- Meta Pixel: the home page, the samples and the sign-up pages only, never a customer's invitation. --}}
     @php($pixel = \App\Support\MetaPixel::id())
     @if ($pixel && (in_array($page, ['landing', 'create', 'login'], true) || ($page === 'home' && ($data['sample'] ?? false))))
@@ -62,8 +69,13 @@
     @if ($page === 'landing')
         @include('landing', $data)
     @else
-        <noscript><p>Please turn on JavaScript to open this page.</p></noscript>
+        @empty($about)
+            <noscript><p>Please turn on JavaScript to open this page.</p></noscript>
+        @endempty
         <div id="app" data-page="{{ $page }}"></div>
+        @isset($about)
+            @include('about', $about)
+        @endisset
     @endif
 </body>
 </html>

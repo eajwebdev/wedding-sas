@@ -78,6 +78,7 @@ img{max-width:100%;display:block}
 /* Script (italic) swashes reach well past the letter box: a wider mask, offset by negative margins so spacing is unchanged */
 .split-word.split-script{padding:.1em .35em .2em;margin:-.1em -.13em -.2em -.33em}
 .split-word.split-script:last-child{margin-right:-.33em}
+.split-gap{font-size:0}
 .split-inner{display:inline-block;transform-origin:0 100%}
 
 /* ---------- Opening gate ---------- */

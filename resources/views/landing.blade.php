@@ -52,8 +52,8 @@
     <div class="l-hero">
         <main class="l-hero-grid">
             <div class="l-hero-text">
-                <h1>One link invites everyone to your <span id="l-noun">{{ $picked['noun'] }}</span></h1>
-                <p>Make an invitation website with the map, the program and a reply button. Send it by chat and watch the replies come in.</p>
+                <h1>Online invitations for every Filipino <span>celebration</span></h1>
+                <p>One link for your <span id="l-noun">{{ $picked['noun'] }}</span>, with the map, the program and a reply button. Send it by chat and watch the replies come in.</p>
                 <div class="l-pick">
                     <nav class="l-chips" id="l-chips" aria-label="Choose an event to preview">
                         @foreach ($events as $e)
@@ -93,14 +93,14 @@
         <ul class="l-events">
             @foreach ($events as $e)
                 <li style="{{ $e['style'] }}">
-                    <a class="l-event-photo" href="/samples/{{ $e['id'] }}" tabindex="-1" aria-hidden="true"><img src="{{ $e['photo']['src'] }}" @if ($e['srcset']) srcset="{{ $e['srcset'] }}" sizes="(min-width:960px) 380px, (min-width:640px) 50vw, 240px" @endif alt="" loading="lazy" decoding="async" style="--x:{{ $e['photo']['x'] * 100 }}%"></a>
+                    <a class="l-event-photo" href="/samples/{{ $e['id'] }}" tabindex="-1" aria-hidden="true"><img src="{{ $e['photo']['src'] }}" @if ($e['srcset']) srcset="{{ $e['srcset'] }}" sizes="(min-width:960px) 380px, (min-width:640px) 50vw, 240px" @endif alt="{{ $e['link'] }} sample" loading="lazy" decoding="async" style="--x:{{ $e['photo']['x'] * 100 }}%"></a>
                     <div class="l-event-body">
-                        <h3>{{ $e['label'] }}</h3>
+                        <h3><a href="/samples/{{ $e['id'] }}">{{ $e['link'] }}</a></h3>
                         @if (! $sameSale && $e['sale'])<p class="l-promo">{{ rtrim($e['sale'], '.') }}</p>@endif
                         <p>{{ $e['pitch'] }}</p>
                         <ul>@foreach ($e['features'] as $feature)<li>{{ $feature }}</li>@endforeach</ul>
                         <div class="l-event-links">
-                            <a class="l-button" href="/create?event={{ $e['id'] }}" aria-label="Create a {{ $e['label'] }} invitation">Create</a>
+                            <a class="l-button" href="/create?event={{ $e['id'] }}" aria-label="{{ $e['create'] }}">Create</a>
                             <a href="/samples/{{ $e['id'] }}" aria-label="See the {{ $e['label'] }} sample"><span>See </span>sample</a>
                         </div>
                     </div>
@@ -134,7 +134,7 @@
         <div>
             <details>
                 <summary>Is it really free? {{ $icon('down', 18, 2) }}</summary>
-                <p>{{ $days ? "It is free to try for {$days} ".($days === 1 ? 'day' : 'days') : 'It is free to try' }}, with every feature on.@if ($paid) Until it is paid, guests see a "not paid" message on your invitation. A one-time payment removes it, and you will see the price inside before you decide.@endif @if ($days && $paid) If it is not paid in time, the invitation and everything in it are deleted.@endif</p>
+                <p>{{ \App\Support\Landing::free($days, $paid) }}</p>
             </details>
             <details><summary>My event is not on the list {{ $icon('down', 18, 2) }}</summary><p>Choose "Reunion &amp; other events" and type any name you like. Every heading and section can be renamed.</p></details>
             <details><summary>I picked the wrong event {{ $icon('down', 18, 2) }}</summary><p>Change it in Settings. Your names, date, venue and photos stay.</p></details>

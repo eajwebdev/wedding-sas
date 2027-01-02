@@ -6,6 +6,7 @@ use App\Models\Wedding;
 use App\Support\Billing;
 use App\Support\Events;
 use App\Support\Landing;
+use App\Support\Seo;
 use App\Support\WeddingContent;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -26,7 +27,7 @@ class InvitationController extends Controller
             $offer = Billing::offer($id);
             $sale = $offer['sale'] ?? null;
             $events[$id] = [
-                'id' => $id, 'label' => $spec['label'], 'noun' => $spec['noun'], 'pitch' => $spec['pitch'], 'features' => $spec['features'],
+                'id' => $id, 'label' => $spec['label'], 'link' => Seo::page($id)['link'], 'create' => Seo::page($id)['create'], 'noun' => $spec['noun'], 'pitch' => $spec['pitch'], 'features' => $spec['features'],
                 'theme' => $sample['theme'], 'hero' => $sample['style']['hero'], 'names' => $sample['names'], 'heroLabel' => $sample['text']['heroLabel'],
                 'date' => WeddingContent::dateDisplay($sample), 'place' => $sample['venue']['name'],
                 'offer' => $offer, 'sale' => $sale ? "{$sale['name']} until ".Landing::until($sale['endsAt']).'.' : '',
@@ -38,8 +39,9 @@ class InvitationController extends Controller
 
         return view('app', [
             'page' => 'landing',
-            'title' => 'EventDay PH | Online invitations for every celebration',
-            'description' => 'Invitation websites for weddings, debuts, birthdays, christenings and more. Guests get the map, the program and a reply button in one link. Free to try.',
+            'title' => Seo::HOME_TITLE,
+            'description' => Seo::HOME_DESCRIPTION,
+            'schema' => Seo::homeSchema(),
             'image' => url('/images/events/og.jpg?v=2'), 'imageSize' => [1200, 630], 'url' => url('/'), // raise v when the picture changes, or Facebook keeps the old one
             'background' => $picked['theme']['background'], 'index' => true,
             'data' => ['events' => $events, 'picked' => $picked, 'fonts' => Landing::fonts($events), 'days' => Billing::mode() !== '' ? Billing::trialDays() : null],
@@ -52,12 +54,18 @@ class InvitationController extends Controller
         $wedding = $event === Events::DEFAULT ? Wedding::sample() : null;
 
         $spec = Events::get($event);
-        $view = $this->page($this->sampleContent($event), $wedding->slug ?? '', true, url("/samples/{$event}"), offer: Billing::offer($event));
+        $content = $this->sampleContent($event);
+        $view = $this->page($content, $wedding->slug ?? '', true, url("/samples/{$event}"), offer: Billing::offer($event));
 
         // People search for "debut invitation", not for the name on the sample.
-        return $view->with([
+        $view->with([
             'title' => "{$spec['label']} invitation website sample | {$view->getData()['title']}",
             'description' => "Online {$spec['noun']} invitation with the map, the program and RSVP in one link. {$view->getData()['description']}",
+        ]);
+
+        return $view->with([
+            'schema' => Seo::sampleSchema($event, $view->getData()),
+            'about' => Seo::about($event, $content), // printed under the invitation, so the page can be read without JavaScript
         ]);
     }
 
